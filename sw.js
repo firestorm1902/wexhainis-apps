@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher)
-const VERSION = '1.13.1';
+const VERSION = '1.14.0';
 const CACHE = 'apps-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -27,7 +27,7 @@ self.addEventListener('push', event => {
   if (n.dlv) event.waitUntil(fetch('https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatDlv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: n.dlv, c: n.go || '' }) }).catch(() => {}));
   const url = u => new URL(u, self.registration.scope).href;
   event.waitUntil(wexRcpt(n, 'r').then(() => self.registration.showNotification(n.title || a.n, { body: n.body || '', tag: (a.k || 'wa') + ':' + (n.tag || 'bell'), renotify: n.silent !== '1', silent: n.silent === '1',
-    data: { k: a.k, go: n.go || '' }, icon: url(a.ic), badge: url(a.bd) })).then(() => wexRcpt(n)).catch(() => {}).then(wexRcptFlush));
+    data: { k: a.k, go: n.go || '' }, icon: url(a.ic), badge: url(a.bd) })).then(() => wexRcpt(n)).then(() => n.test && self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ hubTest: n.test })))).catch(() => {}).then(wexRcptFlush));   // hubTest: Rückmeldung an „Test-Nachricht senden“
 });
 // Benachrichtigung antippen: WexApps nach vorne holen und die passende App an der richtigen Stelle öffnen
 self.addEventListener('notificationclick', event => {

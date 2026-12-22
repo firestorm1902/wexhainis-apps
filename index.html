@@ -527,7 +527,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.13.1';
+const APP_VERSION = '1.14.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -633,6 +633,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.14.0', ['Benachrichtigungen testen: „Test-Nachricht senden“ unter „Mein Konto“ schickt eine Push an dieses Gerät und zeigt, ob sie angekommen ist.']],
   ['1.13.1', ['Push-Anmeldung in den gemeinsamen Kern verschoben (ohne sichtbare Änderung).']],
   ['1.13.0', ['Benachrichtigungen: Wer freigegeben ist und weitergeleitet wird, bekommt alle Nachrichten aus Strichliste, Stundentracker und We(x) Chat nur noch über WexApps. Antippen öffnet gleich die richtige App. Schalter unter „Mein Konto“.']],
   ['1.12.0', ['Mitglieder mit Weiterleitung sehen einen Hinweis, WexApps auf den Home-Bildschirm zu legen: Android mit einem Tippen, iPhone mit kurzer Anleitung. „Später“ blendet ihn 7 Tage aus.']],
@@ -1130,11 +1131,31 @@ function pushAcct() {
   const on = pushOn(), ok = pushSupported(), no = ok && Notification.permission === 'denied';
   return `<b class="lbl">Benachrichtigungen</b>
     <label class="vrow"><input type="checkbox" class="wsw" id="puSw" ${on ? 'checked' : ''} ${ok && !no ? '' : 'disabled'}><span><b>Alle Nachrichten über WexApps</b><small>${!ok ? 'Geht hier nicht.' + (insIOS ? ' Auf dem iPhone: WexApps zuerst zum Home-Bildschirm hinzufügen und von dort öffnen.' : '') : no ? 'Blockiert – bitte in den Einstellungen des Handys für WexApps erlauben.' : 'Auf diesem Gerät. Sind sie auf keinem Gerät an, kommen die Nachrichten wieder über die einzelnen Apps.'}</small></span></label>
-    ${on && canUse(appBy('ch')) ? `<label class="vrow"><input type="checkbox" class="wsw" id="puCh" ${PS.off.ch === true ? '' : 'checked'}><span><b>Neue Chat-Nachrichten</b><small>Gilt für alle deine Geräte. Einzelne Chats schaltest du im Chat stumm.</small></span></label>` : ''}`;
+    ${on && canUse(appBy('ch')) ? `<label class="vrow"><input type="checkbox" class="wsw" id="puCh" ${PS.off.ch === true ? '' : 'checked'}><span><b>Neue Chat-Nachrichten</b><small>Gilt für alle deine Geräte. Einzelne Chats schaltest du im Chat stumm.</small></span></label>` : ''}
+    ${on ? '<button type="button" class="btn sec sm" id="puTest" style="margin-top:12px">Test-Nachricht senden</button><small id="puRes" role="status" style="display:block;margin-top:6px"></small>' : ''}`;
 }
+// Test-Push nur an dieses Gerät (functions/index.js → hubPushTest); der Service Worker meldet sich, sobald sie da ist
+const PTEST = { id: '', t: 0 };
+async function pushTest() {
+  const b = $('puTest'), say = (t, c) => { const r = $('puRes'); if (r) { r.textContent = t; r.style.color = c || ''; } }; if (!b) return;
+  const id = PTEST.id = Math.random().toString(36).slice(2, 12).padEnd(6, '0'); b.disabled = true; clearTimeout(PTEST.t); say('Wird gesendet …');
+  const call = async () => { const r = await fetch('https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/hubPushTest', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await S.user.getIdToken() }, body: JSON.stringify({ k: pushKey((pushRec() || {}).tok), id }) }); if (!r.ok) throw new Error('Server ' + r.status); return r.json(); };
+  try {
+    let r = await call();
+    if (r.why === 'weg') { say('Gerät wird neu angemeldet …'); if (await pushRegister()) r = await call(); }   // Kennung war ungültig
+    if (PTEST.id !== id) return;   // schon angekommen
+    if (r.ok) { say('Gesendet – warte auf die Nachricht …'); PTEST.t = setTimeout(() => { if (PTEST.id === id) { PTEST.id = ''; say('Nach 20 Sekunden noch nicht angekommen. Prüfe Internet, Energiesparmodus und die Benachrichtigungen in den Einstellungen des Handys.', 'var(--pen)'); } }, 20000); }
+    else say(r.why === 'warten' ? 'Bitte kurz warten und dann noch einmal tippen.' : 'Dieses Gerät ist nicht angemeldet. Schalte die Benachrichtigungen oben einmal aus und wieder an.', 'var(--pen)');
+  } catch (e) { console.warn('Test-Push', e); say(navigator.onLine === false ? 'Kein Internet.' : 'Senden hat nicht geklappt. Bitte später noch einmal versuchen.', 'var(--pen)'); }
+  b.disabled = false;
+}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {
+  if (!e.data || !e.data.hubTest || e.data.hubTest !== PTEST.id) return; PTEST.id = ''; clearTimeout(PTEST.t);
+  const r = $('puRes'); if (r) { r.style.color = ''; r.textContent = '✓ Angekommen. Siehst du keine Nachricht, sind sie in den Einstellungen des Handys ausgeblendet.'; } hap(15);
+});
 function pushAcctBind() {
-  const a = $('puSw'), c = $('puCh');
-  if (a) a.onchange = async () => { const on = a.checked; a.disabled = true; if (on) { if (await pushEnable()) toast('Benachrichtigungen an'); } else { insPut('wexapps_pushoff', '1'); await pushDisable(); toast('Benachrichtigungen aus'); } a.disabled = false; a.checked = pushOn(); if (c) c.closest('label').hidden = !a.checked; render(); };
+  const a = $('puSw'), c = $('puCh'), pt = $('puTest'); if (pt) pt.onclick = pushTest;
+  if (a) a.onchange = async () => { const on = a.checked; a.disabled = true; if (on) { if (await pushEnable()) toast('Benachrichtigungen an'); } else { insPut('wexapps_pushoff', '1'); await pushDisable(); toast('Benachrichtigungen aus'); } a.disabled = false; a.checked = pushOn(); if (c) c.closest('label').hidden = !a.checked; if (pt) { pt.hidden = !a.checked; $('puRes').textContent = ''; } if (!pt && a.checked && $('acX')) $('who').onclick(); render(); };
   if (c) c.onchange = async () => {
     const off = c.checked ? {} : { ch: true };
     try { await F.updateDoc(F.doc(db, 'appsPushTokens', S.user.uid), { off }); PS.off = off; toast('Chat-Nachrichten ' + (c.checked ? 'an' : 'aus')); } catch (e) { c.checked = !c.checked; toast(errMsg(e)); }
