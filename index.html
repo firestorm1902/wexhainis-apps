@@ -241,6 +241,10 @@ a.app.go{border-color:var(--wy);transform:scale(.98)}
 .an{font:700 1.35rem/1.15 Oswald,"Arial Narrow",system-ui,sans-serif}
 .ad{color:var(--mu);font-size:.92rem;line-height:1.35}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#e23b2e;box-shadow:0 0 0 2px var(--card,#fff)}
+.card.app{position:relative}.card.app>.dot{top:12px;left:12px;width:14px;height:14px}
+.adot{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.84rem;font-weight:700;color:#e23b2e}.adot::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+#wbar button .wi{position:relative;display:inline-flex}#wbar button .wi .dot{top:-3px;right:-3px;box-shadow:0 0 0 2px #141414}
 .tg{font-size:.76rem;font-weight:600;color:var(--ink);background:var(--wy2);border-radius:8px;padding:3px 9px}
 .ago{flex:none;color:var(--mu);display:flex}
 .app.off{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;opacity:.6;filter:grayscale(1)}
@@ -512,7 +516,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -615,6 +619,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.9.0', ['Roter Punkt in der Übersicht und oben in der Leiste, wenn in einer App etwas zu tun oder neu ist: ungelesene Chats, offene Einsätze, neue Mitteilungen und Antworten, Umzüge ohne Anmeldung, offener Betrag in der Strichliste.']],
   ['1.8.0', ['Neue App We(x) Chat in der Leiste und auf der Startseite (sichtbar mit Freigabe). Im offenen Chat wechselt Wischen nicht die App.']],
   ['1.7.1', ['Neues Bild von WexUmzug in der Leiste und auf der Startseite.']],
   ['1.7.0', ['Neues App-Bild (Wespe mit App-Tafel): Startbildschirm-Symbol, Browser-Symbol und „Start“ in der Leiste oben.']],
@@ -683,6 +688,7 @@ function sync() {
     UPD.check().finally(() => setTimeout(() => UPD.want(), 1500));
   }, () => {});
   seenLast = 0; seenPing();
+  dotSync();
 }
 /* „Zuletzt online“ + genutzte Version für die Admin-App: jedes Mitglied schreibt nur appsseen/{eigene uid} (Uhrzeit vom Server) */
 let seenLast = 0;
@@ -695,8 +701,83 @@ setInterval(() => { if (!document.hidden) seenPing(); }, 120000);
 document.addEventListener('visibilitychange', () => { seenLast = 0; seenPing(document.hidden); });
 addEventListener('pagehide', () => seenPing(true));
 
+/* ---------- Punkte: Was ist in den Apps zu tun / neu? ----------
+   Chat (ungelesene Chats), Stundentracker (offene Einsätze, neue Mitteilungen, Antworten), WexUmzug (Umzüge ohne Anmeldung)
+   liest WexApps selbst live. Den offenen Betrag rechnet nur die Strichliste aus: sie legt ihn in localStorage „wexdot_sl“ ab
+   (gleiche Herkunft, das „storage“-Ereignis meldet Änderungen sofort). */
+const DOTD = {}; let dotKey = '';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const tsMs = v => v && v.toMillis ? v.toMillis() : +v || 0;
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+function dotOf(k) {
+  const me = S.user && S.user.uid, D = DOTD; if (!me) return '';
+  const L = [];
+  if (k === 'ch' && D.chState) {
+    const st = D.chState, rd = st.read || {}, mu = st.mute || {}, ar = st.arch || {}, cl = st.clr || {};
+    const n = Object.values(Object.assign({}, D.chF || {}, D.chA || {})).filter(c => c.last && c.last.by !== me && c.last.text !== '' && !mu[c.id] && !ar[c.id] && tsMs(c.last.t) > Math.max(rd[c.id] || 0, cl[c.id] || 0)).length;
+    if (n) L.push(plural(n, 'Chat', 'Chats') + ' mit neuen Nachrichten');
+  }
+  if (k === 'st') {
+    if (D.eins && D.melds) { const mine = new Set(D.melds.map(m => m.eid)); const n = D.eins.filter(e => !e.closed && !e.planPub && !e.done && Date.now() < (e.dl || 0) && !mine.has(e.id)).length; if (n) L.push(plural(n, 'offener Einsatz', 'offene Einsätze')); }
+    if (D.bc && D.bcr) { const rd = new Set(D.bcr.map(x => x.bc)); const n = D.bc.filter(b => b.by !== me && (b.until || 0) > Date.now() && !rd.has(b.id)).length; if (n) L.push(plural(n, 'neue Mitteilung', 'neue Mitteilungen')); }
+    const seen = +lsGet('wexstunden_msgseen_' + me) || 0, n = (D.msgs || []).concat(D.stdMsgs || []).filter(m => m.replyAt && m.replyAt > seen).length;
+    if (n) L.push(plural(n, 'neue Antwort', 'neue Antworten'));
+  }
+  if (k === 'um' && D.umz && D.umzBus && D.umzSelf) {
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const mine = new Set(D.umzBus.concat(D.umzSelf).map(x => x.eid));
+    const n = D.umz.filter(e => !e.closed && (e.date || '') >= today && !mine.has(e.id)).length;
+    if (n) L.push(plural(n, 'Umzug', 'Umzüge') + ' ohne Anmeldung');
+  }
+  if (k === 'sl') {
+    let o = null; try { o = JSON.parse(lsGet('wexdot_sl') || 'null'); } catch (e) {}
+    if (o && o.u === me && o.open > 0.004) L.push(o.open.toFixed(2).replace('.', ',') + ' € offen');
+    const seen = +lsGet('strichliste_msgseen') || 0, n = (D.msgs || []).filter(m => m.replyAt && m.replyAt > seen).length;
+    if (n) L.push(plural(n, 'neue Antwort', 'neue Antworten'));
+  }
+  return L.join(' · ');
+}
+let dotT = 0; const dotRender = () => { clearTimeout(dotT); dotT = setTimeout(() => { if (S.user) render(); }, 150); };
+function dotSync() {
+  const me = S.user && S.meLoaded ? S.user.uid : '', on = k => { const a = appBy(k); return !!a && canUse(a); };
+  const key = me ? me + '|' + ['ch', 'st', 'um', 'sl'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
+  if (key === dotKey) return; dotKey = key;
+  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS'].forEach(stop);
+  Object.keys(DOTD).forEach(k => delete DOTD[k]);
+  if (!key) return;
+  const C = n => F.collection(db, n), W = (n, f, v) => F.query(C(n), F.where(f, '==', v)), docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })));
+  const L = (k, q, set) => { unsub[k] = F.onSnapshot(q, s => { set(s); dotRender(); }, e => console.warn('Punkte', k, e.code || e)); };
+  if (on('ch')) {
+    DOTD.chF = {};
+    L('dChA', F.query(C('chats'), F.where('members', 'array-contains', me)), s => { DOTD.chA = {}; docs(s).forEach(c => { DOTD.chA[c.id] = c; }); });
+    const one = (k, id) => L(k, F.doc(db, 'chats', id), d => { if (d.exists()) DOTD.chF[id] = Object.assign({ id }, d.data({ serverTimestamps: 'estimate' })); else delete DOTD.chF[id]; });
+    one('dChAll', 'all'); one('dChAnn', 'ann'); if (S.me && S.me.grp) one('dChGrp', 'g_' + S.me.grp);
+    L('dChSt', F.doc(db, 'chatState', me), d => { DOTD.chState = d.exists() ? d.data() : {}; });
+  }
+  if (on('st')) {
+    L('dEins', F.query(C('einsaetze'), F.where('dl', '>', Date.now())), s => { DOTD.eins = docs(s); });
+    L('dMeld', W('einsatzMeld', 'uid', me), s => { DOTD.melds = docs(s); });
+    L('dBc', F.query(C('stdbc'), F.where('until', '>', Date.now())), s => { DOTD.bc = docs(s); });
+    L('dBcr', W('stdbcread', 'uid', me), s => { DOTD.bcr = docs(s); });
+    L('dStdMsgs', W('stdmsgs', 'uid', me), s => { DOTD.stdMsgs = docs(s); });
+  }
+  if (on('st') || on('sl')) L('dMsgs', W('msgs', 'uid', me), s => { DOTD.msgs = docs(s); });
+  if (on('um')) {
+    L('dUmz', C('umzuege'), s => { DOTD.umz = docs(s); });
+    L('dUmzB', W('umzBus', 'uid', me), s => { DOTD.umzBus = docs(s); });
+    L('dUmzS', W('umzSelf', 'uid', me), s => { DOTD.umzSelf = docs(s); });
+  }
+}
+// Strichliste (iframe) meldet den offenen Betrag, die Apps ihre „gelesen“-Zeitpunkte über localStorage
+addEventListener('storage', e => { if (e.key && /^(wexdot_|strichliste_msgseen|wexstunden_msgseen)/.test(e.key)) dotRender(); });
+setInterval(() => { if (S.user && !document.hidden) dotRender(); }, 60000);
+// Zahl am App-Symbol (Startbildschirm): Anzahl Apps mit Punkt
+let lastAppBadge = -1;
+function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.user ? APPS.filter(a => canUse(a) && dotOf(a.k)).length : 0; if (n === lastAppBadge) return; lastAppBadge = n; try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {} }
+
 /* ---------- Anzeige ---------- */
 function render() {
+  appBadge(); if (S.user && S.meLoaded) dotSync();
   const app = $('app');
   whoRender();
   if (F === undefined) return;
@@ -782,7 +863,7 @@ function frSync() {
   bar.hidden = !show; R0.classList.toggle('hasbar', show);
   if (show) {
     const html = '<button type="button" data-go="" class="' + (S.cur ? '' : 'on') + '"' + (S.cur ? '' : ' aria-current="page"') + '><img src="./icon-192.png?v=2" alt="">Start</button>' +
-      mine.map(a => '<button type="button" data-go="' + a.k + '" class="' + (S.cur === a.k ? 'on' : '') + '"' + (S.cur === a.k ? ' aria-current="page"' : '') + '><img src="' + a.ic + '" alt="">' + esc(a.s) + '</button>').join('');
+      mine.map(a => { const d = dotOf(a.k); return '<button type="button" data-go="' + a.k + '" class="' + (S.cur === a.k ? 'on' : '') + '"' + (S.cur === a.k ? ' aria-current="page"' : '') + (d ? ' aria-label="' + esc(a.s + ': ' + d) + '"' : '') + '><span class="wi"><img src="' + a.ic + '" alt="">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span>' + esc(a.s) + '</button>'; }).join('');
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
   }
   wfabSync(show, mine);
@@ -847,7 +928,7 @@ let startHash = (location.hash || '').slice(1);
 history.replaceState({ wa: '' }, '', location.pathname);
 function tile(a, on) {
   const tags = (on ? a.tags : [a.why ? a.why(S.me) : 'Nicht freigegeben']).map(t => '<span class="tg">' + esc(t) + '</span>').join('');
-  const inner = '<img class="aic" src="' + a.ic + '" alt="" width="64" height="64" loading="lazy"><span class="atx"><b class="an">' + esc(a.n) + '</b><span class="ad">' + esc(a.d) + '</span><span class="tgs">' + tags + '</span></span>' +
+  const inner = '<img class="aic" src="' + a.ic + '" alt="" width="64" height="64" loading="lazy"><span class="atx"><b class="an">' + esc(a.n) + '</b><span class="ad">' + esc(a.d) + '</span>' + (on && dotOf(a.k) ? '<span class="adot">' + esc(dotOf(a.k)) + '</span>' : '') + '<span class="tgs">' + tags + '</span></span>' +
     (on ? '<span class="ago" aria-hidden="true">' + svg('M9 6l6 6-6 6', 20) + '</span>' : '<span class="ago lock" aria-hidden="true">' + svg('M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z', 20) + '</span>');
   return on ? '<a class="card app" href="' + a.url + '" data-app="' + a.k + '">' + inner + '</a>' : '<div class="card app off" data-app="' + a.k + '" aria-disabled="true">' + inner + '</div>';
 }

@@ -40,3 +40,8 @@ Alle Push-Nachrichten der Wex-Apps stehen in WexSuperAdmin unter „Push-Liste�
 
 ## PC-Ansicht
 Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core/wex-core.css`). Das Hauptmenü mit `data-wexnav` wird zur Seitenleiste links, der Inhalt mit `data-wexmain` wird breiter (`--wexW`). Neue Ansichten und Apps sollen am PC brauchbar sein: Menü und Inhalt markieren und breite Inhalte (Tabellen, Planungen) mit `html.wexpc` gezielt nutzen. Stundentracker: Einsatzplanung als Planungsbrett mit Ziehen und Ablegen (`einsBoard`).
+
+## Rote Punkte (ab 1.9.0)
+- `dotOf(k)` / `dotSync()` in `index.html`: WexApps liest selbst live mit (Listener `dCh*`, `dEins`, `dMeld`, `dBc`, `dBcr`, `dMsgs`, `dStdMsgs`, `dUmz*`): ungelesene Chats (ohne stumm/archiviert), offene Einsätze ohne eigene Meldung, ungelesene Mitteilungen (stdbc), neue Antworten (msgs/stdmsgs, „gelesen“-Zeit aus localStorage der Apps), Umzüge ohne Busplatz/Selbstanreise.
+- Den offenen Betrag rechnet nur die Strichliste: sie schreibt `localStorage.wexdot_sl = { u, open }` (`dotShare()`), WexApps hört auf das `storage`-Ereignis.
+- Ändert eine App, was „offen“ oder „ungelesen“ bedeutet, hier `dotOf` mit anpassen.
