@@ -33,3 +33,7 @@ Diese Funktionen nicht wieder in die App kopieren oder neu deklarieren (doppelte
 
 ## Push-Liste in der Admin-App pflegen
 Alle Push-Nachrichten der Wex-Apps stehen in WexSuperAdmin unter „Push-Liste“ (`PUSH_LIST` und `PUSH_STAND` in `wexhainis-admin/index.html`). Wird eine Push hinzugefügt, geändert (Titel, Anlass, Empfänger, Nachsenden) oder entfernt – egal in welcher App oder in `wexhainis-strichliste/functions/` –, im selben Zug die Liste anpassen, `PUSH_STAND` auf das heutige Datum setzen und die Admin-App wie üblich mit Version und Changelog veröffentlichen.
+
+## Wischen und Ladefläche (ab 1.4.0)
+- Groß nach links/rechts wischen wechselt die App (Reihenfolge wie `#wbar`). Die Touch-Listener hängen direkt an den iframes (gleiche Herkunft, `swipeHook`). Ausgenommen sind Eingabefelder, waagerecht scrollbare Bereiche, Dialoge und Zeilen-Wischgesten aus wex-base (`window.__wexRow`). Mit `data-noswipe` lassen sich weitere Bereiche ausnehmen.
+- `#fcover` liegt über einer App, bis sie ohne Anmeldeseite geladen ist (`frWatch`, `LOGIN_SEL`, höchstens 6 s), auch nach einem Neuladen im Hintergrund (pagehide). Bekommt eine App eine neue Anmeldeseite, muss ihr Selektor in `LOGIN_SEL` ergänzt werden.
