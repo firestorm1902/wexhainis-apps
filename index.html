@@ -264,6 +264,12 @@ html.hasbar body{padding-top:var(--bh)}
 html.hasbar .top{top:var(--bh);padding-top:0}
 html.hasbar .modal{top:var(--bh)}   /* Dialoge (z. B. Versionsverlauf) unter der App-Leiste, sonst verdeckt sie den Kopf */
 html.hasbar .modal .card{max-height:calc(100dvh - var(--bh) - 32px - env(safe-area-inset-bottom,0px))}
+#insM{position:fixed;inset:0;z-index:70;background:rgb(0 0 0 / .55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(16px,env(safe-area-inset-bottom,0px))}html.wexpc #insM{align-items:center}
+#insM .card{width:100%;max-width:440px;max-height:100%;overflow:auto;margin:0;background:var(--dlg);padding:18px;box-sizing:border-box}
+.insT{display:flex;gap:14px;align-items:center}.insT img{border-radius:13px;flex:none}.insT h3{margin:0}.insT p{margin:2px 0 0;color:var(--mu);font-size:.92rem}
+#insM ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}#insM li{display:flex;gap:10px;line-height:1.45}#insM li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--wy);color:#141414;font-style:normal;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}#insM li svg{vertical-align:-3px}
+.insN{margin:14px 0 12px;font-size:.86rem;color:var(--mu)}.insD{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--mu);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer}
+.insC{display:flex;align-items:center;gap:12px}.insC span{flex:1;min-width:0}.insC b,.insC small{display:block}.insC .btn{flex:none}
 #frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* App im Rahmen hat selbst den Home-Balken-Abstand (frsab) → hier keinen zweiten; Tastatur in der App offen (frkb) → Kachel-Knopf weg */
 html.frsab #frames{padding-bottom:0}
@@ -334,6 +340,8 @@ html.wexpc:has(#login){--wexW:520px}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mX" class="mut"></p><div class="btns" id="mB"></div></div></div>
 
+<script>/* so früh wie möglich merken, sonst verpasst die App das Angebot des Browsers */
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installEvt = e; dispatchEvent(new Event('wexinst')); });</script>
 <script src="/wexhainis-stundentracker/core/wex-base.js"></script>
 <script>
 document.documentElement.classList.add('nm');
@@ -519,7 +527,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -625,6 +633,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.12.0', ['Mitglieder mit Weiterleitung sehen einen Hinweis, WexApps auf den Home-Bildschirm zu legen: Android mit einem Tippen, iPhone mit kurzer Anleitung. „Später“ blendet ihn 7 Tage aus.']],
   ['1.11.0', ['Eigene Freigabe für WexApps (Admin-App → Zugriffe), sobald der Super-Admin sie einschaltet.', 'Weiterleitung: Wer dafür eingestellt ist, kommt beim Öffnen von Strichliste, Stundentracker, WexUmzug oder We(x) Chat automatisch hierher – mit der App gleich geöffnet.']],
   ['1.10.0', ['Neu unten auf der Startseite: „Kontakt & Feedback“ – Frage, Fehler oder Idee schicken und die Antwort lesen.', 'Automatisches Backup jede Nacht (Server).']],
   ['1.9.2', ['iPhone in WexApps: unten kein doppelter Abstand mehr für den Home-Balken (gemeinsamer Kern). Kachel-Knopf verschwindet, solange in einer App getippt wird.']],
@@ -801,6 +810,7 @@ function render() {
   const keepFocus = document.activeElement && document.activeElement.id;
   const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
   if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
+  insAuto();
   if (startHash) { const [k, ...rest] = startHash.split('?'); startHash = ''; if (rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
     if (appBy(k) && canUse(appBy(k))) go(k); }
   if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); if (x.id === 'q') x.setSelectionRange(x.value.length, x.value.length); } catch (e) {}
@@ -945,6 +955,51 @@ function tile(a, on) {
     (on ? '<span class="ago" aria-hidden="true">' + svg('M9 6l6 6-6 6', 20) + '</span>' : '<span class="ago lock" aria-hidden="true">' + svg('M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z', 20) + '</span>');
   return on ? '<a class="card app" href="' + a.url + '" data-app="' + a.k + '">' + inner + '</a>' : '<div class="card app off" data-app="' + a.k + '" aria-disabled="true">' + inner + '</div>';
 }
+/* ---------- Installieren (für Mitglieder mit Weiterleitung) ----------
+   Android/PC: Der Browser bietet die Installation an (beforeinstallprompt), ein Tippen genügt – ganz ohne Tippen erlaubt es kein Browser.
+   iPhone/iPad: geht nur über das Teilen-Menü, daher Anleitung. Aus einer anderen installierten App heraus (wex_frompwa) muss man
+   WexApps zuerst im Browser öffnen. „Später“ = 7 Tage Ruhe, „Schon erledigt“ bzw. Start als App = nie wieder. */
+const INS = { url: location.origin + '/wexhainis-apps/', t: 0 };
+const insGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, insPut = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const insFrom = () => { try { return sessionStorage.getItem('wex_frompwa') === '1'; } catch (e) { return false; } };
+const insIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), insAnd = /Android/.test(navigator.userAgent);
+const insApp = () => !insFrom() && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+if (insApp()) insPut('wex_inst_done', '1');
+function insNeed() { return !!(ready() && S.me && S.me.apps === true && S.me.appsGo === true && !insApp() && insGet('wex_inst_done') !== '1' && (insIOS || insAnd || window.__installEvt)); }
+function insAuto() {
+  if (INS.t || !insNeed() || Date.now() - (+insGet('wex_inst_later') || 0) < 7 * 864e5) return;
+  INS.t = setTimeout(function wait() { if (document.hidden || $('wexIntro') || !$('modal').hidden) { INS.t = setTimeout(wait, 1500); return; } if (insNeed()) insOpen(); }, 2500);
+}
+function insBody() {
+  const li = (n, t) => '<li><i>' + n + '</i><span>' + t + '</span></li>', b = (k, t, c) => '<button type="button" class="btn ' + (c || '') + '" data-ins="' + k + '">' + t + '</button>', ev = !!window.__installEvt;
+  const share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  const first = insFrom() && !ev ? li(1, 'Link kopieren und in <b>' + (insIOS ? 'Safari' : 'Chrome') + '</b> öffnen. Von hier aus geht es nicht, weil du gerade in einer anderen Wex-App bist.') : '', k = first ? 1 : 0;
+  const steps = ev ? '' : '<ol>' + first + (insIOS ? li(k + 1, 'Auf <b>Teilen</b> ' + share + ' tippen (je nach iOS unter „…“).') + li(k + 2, '<b>Zum Home-Bildschirm</b> wählen.') + li(k + 3, 'Oben rechts <b>Hinzufügen</b> tippen.')
+    : li(k + 1, 'Im Browser oben rechts das Menü <b>⋮</b> öffnen.') + li(k + 2, '<b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b> wählen.')) + '</ol>';
+  return '<div class="insT"><img src="./icon-192.png?v=2" alt="" width="56" height="56"><div><h3 id="insH">WexApps installieren</h3><p>Alle Wex-Apps in einer – ohne Adressleiste.</p></div></div>' + steps +
+    '<p class="insN">Lass deine bisherigen Wex-Apps installiert, sonst kommen ihre Push-Nachrichten nicht mehr an.</p><div class="btns">' + (ev ? b('go', 'Installieren') : first ? b('copy', 'Link kopieren') : '') + b('later', 'Später', 'sec') + '</div><button type="button" class="insD" data-ins="done">Schon installiert</button>';
+}
+function insOpen() {
+  if ($('insM')) return; const m = document.createElement('div'); m.id = 'insM'; m.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="insH">' + insBody() + '</div>'; document.body.append(m);
+  const x = m.querySelector('[data-ins]'); if (x) x.focus({ preventScroll: true });
+}
+function insClose() { if ($('insM')) $('insM').remove(); render(); }
+addEventListener('wexinst', () => { if ($('insM')) $('insM').firstChild.innerHTML = insBody(); render(); });
+addEventListener('appinstalled', () => { window.__installEvt = null; insPut('wex_inst_done', '1'); insClose(); toast('WexApps ist installiert – starte sie ab jetzt vom Startbildschirm.'); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('insM')) { insPut('wex_inst_later', String(Date.now())); insClose(); } });
+document.addEventListener('click', async e => {
+  if (e.target.id === 'insM') { insPut('wex_inst_later', String(Date.now())); insClose(); return; }
+  const b = e.target.closest('[data-ins]'); if (!b) return; const k = b.dataset.ins;
+  if (k === 'open') insOpen();
+  else if (k === 'later') { insPut('wex_inst_later', String(Date.now())); insClose(); }
+  else if (k === 'done') { insPut('wex_inst_done', '1'); insClose(); toast('Alles klar, der Hinweis kommt nicht mehr.'); }
+  else if (k === 'copy') { try { await navigator.clipboard.writeText(INS.url); toast('Link kopiert.'); } catch (er) { toast('Kopieren geht hier nicht. Adresse: ' + INS.url); } }
+  else if (k === 'go' && window.__installEvt) {
+    const ev = window.__installEvt; window.__installEvt = null; b.disabled = true;   // das Angebot gilt nur einmal
+    try { await ev.prompt(); const r = await ev.userChoice; if (r && r.outcome !== 'accepted') insPut('wex_inst_later', String(Date.now())); } catch (er) { console.warn('Installieren', er); }
+    insClose();
+  }
+});
 function viewHome() {
   const q = S.q.trim().toLowerCase(), hit = a => !q || (a.n + ' ' + a.d + ' ' + a.tags.join(' ')).toLowerCase().includes(q);
   const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a));
@@ -952,6 +1007,7 @@ function viewHome() {
   const hi = firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!';
   let h = '<div class="hero"><h2>Meine Apps <span class="ver">v' + APP_VERSION + '</span></h2><p class="lead">' + hi + ' Hier findest du alle Wexhainer Apps, für die du freigeschaltet bist. Sie öffnen sich direkt hier – oben wechselst du zwischen ihnen.</p></div>' +
     '<input id="q" type="search" placeholder="App suchen …" aria-label="App suchen" autocomplete="off" value="' + esc(S.q) + '"><hr class="sep">';
+  if (!q && insNeed()) h += '<div class="card insC"><span><b>WexApps auf den Home-Bildschirm</b><small class="mut">Startet dann wie eine richtige App, ohne Adressleiste.</small></span><button type="button" class="btn sm" data-ins="open">' + (window.__installEvt ? 'Installieren' : 'So geht’s') + '</button></div>';
   h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
   if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
     '<p class="mut" style="font-size:.85rem;margin:4px 2px 0">Die Freigabe macht der Verein. Danach erscheint die App hier automatisch.</p></details>';
