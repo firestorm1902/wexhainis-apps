@@ -3,6 +3,7 @@
 - WexApps = Start-App für alle Wexhainer Mitglieder-Apps: Anmelden, dann Übersicht „Meine Apps“ mit den Apps, für die man freigeschaltet ist (Kacheln öffnen die bestehenden Apps). Noch ohne Push-Meldungen.
 - Einzeldatei-App (`index.html` + `sw.js`). Bei jeder Änderung `APP_VERSION` in `index.html` und `VERSION` in `sw.js` hochzählen.
 - Liste der Apps: `APPS` in `index.html`. Die Zugangsregel (`ok`) muss der Regel in der jeweiligen App entsprechen (Strichliste: Konto freigeschaltet und nicht `slBlock`; Stundentracker: `std === true` und nicht `stdBlock`; WexUmzug: `umz === true`). Neue Mitglieder-App → hier eintragen.
+- Die Apps öffnen sich in WexApps in je einem iframe (bleibt beim Wechseln erhalten), Umschaltleiste `#wbar` oben, Zurück-Taste über `history`-Einträge `{ wa: k }`, Direkt-Link `…/wexhainis-apps/#um`. WexApps meldet den eingebetteten Apps per `postMessage({ wexVis })`, ob sie vorne liegen; `wex-base.js` setzt dann `document.hidden` (kein „online“, kein Neuladen im Hintergrund). Die Apps selbst brauchen dafür keine Änderung.
 - Alle Apps liegen auf `firestorm1902.github.io` und nutzen dasselbe Firebase-Projekt: Die Anmeldung gilt deshalb in allen Apps (Abmelden auch).
 - Firestore-Regeln liegen NICHT hier: maßgeblich ist `firestore.rules` im Repo `firestorm1902/wexhainis-stundentracker` (WexApps nutzt nur `users/{uid}` lesen, `appsseen/{uid}` schreiben und `config/appsapp` lesen). Nach Änderungen identisch in die App-Repos mit `firestore.rules` committen; veröffentlicht wird automatisch.
 

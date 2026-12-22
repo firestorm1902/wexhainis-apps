@@ -236,6 +236,23 @@ a.app.go{border-color:var(--wy);transform:scale(.98)}
 .app.off .tg{background:transparent;border:1px solid var(--line);color:var(--mu)}
 details.lockd{margin-top:18px}
 details.lockd>summary{font-size:.92rem}
+/* ---------- Apps in WexApps: Umschaltleiste oben, App im Rahmen darunter ---------- */
+:root{--bh:calc(48px + env(safe-area-inset-top,0px))}
+#wbar{position:fixed;top:0;left:0;right:0;z-index:60;background:#141414;color:#fff;padding:env(safe-area-inset-top,0px) 6px 0;height:var(--bh);display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;box-shadow:0 1px 0 rgb(255 255 255 / .08)}
+#wbar::-webkit-scrollbar{display:none}
+#wbar button{flex:1 0 auto;min-width:64px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:#cfc9b8;font:600 .86rem/1 "Avenir Next",system-ui,sans-serif;padding:0 10px;position:relative;border-radius:0}
+#wbar button img,#wbar button svg{width:24px;height:24px;border-radius:6px;flex:none}
+#wbar button.on{color:#fff}
+#wbar button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#f5c000}
+#wbar button:focus-visible{outline:2px solid #f5c000;outline-offset:-2px}
+html.hasbar body{padding-top:var(--bh)}
+html.hasbar .top{top:var(--bh);padding-top:0}
+#frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+#frames iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+#frames iframe:not(.on){display:none}
+html.inapp body{overflow:hidden}
+#fload{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#f5c000,transparent) 0 0/50% 100% no-repeat;animation:fl 1s linear infinite}
+@keyframes fl{from{background-position:-50% 0}to{background-position:150% 0}}
 html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
 </style>
 </head>
@@ -253,6 +270,8 @@ html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
   <div class="stripes" aria-hidden="true"></div>
 </header>
 
+<nav id="wbar" aria-label="Apps wechseln" hidden></nav>
+<div id="frames" hidden></div>
 <main id="app"><div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div></main>
 <p class="foot" id="foot"></p>
 
@@ -443,14 +462,14 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
 let F, db, auth;
-const S = { user: null, me: null, meLoaded: false, isSuper: false, supChecked: false, q: '', err: '' };
+const S = { user: null, me: null, meLoaded: false, isSuper: false, supChecked: false, q: '', err: '', cur: '' };
 const unsub = {};
 const stop = k => { if (unsub[k]) { try { unsub[k](); } catch (e) {} delete unsub[k]; } };
 
@@ -459,16 +478,16 @@ const stop = k => { if (unsub[k]) { try { unsub[k](); } catch (e) {} delete unsu
    Neue App? Hier eintragen – Zugangsregel wie in der App selbst. */
 const acctOk = me => !!me && me.pending !== true && me.blocked !== true && me.deleted !== true;
 const APPS = [
-  { k: 'sl', n: 'Strichliste', d: 'Getränke buchen, offener Betrag, Bestenliste und Spiele', url: '/wexhainis-strichliste/', ic: '/wexhainis-strichliste/icon-192.png',
+  { k: 'sl', s: 'Getränke', n: 'Strichliste', d: 'Getränke buchen, offener Betrag, Bestenliste und Spiele', url: '/wexhainis-strichliste/', ic: '/wexhainis-strichliste/icon-192.png',
     tags: ['Getränke', 'Saldo'], ok: me => acctOk(me) && me.slBlock !== true,
     why: me => me && me.slBlock ? 'Für die Strichliste gesperrt.' : '' },
-  { k: 'st', n: 'Stundentracker', d: 'Arbeitsstunden eintragen, Einsätze und Einsatzplan', url: '/wexhainis-stundentracker/', ic: '/wexhainis-stundentracker/icon-192.png',
+  { k: 'st', s: 'Stunden', n: 'Stundentracker', d: 'Arbeitsstunden eintragen, Einsätze und Einsatzplan', url: '/wexhainis-stundentracker/', ic: '/wexhainis-stundentracker/icon-192.png',
     tags: ['Stunden', 'Einsätze'], ok: me => acctOk(me) && me.std === true && me.stdBlock !== true,
     why: me => me && me.stdBlock ? 'Für den Stundentracker gesperrt.' : 'Noch nicht für den Stundentracker freigegeben.' },
-  { k: 'um', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png',
+  { k: 'um', s: 'Umzug', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png',
     tags: ['Umzüge', 'Bus'], ok: me => acctOk(me) && me.umz === true,
     why: () => 'Noch nicht für WexUmzug freigegeben.' },
-  { k: 'adm', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
+  { k: 'adm', s: 'Admin', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
     tags: ['nur Super-Admin'], ok: () => false, sup: true }
 ];
 const canUse = a => S.isSuper || (!a.sup && a.ok(S.me));
@@ -523,6 +542,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.1.0', ['Die Apps öffnen sich jetzt direkt in WexApps – ohne Adressleiste und ohne die einzelnen Apps zu installieren.', 'Leiste oben: Start und alle freigeschalteten Apps; zwischen ihnen wechseln, ohne dass sie neu laden. Die Zurück-Taste führt zur vorigen App bzw. zum Start.', 'Apps im Hintergrund gelten als nicht geöffnet (kein „online“, kein Neuladen).']],
   ['1.0.0', ['Erste Version: Anmelden und Übersicht „Meine Apps“ mit Strichliste, Stundentracker und WexUmzug – man sieht die Apps, für die man freigeschaltet ist.', 'Suche, Hell/Dunkel, Effekte, barrierefreie und einfache Ansicht und Einhandmodus wie in den anderen Wex-Apps.', 'Erscheint in der Admin-App unter „Versionen & Update erzwingen“.']]
 ];
 function showChangelog() {
@@ -590,15 +610,58 @@ function render() {
   const app = $('app');
   $('who').hidden = !S.user; if (S.user) $('who').textContent = myName() || S.user.email || 'Konto';
   if (F === undefined) return;
-  if (!S.user) { if (!$('login')) renderLogin(app); return; }
+  if (!S.user) { frSync(); if (!$('login')) renderLogin(app); return; }
   if (!S.meLoaded || !S.supChecked) { app.innerHTML = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>'; return; }
-  if (!S.isSuper && !acctOk(S.me)) return renderGate(app);
+  if (!S.isSuper && !acctOk(S.me)) { frSync(); return renderGate(app); }
+  frSync();
   document.documentElement.dataset.view = 'home';
   const keepFocus = document.activeElement && document.activeElement.id;
   const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
   if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
+  if (startHash) { const k = startHash; startHash = ''; if (appBy(k) && canUse(appBy(k))) go(k); }
   if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); if (x.id === 'q') x.setSelectionRange(x.value.length, x.value.length); } catch (e) {}
 }
+/* ---------- Apps in WexApps öffnen (ein Rahmen je App, bleibt im Hintergrund erhalten → schnelles Wechseln) ---------- */
+const appBy = k => APPS.find(a => a.k === k);
+const ready = () => !!(S.user && S.meLoaded && S.supChecked && (S.isSuper || acctOk(S.me)));
+const FR = {};   // k → iframe
+function frVis() { Object.keys(FR).forEach(k => { try { FR[k].contentWindow.postMessage({ wexVis: k === S.cur && !document.hidden }, location.origin); } catch (e) {} }); }
+document.addEventListener('visibilitychange', frVis);
+function frSync() {
+  const R0 = document.documentElement, ok = ready(), mine = ok ? APPS.filter(canUse) : [];
+  // Zugang weg (abgemeldet, Freigabe entzogen): Rahmen schließen
+  Object.keys(FR).forEach(k => { if (!mine.some(a => a.k === k)) { FR[k].remove(); delete FR[k]; } });
+  if (S.cur && !FR[S.cur] && !mine.some(a => a.k === S.cur)) S.cur = '';
+  const bar = $('wbar'), show = ok && mine.length > 0;
+  bar.hidden = !show; R0.classList.toggle('hasbar', show);
+  if (show) {
+    const html = '<button type="button" data-go="" class="' + (S.cur ? '' : 'on') + '"' + (S.cur ? '' : ' aria-current="page"') + '>' + svg('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 22) + 'Start</button>' +
+      mine.map(a => '<button type="button" data-go="' + a.k + '" class="' + (S.cur === a.k ? 'on' : '') + '"' + (S.cur === a.k ? ' aria-current="page"' : '') + '><img src="' + a.ic + '" alt="">' + esc(a.s) + '</button>').join('');
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+  }
+  const fr = $('frames'), inApp = show && !!S.cur;
+  fr.hidden = !inApp; R0.classList.toggle('inapp', inApp);
+  if (inApp && !FR[S.cur]) {
+    const a = appBy(S.cur), f = document.createElement('iframe');
+    f.src = a.url; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
+    fr.insertAdjacentHTML('afterbegin', '<div id="fload" aria-hidden="true"></div>');
+    f.addEventListener('load', () => { const l = $('fload'); if (l) l.remove(); frVis(); });
+    FR[S.cur] = f; fr.append(f);
+  }
+  Object.keys(FR).forEach(k => FR[k].classList.toggle('on', k === S.cur));
+  document.title = S.cur && appBy(S.cur) ? appBy(S.cur).n + ' – WexApps' : 'Wexhainer Apps';
+  frVis();
+}
+// Wechseln: jeder Wechsel ist ein Schritt im Verlauf → die Zurück-Taste führt zurück zur vorigen App bzw. zum Start
+function go(k, push = true) {
+  k = k || ''; if (k && !(ready() && canUse(appBy(k) || {}))) k = '';
+  if (k === S.cur && (!k || FR[k])) { if (!k) scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  S.cur = k; if (push) history.pushState({ wa: k }, '', k ? '#' + k : location.pathname);
+  hap(8); render();
+}
+addEventListener('popstate', e => { const k = (e.state && e.state.wa) || ''; if (k !== S.cur) { S.cur = k; render(); } });
+let startHash = (location.hash || '').slice(1);
+history.replaceState({ wa: '' }, '', location.pathname);
 function tile(a, on) {
   const tags = (on ? a.tags : [a.why ? a.why(S.me) : 'Nicht freigegeben']).map(t => '<span class="tg">' + esc(t) + '</span>').join('');
   const inner = '<img class="aic" src="' + a.ic + '" alt="" width="64" height="64" loading="lazy"><span class="atx"><b class="an">' + esc(a.n) + '</b><span class="ad">' + esc(a.d) + '</span><span class="tgs">' + tags + '</span></span>' +
@@ -610,7 +673,7 @@ function viewHome() {
   const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a));
   const shown = mine.filter(hit), lockedShown = locked.filter(hit);
   const hi = firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!';
-  let h = '<div class="hero"><h2>Meine Apps <span class="ver">v' + APP_VERSION + '</span></h2><p class="lead">' + hi + ' Hier findest du alle Wexhainer Apps, für die du freigeschaltet bist. Angemeldet bist du überall mit demselben Konto.</p></div>' +
+  let h = '<div class="hero"><h2>Meine Apps <span class="ver">v' + APP_VERSION + '</span></h2><p class="lead">' + hi + ' Hier findest du alle Wexhainer Apps, für die du freigeschaltet bist. Sie öffnen sich direkt hier – oben wechselst du zwischen ihnen.</p></div>' +
     '<input id="q" type="search" placeholder="App suchen …" aria-label="App suchen" autocomplete="off" value="' + esc(S.q) + '"><hr class="sep">';
   h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
   if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
@@ -639,7 +702,8 @@ function renderGate(app) {
 /* ---------- Bedienung ---------- */
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('a.app'); if (t) { hap(10); try { t.classList.add('go'); } catch (er) {} return; }
+  const t = e.target.closest('a.app'); if (t) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); go(t.dataset.app); return; }
+  const w = e.target.closest('#wbar [data-go]'); if (w) { go(w.dataset.go); return; }
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
   if (a === 'eye') { const i = $('aPw'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
@@ -658,7 +722,7 @@ document.addEventListener('submit', async ev => {
     catch (e) { toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(e.code) ? 'E-Mail oder Passwort stimmt nicht.' : e.code === 'auth/too-many-requests' ? 'Zu viele Versuche. Bitte kurz warten.' : errMsg(e)); }
   }
 });
-window.appsReady = () => !!(S.user && S.meLoaded && (S.isSuper || acctOk(S.me)));
+window.appsReady = () => !!(S.user && S.meLoaded && (S.isSuper || acctOk(S.me))) && !S.cur;
 // Anmelden: Login-Intro (Maske, Trommel; Texte aus config/intro der Admin-App) – wie in den anderen Apps
 function welcomeAnim() {
   try { if (window.wexIntro) wexIntro.play({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {}
@@ -686,14 +750,12 @@ $('who').onclick = () => {
   $('modal').hidden = false;
 };
 $('modal').addEventListener('click', e => { if (e.target === $('modal') && $('acX')) $('modal').hidden = true; });
-// Zurück aus einer App (Seite aus dem Zwischenspeicher): Kachel-Markierung zurücksetzen
-addEventListener('pageshow', () => document.querySelectorAll('a.app.go').forEach(x => x.classList.remove('go')));
 
 initFirebase().then(render).catch(e => { $('app').innerHTML = '<div class="err">Firebase konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.</div>'; console.error(e); });
 
 /* Neue Version: gemeinsamer Ablauf aller Wex-Apps (WexBase wexUpdate) – Meldung, dann neu laden, sobald niemand etwas eingibt */
 if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
-const UPD = window.wexUpdate ? wexUpdate({ busy: () => !$('modal').hidden || document.activeElement === $('q') }) : { want: () => softReload(), check: () => Promise.resolve() };
+const UPD = window.wexUpdate ? wexUpdate({ busy: () => !$('modal').hidden || document.activeElement === $('q') || !!S.cur }) : { want: () => softReload(), check: () => Promise.resolve() };
 </script>
 <script>
 /* Einstellungen für WexCore (gemeinsame Bausteine: Bewegung, App-Gefühl, Strich-Icons, Menüwechsel, Login-Intro, Gesten).
