@@ -267,6 +267,10 @@ html.inapp body{overflow:hidden}
 #wsheet button img,#wsheet button .gi{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:#141414}
 #wsheet button.on{border-color:#f5c000}
 #wsheet button.on::after{content:'';width:8px;height:8px;border-radius:50%;background:#f5c000;margin-left:auto}
+#wTrash{position:fixed;z-index:63;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:64px;height:64px;border-radius:50%;background:#2a2a2a;color:#fff;border:2px solid #666;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
+#wTrash.hot{background:#c62828;border-color:#ff8a80;transform:translateX(-50%) scale(1.25)}
+#wTrash[hidden]{display:none}
+#toast{z-index:64}
 @media (prefers-reduced-motion:reduce){#wfab,#wsheet,#wsheet button{transition:none}}
 html.fx-off #wfab,html.fx-off #wsheet,html.fx-off #wsheet button{transition:none}
 html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
@@ -288,6 +292,7 @@ html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
 
 <nav id="wbar" aria-label="Apps wechseln" hidden></nav>
 <button type="button" id="wfab" aria-label="App wechseln" aria-expanded="false" hidden></button>
+<div id="wTrash" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></div>
 <div id="frames" hidden></div>
 <main id="app"><div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div></main>
 <p class="foot" id="foot"></p>
@@ -479,7 +484,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -559,6 +564,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.2.1', ['Schwebenden Knopf in die Tonne ziehen blendet ihn aus (wie den Einhand-Knopf) – beim nächsten Öffnen von WexApps ist er wieder da.']],
   ['1.2.0', ['Schwebender Knopf zum App-Wechseln (wie im Gehalt-Dashboard): Tippen zeigt Start und alle freigeschalteten Apps, Ziehen verschiebt ihn – Seite und Höhe werden gemerkt.']],
   ['1.1.0', ['Die Apps öffnen sich jetzt direkt in WexApps – ohne Adressleiste und ohne die einzelnen Apps zu installieren.', 'Leiste oben: Start und alle freigeschalteten Apps; zwischen ihnen wechseln, ohne dass sie neu laden. Die Zurück-Taste führt zur vorigen App bzw. zum Start.', 'Apps im Hintergrund gelten als nicht geöffnet (kein „online“, kein Neuladen).']],
   ['1.0.0', ['Erste Version: Anmelden und Übersicht „Meine Apps“ mit Strichliste, Stundentracker und WexUmzug – man sieht die Apps, für die man freigeschaltet ist.', 'Suche, Hell/Dunkel, Effekte, barrierefreie und einfache Ansicht und Einhandmodus wie in den anderen Wex-Apps.', 'Erscheint in der Admin-App unter „Versionen & Update erzwingen“.']]
@@ -671,12 +677,12 @@ function frSync() {
   document.title = S.cur && appBy(S.cur) ? appBy(S.cur).n + ' – WexApps' : 'Wexhainer Apps';
   frVis();
 }
-/* Schwebender Knopf: Tippen öffnet die App-Liste, Ziehen verschiebt ihn (Seite und Höhe werden gemerkt) */
+/* Schwebender Knopf: Tippen öffnet die App-Liste, Ziehen verschiebt ihn (Seite und Höhe werden gemerkt), in die Tonne ziehen = ausblenden (wie der Einhand-Knopf) */
 const GRID = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z';
 let wfPos = { s: 'r', y: 0.78 }; try { const p = JSON.parse(localStorage.getItem('apps_fab') || 'null'); if (p && (p.s === 'l' || p.s === 'r') && p.y >= 0 && p.y <= 1) wfPos = p; } catch (e) {}
 function wfPlace() { const b = $('wfab'); b.style.top = Math.min(Math.max(wfPos.y * innerHeight - 29, 70), innerHeight - 80) + 'px'; b.style.left = wfPos.s === 'l' ? '14px' : 'auto'; b.style.right = wfPos.s === 'r' ? '14px' : 'auto'; }
-let wfMine = [];
-function wfabSync(show, mine) { const b = $('wfab'); wfMine = mine; if (!b.innerHTML) b.innerHTML = svg(GRID, 28); if (b.hidden === show) { b.hidden = !show; if (show) wfPlace(); } if (!show) wsClose(); }
+let wfMine = [], wfGone = false;   // wfGone: in die Tonne gezogen → bis zum nächsten Öffnen der App ausgeblendet
+function wfabSync(show, mine) { const b = $('wfab'); wfMine = mine; if (!b.innerHTML) b.innerHTML = svg(GRID, 28); const vis = show && !wfGone; if (b.hidden === vis) { b.hidden = !vis; if (vis) wfPlace(); } if (!show) wsClose(); }
 addEventListener('resize', () => { if (!$('wfab').hidden) wfPlace(); });
 function wsOpen() {
   if ($('wsheet')) return wsClose();
@@ -694,11 +700,14 @@ function wsOpen() {
 function wsClose() { const d = $('wsheet'), b = $('wfab'); if (b) { if (b.classList.contains('open')) b.innerHTML = svg(GRID, 28); b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } if (!d) return; d.classList.remove('show'); setTimeout(() => d.remove(), 180); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('wsheet')) { wsClose(); $('wfab').focus(); } });
 (function () {
-  const b = $('wfab'); let sx = 0, sy = 0, ox = 0, oy = 0, drag = false, down = false;
+  const b = $('wfab'), tr = $('wTrash'); let sx = 0, sy = 0, ox = 0, oy = 0, drag = false, down = false;
+  const near = e => { const r = tr.getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 70; };
   b.addEventListener('pointerdown', e => { down = true; drag = false; try { b.setPointerCapture(e.pointerId); } catch (er) {} const r = b.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; });
-  b.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (!drag && Math.hypot(dx, dy) > 8) { drag = true; wsClose(); } if (!drag) return; b.style.left = (ox + dx) + 'px'; b.style.top = (oy + dy) + 'px'; b.style.right = 'auto'; });
-  const end = () => { if (!down) return; down = false; if (!drag) return; const r = b.getBoundingClientRect(); wfPos = { s: r.left + 29 < innerWidth / 2 ? 'l' : 'r', y: Math.min(Math.max((r.top + 29) / innerHeight, 0.12), 0.9) }; try { localStorage.setItem('apps_fab', JSON.stringify(wfPos)); } catch (er) {} wfPlace(); };
-  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+  b.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (!drag && Math.hypot(dx, dy) > 8) { drag = true; wsClose(); tr.hidden = false; } if (!drag) return; b.style.left = (ox + dx) + 'px'; b.style.top = (oy + dy) + 'px'; b.style.right = 'auto'; const h = near(e); if (h !== tr.classList.contains('hot')) { tr.classList.toggle('hot', h); if (h) hap(15); } });
+  const end = (e, ok) => { if (!down) return; down = false; tr.hidden = true; const hot = tr.classList.contains('hot'); tr.classList.remove('hot'); if (!drag) return;
+    if (ok && hot) { wfGone = true; b.hidden = true; hap([20, 30, 20]); toast('Knopf ausgeblendet – kommt beim nächsten Öffnen von WexApps wieder. Wechseln geht weiter über die Leiste oben.'); return; }
+    const r = b.getBoundingClientRect(); wfPos = { s: r.left + 29 < innerWidth / 2 ? 'l' : 'r', y: Math.min(Math.max((r.top + 29) / innerHeight, 0.12), 0.9) }; try { localStorage.setItem('apps_fab', JSON.stringify(wfPos)); } catch (er) {} wfPlace(); };
+  b.addEventListener('pointerup', e => end(e, true)); b.addEventListener('pointercancel', e => end(e, false));
   b.addEventListener('click', e => { if (drag) { drag = false; e.preventDefault(); return; } wsOpen(); });
   b.addEventListener('contextmenu', e => e.preventDefault());
 })();
