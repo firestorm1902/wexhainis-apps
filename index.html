@@ -265,6 +265,9 @@ html.hasbar .top{top:var(--bh);padding-top:0}
 html.hasbar .modal{top:var(--bh)}   /* Dialoge (z. B. Versionsverlauf) unter der App-Leiste, sonst verdeckt sie den Kopf */
 html.hasbar .modal .card{max-height:calc(100dvh - var(--bh) - 32px - env(safe-area-inset-bottom,0px))}
 #frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* App im Rahmen hat selbst den Home-Balken-Abstand (frsab) → hier keinen zweiten; Tastatur in der App offen (frkb) → Kachel-Knopf weg */
+html.frsab #frames{padding-bottom:0}
+html.frkb #wfab{display:none}
 #frames iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 #frames iframe:not(.on){display:none}
 html.inapp body{overflow:hidden}
@@ -516,7 +519,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.9.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -619,6 +622,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.9.2', ['iPhone in WexApps: unten kein doppelter Abstand mehr für den Home-Balken (gemeinsamer Kern). Kachel-Knopf verschwindet, solange in einer App getippt wird.']],
   ['1.9.1', ['Mülleimer beim Löschen jetzt überall: kommt auch dann, wenn die gelöschte Zeile nicht erkannt wird (gemeinsamer Kern).']],
   ['1.9.0', ['Roter Punkt in der Übersicht und oben in der Leiste, wenn in einer App etwas zu tun oder neu ist: ungelesene Chats, offene Einsätze, neue Mitteilungen und Antworten, Umzüge ohne Anmeldung, offener Betrag in der Strichliste.']],
   ['1.8.0', ['Neue App We(x) Chat in der Leiste und auf der Startseite (sichtbar mit Freigabe). Im offenen Chat wechselt Wischen nicht die App.']],
