@@ -512,7 +512,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.6.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -612,6 +612,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.6.0', ['Intro (Maske mit Trommelschlag) jetzt auch beim Öffnen der App, wenn man schon angemeldet ist – einmal pro Start, nicht nach Updates und nicht in WexApps eingebettet.']],
   ['1.5.2', ['Dialoge (z. B. Versionsverlauf) werden nicht mehr von der App-Leiste oben verdeckt und lassen sich ganz durchscrollen.']],
   ['1.5.1', ['Hell/Dunkel-Wechsel aus einer anderen App ohne Animation (behebt Absturz in WexApps beim Umschalten).']],
   ['1.5.0', ['PC-Ansicht: ab 1100 px Breite breiterer Inhalt, App-Kacheln in zwei Spalten.']],
@@ -645,7 +646,9 @@ async function initFirebase() {
   catch (e) { db = F.getFirestore(app); }
   auth = F.getAuth(app);
   if (window.wexHook) wexHook(F, db);
+  let introTried = false;
   F.onAuthStateChanged(auth, async u => {
+    if (u && !u.isAnonymous && !introTried) { introTried = true; try { if (window.wexIntro && wexIntro.auto) wexIntro.auto({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {} }   // Intro beim Öffnen der App
     S.authKnown = true; Object.keys(unsub).forEach(stop); syncKey = '';
     Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, err: '' });
     footRender(); render(); if (!u) return;
