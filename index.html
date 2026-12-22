@@ -296,6 +296,11 @@ html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
 #frames iframe.sr,#app.sr{animation:swR .26s cubic-bezier(.2,.8,.3,1)}#frames iframe.sl,#app.sl{animation:swL .26s cubic-bezier(.2,.8,.3,1)}
 @keyframes swR{from{transform:translateX(28%);opacity:.4}to{transform:none;opacity:1}}@keyframes swL{from{transform:translateX(-28%);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#frames iframe.sr,#frames iframe.sl,#app.sr,#app.sl{animation:none}}
+/* PC-Ansicht (html.wexpc aus core/wex-base.js) */
+html.wexpc{--wexW:980px}
+html.wexpc #app[data-v=home] .view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+html.wexpc #app[data-v=home] .view > :not(.card.app){grid-column:1/-1}
+html.wexpc:has(#login){--wexW:520px}
 </style>
 </head>
 <body>
@@ -314,7 +319,7 @@ html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
 <button type="button" id="wfab" aria-label="App wechseln" aria-expanded="false" hidden></button>
 <div id="wTrash" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></div>
 <div id="frames" hidden></div>
-<main id="app"><div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div></main>
+<main id="app" data-wexmain><div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div></main>
 <p class="foot" id="foot"></p>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -504,7 +509,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -604,6 +609,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.5.0', ['PC-Ansicht: ab 1100 px Breite breiterer Inhalt, App-Kacheln in zwei Spalten.']],
   ['1.4.0', ['Groß nach links oder rechts wischen wechselt zur nächsten bzw. vorigen App (Reihenfolge wie die Leiste oben); am Rand zeigt ein Hinweis, wohin es geht.', 'Beim Wechseln oder Neuladen einer App blitzt deren Anmeldeseite nicht mehr auf – bis sie fertig ist, liegt eine Ladefläche darüber.']],
   ['1.3.1', ['Hell/Dunkel: bisherige Einstellung wird einmalig für alle Wex-Apps übernommen.']],
   ['1.3.0', ['Kopfzeile wie in Strichliste und Stundentracker: Hilfe-Knopf „?“, Online-Anzeige neben den Knöpfen, Konto-Knopf mit Profilbild/Initialen und „Name · Rolle“.', 'Hell/Dunkel gilt jetzt für alle Wex-Apps gemeinsam.']],

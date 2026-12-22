@@ -37,3 +37,6 @@ Alle Push-Nachrichten der Wex-Apps stehen in WexSuperAdmin unter „Push-Liste�
 ## Wischen und Ladefläche (ab 1.4.0)
 - Groß nach links/rechts wischen wechselt die App (Reihenfolge wie `#wbar`). Die Touch-Listener hängen direkt an den iframes (gleiche Herkunft, `swipeHook`). Ausgenommen sind Eingabefelder, waagerecht scrollbare Bereiche, Dialoge und Zeilen-Wischgesten aus wex-base (`window.__wexRow`). Mit `data-noswipe` lassen sich weitere Bereiche ausnehmen.
 - `#fcover` liegt über einer App, bis sie ohne Anmeldeseite geladen ist (`frWatch`, `LOGIN_SEL`, höchstens 6 s), auch nach einem Neuladen im Hintergrund (pagehide). Bekommt eine App eine neue Anmeldeseite, muss ihr Selektor in `LOGIN_SEL` ergänzt werden.
+
+## PC-Ansicht
+Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core/wex-core.css`). Das Hauptmenü mit `data-wexnav` wird zur Seitenleiste links, der Inhalt mit `data-wexmain` wird breiter (`--wexW`). Neue Ansichten und Apps sollen am PC brauchbar sein: Menü und Inhalt markieren und breite Inhalte (Tabellen, Planungen) mit `html.wexpc` gezielt nutzen. Stundentracker: Einsatzplanung als Planungsbrett mit Ziehen und Ablegen (`einsBoard`).
