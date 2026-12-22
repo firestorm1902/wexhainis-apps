@@ -258,6 +258,8 @@ details.lockd>summary{font-size:.92rem}
 #wbar button:focus-visible{outline:2px solid #f5c000;outline-offset:-2px}
 html.hasbar body{padding-top:var(--bh)}
 html.hasbar .top{top:var(--bh);padding-top:0}
+html.hasbar .modal{top:var(--bh)}   /* Dialoge (z. B. Versionsverlauf) unter der App-Leiste, sonst verdeckt sie den Kopf */
+html.hasbar .modal .card{max-height:calc(100dvh - var(--bh) - 32px - env(safe-area-inset-bottom,0px))}
 #frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 #frames iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 #frames iframe:not(.on){display:none}
@@ -510,7 +512,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -610,6 +612,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.5.2', ['Dialoge (z. B. Versionsverlauf) werden nicht mehr von der App-Leiste oben verdeckt und lassen sich ganz durchscrollen.']],
   ['1.5.1', ['Hell/Dunkel-Wechsel aus einer anderen App ohne Animation (behebt Absturz in WexApps beim Umschalten).']],
   ['1.5.0', ['PC-Ansicht: ab 1100 px Breite breiterer Inhalt, App-Kacheln in zwei Spalten.']],
   ['1.4.0', ['Groß nach links oder rechts wischen wechselt zur nächsten bzw. vorigen App (Reihenfolge wie die Leiste oben); am Rand zeigt ein Hinweis, wohin es geht.', 'Beim Wechseln oder Neuladen einer App blitzt deren Anmeldeseite nicht mehr auf – bis sie fertig ist, liegt eine Ladefläche darüber.']],
