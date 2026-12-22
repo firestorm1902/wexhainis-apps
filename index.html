@@ -201,6 +201,8 @@ html.oh .admv{padding-bottom:70px}
 .seg2 button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:44px;color:var(--mu);font-size:.88rem}
 .seg2 button.on{background:var(--wy2);color:var(--ink);border-color:var(--wy);font-weight:700}
 .acct small{display:block;color:var(--mu);margin-top:2px}
+.achead{display:flex;align-items:center;gap:12px;margin:12px 0}.achead>span:last-child{min-width:0;overflow-wrap:anywhere}.achead b{display:block;font-size:1.05rem}
+.acsec{margin:0;border-top:1px solid var(--line)}.acsec:last-of-type{border-bottom:1px solid var(--line)}.acsec summary{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0;color:var(--ink);cursor:pointer;list-style:none}.acsec summary::-webkit-details-marker{display:none}.acsec summary b{flex:1}.acsec summary span{color:var(--mu);font-size:.9rem}.acsec summary em{color:var(--pen);font-style:normal;font-weight:600}.acsec summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg)}.acsec[open] summary::after{transform:rotate(-135deg)}.acsec>div{padding:0 0 14px}.acsec .btns .btn{flex:0 1 auto}
 .acct b.lbl{display:block;margin-top:14px;font-size:.9rem}
 .foot{text-align:center;font-size:.76rem;color:var(--mu);margin-top:18px}
 .foot a{color:inherit}
@@ -527,7 +529,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -633,6 +635,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.15.0', ['Nur noch eine Kontoverwaltung für alle Wex-Apps, hier auf der Startseite: Profilbild, Mitgliedsnummer, Passwort, Benachrichtigungen, Darstellung, Konto löschen und Abmelden. In den Apps steht unter „Mehr“ nur noch, was zur jeweiligen App gehört.']],
   ['1.14.0', ['Benachrichtigungen testen: „Test-Nachricht senden“ unter „Mein Konto“ schickt eine Push an dieses Gerät und zeigt, ob sie angekommen ist.']],
   ['1.13.1', ['Push-Anmeldung in den gemeinsamen Kern verschoben (ohne sichtbare Änderung).']],
   ['1.13.0', ['Benachrichtigungen: Wer freigegeben ist und weitergeleitet wird, bekommt alle Nachrichten aus Strichliste, Stundentracker und We(x) Chat nur noch über WexApps. Antippen öffnet gleich die richtige App. Schalter unter „Mein Konto“.']],
@@ -1155,7 +1158,7 @@ if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',
 });
 function pushAcctBind() {
   const a = $('puSw'), c = $('puCh'), pt = $('puTest'); if (pt) pt.onclick = pushTest;
-  if (a) a.onchange = async () => { const on = a.checked; a.disabled = true; if (on) { if (await pushEnable()) toast('Benachrichtigungen an'); } else { insPut('wexapps_pushoff', '1'); await pushDisable(); toast('Benachrichtigungen aus'); } a.disabled = false; a.checked = pushOn(); if (c) c.closest('label').hidden = !a.checked; if (pt) { pt.hidden = !a.checked; $('puRes').textContent = ''; } if (!pt && a.checked && $('acX')) $('who').onclick(); render(); };
+  if (a) a.onchange = async () => { const on = a.checked; a.disabled = true; if (on) { if (await pushEnable()) toast('Benachrichtigungen an'); } else { insPut('wexapps_pushoff', '1'); await pushDisable(); toast('Benachrichtigungen aus'); } a.disabled = false; a.checked = pushOn(); if (c) c.closest('label').hidden = !a.checked; if (pt) { pt.hidden = !a.checked; $('puRes').textContent = ''; } if (!pt && a.checked && $('acX')) acctOpen(); render(); };
   if (c) c.onchange = async () => {
     const off = c.checked ? {} : { ch: true };
     try { await F.updateDoc(F.doc(db, 'appsPushTokens', S.user.uid), { off }); PS.off = off; toast('Chat-Nachrichten ' + (c.checked ? 'an' : 'aus')); } catch (e) { c.checked = !c.checked; toast(errMsg(e)); }
@@ -1170,6 +1173,7 @@ function viewHome() {
     '<input id="q" type="search" placeholder="App suchen …" aria-label="App suchen" autocomplete="off" value="' + esc(S.q) + '"><hr class="sep">';
   if (!q && !insNeed() && pushRoute() && pushSupported() && Notification.permission === 'default') h += '<div class="card insC"><span><b>Benachrichtigungen einschalten</b><small class="mut">Dann kommen alle Nachrichten der Wex-Apps hierher.</small></span><button type="button" class="btn sm" data-push="on">Einschalten</button></div>';
   if (!q && insNeed()) h += '<div class="card insC"><span><b>WexApps auf den Home-Bildschirm</b><small class="mut">Startet dann wie eine richtige App, ohne Adressleiste.</small></span><button type="button" class="btn sm" data-ins="open">' + (window.__installEvt ? 'Installieren' : 'So geht’s') + '</button></div>';
+  if (!q && S.me && !mnrOf()) h += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
   h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
   if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
     '<p class="mut" style="font-size:.85rem;margin:4px 2px 0">Die Freigabe macht der Verein. Danach erscheint die App hier automatisch.</p></details>';
@@ -1196,6 +1200,7 @@ function renderGate(app) {
 }
 
 /* ---------- Bedienung ---------- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-wa]'); if (b) acctOpen(b.dataset.wa); });
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
 document.addEventListener('click', async e => {
   const t = e.target.closest('a.app'); if (t) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); go(t.dataset.app); return; }
@@ -1223,18 +1228,92 @@ window.appsReady = () => !!(S.user && S.meLoaded && (S.isSuper || acctOk(S.me)))
 function welcomeAnim() {
   try { if (window.wexIntro) wexIntro.play({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {}
 }
+/* Die eine Kontoverwaltung aller Wex-Apps: Eingebettete Apps öffnen sie über wexAcctGo() (WexBase) → wexAcctOpen(bereich).
+   Profilbild avatars/{uid}, Mitgliedsnummer/Löschantrag users/{uid}.mnr/.delreq, Passwort über Firebase Auth. */
+const mnrOf = () => { const n = S.me && S.me.mnr; return Number.isInteger(n) && n > 0 ? n : 0; };
+const logP = t => { try { const id = F.doc(F.collection(db, 'log')); F.setDoc(id, { t: Date.now(), date: new Date().toLocaleDateString('sv-SE'), uid: S.user.uid, who: String(myName() || S.user.email || '').slice(0, 40), type: 'person', text: t }).catch(e => console.warn('Protokoll', e)); } catch (e) {} };
+window.wexAcctOpen = sub => { if (S.cur) go(''); acctOpen(sub); };
+const avCan = () => canUse(appBy('sl')) || canUse(appBy('st'));   // wie die Regel für avatars
+const acSec = (k, t, v, body, open) => `<details class="acsec" id="ac_${k}"${open === k ? ' open' : ''}><summary><b>${t}</b>${v ? `<span>${v}</span>` : ''}</summary><div>${body}</div></details>`;
+function acctProfile(open) {
+  const pw = (id, l, ac) => `<label for="${id}">${l}</label><input id="${id}" type="password" autocomplete="${ac}">`, dr = S.me && S.me.delreq;
+  return `<div class="achead"><span class="av" style="--s:60px" aria-hidden="true">${avImg ? '<img src="' + esc(avImg) + '" alt="">' : esc(initials(myName()))}</span><span><b>${esc(myName())}</b><small>${S.isSuper ? 'Super-Admin' : 'Mitglied'} · ${esc(S.user.email || '')}</small></span></div>
+    ${avCan() ? acSec('av', 'Profilbild', '', `<div class="btns"><button type="button" class="btn sec sm" data-av="cam">Foto aufnehmen</button><button type="button" class="btn sec sm" data-av="pick">Bild wählen</button>${avImg ? '<button type="button" class="btn sec sm" data-av="edit">Bearbeiten</button><button type="button" class="btn dng sm" data-av="del">Entfernen</button>' : ''}</div><input type="file" id="avIn" accept="image/*" hidden><input type="file" id="avCam" accept="image/*" capture="user" hidden>`, open) : ''}
+    ${acSec('mnr', 'Mitgliedsnummer', mnrOf() ? String(mnrOf()) : '<em>fehlt</em>', `<label for="mnrIn">Ohne führende Nullen: bei 079 gibst du 79 ein.</label><input id="mnrIn" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="z. B. 79" value="${mnrOf() || ''}"><div class="btns"><button type="button" class="btn sm" id="mnrOk">Speichern</button></div>`, open)}
+    ${acSec('pw', 'Passwort ändern', '', `<form id="pwF"><input type="email" autocomplete="username" value="${esc(S.user.email || '')}" hidden>${pw('pwOld', 'Aktuelles Passwort', 'current-password')}${pw('pwNew', 'Neues Passwort (mindestens 6 Zeichen)', 'new-password')}${pw('pwNew2', 'Neues Passwort wiederholen', 'new-password')}<div class="btns"><button type="submit" class="btn sm">Passwort speichern</button></div></form>`, open)}
+    ${acSec('del', 'Konto löschen', dr ? 'beantragt' : '', dr ? `<small>Du hast am ${new Date(dr).toLocaleDateString('de-DE')} die Löschung beantragt. Der Verein kümmert sich darum.</small>` : '<small>Damit beantragst du die Löschung deines Kontos und deiner Daten in allen Wex-Apps. Offene Beträge müssen vorher abgerechnet sein.</small><div class="btns"><button type="button" class="btn dng sm" id="delReq">Löschung beantragen</button></div>', open)}`;
+}
+function avTell(v) { Object.keys(FR).forEach(k => { try { const w = FR[k].contentWindow; w.dispatchEvent(new w.CustomEvent('wexav', { detail: { uid: S.user.uid, v } })); } catch (e) {} }); }
+const avLib = () => window.wexAvatar ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/wexhainis-stundentracker/core/wex-avatar.js'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('Keine Verbindung. Bitte später nochmal versuchen.')); }; document.head.append(s); });
+async function avSave(file, restore) {
+  const uid = S.user.uid;
+  try {
+    await avLib(); const ed = await wexAvatar.edit(file, restore); if (!ed || !S.user || S.user.uid !== uid) return;
+    const v = { img: ed.img, t: Date.now() }; await F.setDoc(F.doc(db, 'avatars', uid), v);
+    if (ed.src) wexAvatar.src('put', uid, { blob: ed.src, st: ed.st, t: v.t }); else wexAvatar.src('del', uid);
+    avImg = v.img; avTell(v); whoRender(); logP('setzt ein neues Profilbild'); toast('Profilbild gespeichert'); acctOpen('av');
+  } catch (e) { toast('Fehler: ' + errMsg(e)); }
+}
+async function avAct(a) {
+  if (a === 'pick' || a === 'cam') return $(a === 'pick' ? 'avIn' : 'avCam').click();
+  const uid = S.user.uid;
+  if (a === 'del') {
+    if (await ask('Profilbild entfernen', 'Es verschwindet in allen Wex-Apps.', 'Entfernen', true)) {
+      try { await F.deleteDoc(F.doc(db, 'avatars', uid)); avTell(null); logP('entfernt das eigene Profilbild'); toast('Profilbild entfernt'); acctOpen('av'); binDrop(document.querySelector('.achead .av')); avImg = null; whoRender(); setTimeout(() => { if (document.querySelector('.achead')) acctOpen('av'); }, 900); avLib().then(() => wexAvatar.src('del', uid)).catch(() => {}); return; } catch (e) { toast('Fehler: ' + errMsg(e)); }
+    }
+    return acctOpen('av');
+  }
+  try {   // Bearbeiten: Original und Einstellungen liegen nur auf dem Gerät, auf dem das Bild gemacht wurde
+    await avLib(); const d = await F.getDoc(F.doc(db, 'avatars', uid)), v = d.exists() ? d.data() : null; if (!v || !v.img) return;
+    const rec = await wexAvatar.src('get', uid); if (rec && rec.blob && rec.t === v.t) return avSave(rec.blob, rec);
+    toast('Sticker, Rahmen und Filter von früher sind fest im Bild'); avSave(await (await fetch(v.img)).blob());
+  } catch (e) { toast('Fehler: ' + errMsg(e)); }
+}
+function acctProfileBind(b) {
+  b.querySelectorAll('[data-av]').forEach(x => x.onclick = () => avAct(x.dataset.av));
+  ['avIn', 'avCam'].forEach(i => { if ($(i)) $(i).onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) avSave(f); }; });
+  $('mnrIn').oninput = e => { const v = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; };
+  $('mnrIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('mnrOk').click(); } };
+  $('mnrOk').onclick = async () => {
+    const n = parseInt($('mnrIn').value, 10); if (!(n >= 1 && n <= 999999)) return toast('Bitte eine Nummer von 1 bis 999999 eingeben');
+    try { await F.updateDoc(F.doc(db, 'users', S.user.uid), { mnr: n }); S.me = Object.assign({}, S.me, { mnr: n }); logP('trägt die Mitgliedsnummer ein'); toast('Mitgliedsnummer ' + n + ' gespeichert'); render(); acctOpen(''); } catch (e) { toast('Fehler: ' + errMsg(e)); }
+  };
+  $('pwF').onsubmit = async e => {
+    e.preventDefault(); const o = $('pwOld').value, n = $('pwNew').value, bt = e.target.querySelector('button');
+    if (!o) return toast('Bitte das aktuelle Passwort eingeben'); if (n.length < 6) return toast('Bitte mindestens 6 Zeichen für das neue Passwort eingeben'); if (n !== $('pwNew2').value) return toast('Fehler: Die neuen Passwörter sind verschieden.');
+    bt.disabled = true;
+    try { await F.reauthenticateWithCredential(auth.currentUser, F.EmailAuthProvider.credential(auth.currentUser.email, o)); await F.updatePassword(auth.currentUser, n); logP('ändert das eigene Passwort'); toast('Passwort geändert, gilt für alle Wex-Apps'); acctOpen(''); }
+    catch (er) { toast(['auth/invalid-credential', 'auth/wrong-password'].includes(er.code) ? 'Das aktuelle Passwort stimmt nicht.' : er.code === 'auth/too-many-requests' ? 'Zu viele Versuche. Bitte kurz warten.' : er.code === 'auth/network-request-failed' ? 'Keine Verbindung. Bitte später nochmal versuchen.' : 'Fehler: ' + errMsg(er)); }
+    bt.disabled = false;
+  };
+  if ($('delReq')) $('delReq').onclick = async () => {
+    if (await ask('Konto löschen', 'Löschung deines Kontos und deiner Daten in allen Wex-Apps beantragen?', 'Beantragen', true)) { const t = Date.now(); try { await F.updateDoc(F.doc(db, 'users', S.user.uid), { delreq: t }); S.me = Object.assign({}, S.me, { delreq: t }); logP('beantragt die Löschung des eigenen Kontos'); toast('Löschung beantragt'); } catch (e) { toast('Fehler: ' + errMsg(e)); } }
+    acctOpen('del');
+  };
+}
+async function acctOut() {
+  const W = Object.keys(FR).map(k => { try { return FR[k].contentWindow; } catch (e) { return null; } }).filter(Boolean), warn = W.map(w => { try { return w.wexOutWarn ? w.wexOutWarn() : ''; } catch (e) { return ''; } }).filter(Boolean).join('\n');
+  if (!await ask('Abmelden', 'Wirklich abmelden?\nDu wirst damit in allen Wex-Apps abgemeldet.' + (warn ? '\n\n' + warn : ''), 'Abmelden', true)) return;
+  await Promise.race([Promise.all([pushDisable()].concat(W.map(async w => { try { if (w.wexOut) await w.wexOut(); } catch (e) {} }))), new Promise(r => setTimeout(r, 4000))]);
+  byeAnim(myName(), () => F.signOut(auth));
+}
+const menuNew = () => { try { return localStorage.getItem('wex_menu') !== 'old'; } catch (e) { return true; } };
 // Konto: Darstellung, Effekte, Ansicht, Einhandmodus (gilt für alle Wex-Apps auf diesem Handy), Abmelden
-$('who').onclick = () => {
+$('who').onclick = () => acctOpen();
+function acctOpen(open) {
+  if (!ready()) return;
   const m = document.documentElement.dataset.mode || 'auto', fx = fxMode();
-  $('mT').textContent = myName() || 'Mein Konto'; $('mX').textContent = S.user.email || '';
+  $('mT').textContent = 'Mein Konto'; $('mX').textContent = 'Gilt für alle Wex-Apps.';
   const b = $('mB'); b.innerHTML = `<div class="acct" style="flex:1 1 100%">
+    ${acctProfile(open)}
     ${pushAcct()}
     <b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
     <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
     <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <b class="lbl">Ansicht</b><small>Gilt für alle Wex-Apps auf diesem Handy.</small>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste und Rahmen, deutlich sichtbare Auswahl, keine Animationen.</small></span></label>
-    <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Nur das Wichtigste: die App-Kacheln ohne Erklärtexte.</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Nur das Wichtigste: die App-Kacheln ohne Erklärtexte. In den Apps sind Extras ausgeblendet.</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmMenu" ${menuNew() ? 'checked' : ''}><span><b>Menü unten</b><small>In Strichliste und Stundentracker. Aus: klassische Leiste oben.</small></span></label>
     <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten. Schwebender Knopf: tippen = an/aus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="btns" style="margin-top:16px"><button type="button" class="btn sec" id="acX">Schließen</button><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;
@@ -1242,11 +1321,12 @@ $('who').onclick = () => {
   b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); });
   [['vmA11y', 'a11y', 'Barrierefreie Ansicht '], ['vmSimple', 'simple', 'Einfache Ansicht ']].forEach(([id, k, t]) => { $(id).onchange = () => { vmSet(k, $(id).checked); toast(t + ($(id).checked ? 'an' : 'aus')); }; });
   b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
-  pushAcctBind();
+  $('vmMenu').onchange = () => { try { localStorage.setItem('wex_menu', $('vmMenu').checked ? 'new' : 'old'); } catch (e) {} toast('Menü unten ' + ($('vmMenu').checked ? 'an' : 'aus')); };
+  pushAcctBind(); acctProfileBind(b);
   $('acX').onclick = () => { $('modal').hidden = true; };
-  $('acOut').onclick = async () => { if (!await ask('Abmelden', 'Wirklich abmelden?\nDu wirst damit auch in Strichliste, Stundentracker und WexUmzug abgemeldet.', 'Abmelden', true)) return; await pushDisable(); byeAnim(myName(), () => F.signOut(auth)); };
-  $('modal').hidden = false;
-};
+  $('acOut').onclick = acctOut;
+  $('modal').hidden = false; const x = open && $('ac_' + open); if (x) x.scrollIntoView({ block: 'nearest' });
+}
 $('modal').addEventListener('click', e => { if (e.target === $('modal') && $('acX')) $('modal').hidden = true; });
 
 initFirebase().then(render).catch(e => { $('app').innerHTML = '<div class="err">Firebase konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.</div>'; console.error(e); });
