@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="WexApps" />
+<meta name="application-name" content="WexApps" />
+<meta name="theme-color" content="#141414" />
+<script>
+/* Hell/Dunkel: Auto (folgt dem Handy), Hell oder Dunkel – gemerkt auf diesem Gerät */
+(function () {
+  var m = 'auto'; try { m = localStorage.getItem('apps_theme') || 'auto'; } catch (e) {}
+  var dark = m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var r = document.documentElement; r.dataset.theme = dark ? 'dark' : 'light'; r.dataset.mode = m;
+  /* Ansicht und Einhandmodus: gleiche Schlüssel wie Strichliste und Stundentracker (gilt für alle Wex-Apps auf diesem Handy) */
+  try { if (localStorage.getItem('strichliste_a11y') === '1') r.classList.add('a11y'); if (localStorage.getItem('strichliste_simple') === '1') r.classList.add('simple'); var h = localStorage.getItem('wex_hand'); if (h) { r.classList.add('oh'); if (h === 'left') r.classList.add('ohl'); } } catch (e) {}
+})();
+</script>
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="./manifest.webmanifest?v=1" />
+<link rel="icon" href="./favicon-32.png?v=1" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+<title>Wexhainer Apps</title>
+<link rel="stylesheet" href="/wexhainis-stundentracker/core/wex-core.css">
+<style>
+:root{--bg:oklch(.965 .008 90);--ink:#141414;--mu:#5c574b;--line:rgb(0 0 0 / .1);--wy:#f5c000;--wy2:#fff2bf;--card:#fff;--dlg:#fff;--edge:0 0 0 0 transparent;--pen:oklch(.5 .17 27);--pet:oklch(.5 .12 150);--pet2:oklch(.94 .05 150);color-scheme:light}
+:root[data-theme=dark]{--bg:oklch(.16 .004 90);--ink:#f1ede2;--mu:#aaa392;--line:rgb(255 255 255 / .1);--card:oklch(.2 .004 90);--dlg:oklch(.25 .005 90);--edge:inset 0 1px 0 rgb(255 255 255 / .06);--wy2:#3a3215;--pen:oklch(.78 .13 27);--pet:oklch(.78 .12 150);--pet2:oklch(.28 .05 150);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding:0 14px calc(96px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:#141414;color:#fff;margin:0 -14px 14px;padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:640px;margin:0 auto;padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none;width:clamp(36px,10vw,44px);height:auto}
+#title{display:flex;flex-direction:column;line-height:1;margin:0;font-family:Oswald,"Arial Narrow",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#title .t1{font-size:clamp(1.5rem,7.4vw,2rem);font-weight:700;color:#f5c000;text-transform:uppercase;letter-spacing:.01em}
+#title .t2{font-size:1.02rem;font-weight:500;color:#fff;margin-top:4px}
+.top-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.top-btns{display:flex;gap:6px}
+.hb svg{display:block;margin:auto}
+.hb{font-weight:600;font-size:.84rem;line-height:1.2;border:1.5px solid #f1ede2;background:#141414;color:#fff;border-radius:10px;padding:6px 10px;min-height:34px;min-width:36px;max-width:118px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.net{font-size:.78rem;font-weight:700;border:1.5px solid #f5c000;color:#f5c000;border-radius:999px;padding:4px 10px}
+.net::before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#2bd45a;margin-right:.45em;vertical-align:.05em;box-shadow:0 0 0 3px rgba(43,212,90,.25)}
+.net.off{border-color:#ff7366;color:#ff7366}.net.off::before{background:#ff7366;box-shadow:none}
+.stripes{height:9px;background:repeating-linear-gradient(-45deg,#141414 0 9px,#f5c000 9px 18px)}
+main{max-width:640px;margin:0 auto}
+h2{font:700 1.6rem/1.15 Oswald,"Arial Narrow",system-ui,sans-serif;margin:4px 0 2px}
+h3{font:700 1.12rem/1.25 Oswald,"Arial Narrow",system-ui,sans-serif;margin:0}
+.lead{color:var(--mu);margin:0 0 12px;font-size:.95rem}
+.mut{color:var(--mu)}
+small{font-size:.82rem}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:var(--edge);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.me{border-color:var(--pet)}
+.card.offer{border-color:var(--wy)}
+.card.past{opacity:.72}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.date{font-size:.86rem;color:var(--mu)}
+.kind{font-size:.74rem;font-weight:700;color:#141414;background:var(--wy);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.kind.k-Intern{background:transparent;color:var(--mu);border:1.5px solid var(--line)}
+.meta{font-size:.88rem;color:var(--mu);margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 12px}
+.bar{height:7px;border-radius:4px;background:var(--line);margin:8px 0 2px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--wy);transition:width .4s ease}
+.bar.full i{background:var(--pen)}
+.st{font-weight:700;color:var(--pet);font-size:.92rem;margin:8px 0 0}
+.st.wait{color:var(--mu)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font:700 1rem Oswald,system-ui,sans-serif;letter-spacing:.02em;border:2px solid transparent;border-radius:12px;padding:10px 14px;min-height:48px;background:var(--wy);color:#141414;flex:1 1 auto;text-align:center;text-decoration:none;transition:transform .12s ease,opacity .15s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border:2px dashed var(--wy);font-weight:500}
+.btn.dng{background:transparent;color:var(--pen);border-color:var(--line);font-weight:500}
+.btn.sm{min-height:40px;font-size:.88rem;padding:6px 10px;flex:0 1 auto}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.hb:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
+.choose{background:var(--wy2);border-radius:12px;padding:10px;margin-top:10px}
+.choose b{display:block;margin-bottom:6px}
+.note{background:var(--wy2);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-top:10px}
+.note.ok{background:var(--pet2)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mu);font-size:.88rem;min-height:32px;display:flex;align-items:center}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.84rem;background:var(--bg)}
+.chip.of{border-color:var(--wy)}
+.chip button{border:0;background:transparent;color:var(--pen);font-size:.95rem;min-width:28px;min-height:28px;padding:0}
+label{display:block;font-size:.82rem;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--wy);flex:none}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:.95rem;margin:12px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.seg{display:flex;gap:6px;margin:0 0 12px}
+.seg button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:40px;color:var(--mu);font-size:.88rem}
+.seg button.on{background:var(--wy2);color:var(--ink);border-color:var(--wy);font-weight:700}
+.empty{text-align:center;color:var(--mu);padding:22px 14px}
+.empty svg{display:block;margin:0 auto 8px}
+.err{background:var(--pen);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 max(0px,calc((100% - 640px)/2)) env(safe-area-inset-bottom,0px)}
+nav#nav button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--mu);font-weight:600;font-size:.72rem;padding:8px 2px 8px;min-height:60px}
+nav#nav button .ic{display:flex;align-items:center;justify-content:center;width:58px;height:30px;border-radius:15px;transition:background .2s}
+nav#nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav#nav button.on{color:var(--ink)}
+nav#nav button .ic{position:relative;z-index:1}
+nav#nav button.on .ic{color:#141414}
+#navpill{position:absolute;top:8px;left:0;width:58px;height:30px;border-radius:15px;background:var(--wy);z-index:0;pointer-events:none;transition:transform .32s cubic-bezier(.3,1.2,.5,1),width .16s ease-out}
+nav#nav{isolation:isolate}
+.badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px;background:var(--pen);color:#fff;font-size:.66rem;font-weight:700;text-align:center;border:2px solid var(--card);box-sizing:content-box}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:92vw;width:max-content}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{max-width:440px;width:100%;margin:0;background:var(--dlg);border:2px solid var(--ink);border-top:6px solid var(--wy);border-radius:18px;padding:20px 18px 16px;box-shadow:var(--edge),0 18px 50px rgba(0,0,0,.5)}
+.modal h3{font-size:1.3rem;margin:0 0 6px}
+.modal .card{position:relative}
+.modal .card{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+html.oh .modal .card{max-height:calc(100dvh - 110px)}
+.modal .btns .btn{flex:1 1 0;min-width:0}
+.modal p{margin:6px 0 0}
+.skel i{display:block;height:92px;border-radius:14px;background:linear-gradient(100deg,var(--line) 30%,rgb(128 128 128 / .18) 50%,var(--line) 70%) 0 0/200% 100%;animation:shim 1.3s linear infinite;margin-bottom:12px}
+/* ---------- Bewegung (wie Stundentracker/Strichliste): Meldungs-Stapel, Häkchen, Odometer, Halten zum Bestätigen, Zusammenklappen ---------- */
+#toast .ti{pointer-events:auto;display:flex;align-items:center;gap:8px;background:var(--dlg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--edge),0 6px 20px rgb(0 0 0 / .25);padding:10px 16px;border-radius:20px;font-size:.9rem;text-align:left;max-width:min(92vw,460px);animation:tin .28s cubic-bezier(.2,.9,.3,1.2);transition:opacity .25s,transform .25s}
+#toast .ti.out{opacity:0;transform:translateY(8px) scale(.96)}
+#toast .ti:not(:last-child){opacity:.82;transform:scale(.97)}
+.ck{width:20px;height:20px;flex:none;fill:none;stroke:#2bb24c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+u.od{display:inline-block;height:1.15em;overflow:hidden;vertical-align:top;text-decoration:none}
+u.odc{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
+u.odc>i{display:block;height:1.15em;line-height:1.15;font-style:normal}
+u.odx{text-decoration:none}
+.btn.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--pen);color:#fff;border-color:transparent}
+:root[data-theme=dark] .btn.hold{color:#141414}
+.btn.hold::after{content:'';position:absolute;inset:0;background:currentColor;opacity:.25;transform:scaleX(var(--hp,0));transform-origin:left;pointer-events:none}
+.btn.hold.rel::after{transition:transform .25s ease-out}
+.rm{overflow:hidden;opacity:0;max-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;transition:all .3s ease}
+@media (prefers-reduced-motion:reduce){u.odc,#navpill,#toast .ti,.ck circle,.ck path,.skel i,.btn.hold.rel::after,.rm,.spin::before{animation:none!important;transition:none!important}.ck circle,.ck path{stroke-dashoffset:0}.btn,.bar i{transition:none}}
+/* Schlafende Wespe bei leeren Listen */
+/* ---------- Bewegung 2: Hover/Druck, Scroll Reveal, Glas-Kopfleiste, Nach oben ---------- */
+html.wfx-h .btn:not(.hold){transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast),opacity var(--dur-fast)}
+@media (hover:hover){html.wfx-h .btn:not(.hold):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px rgb(0 0 0 / .14)}}
+html.wfx-h .btn:not(.hold):active:not(:disabled){transform:scale(.97);transition-duration:100ms}
+html.wfx-g header.top::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgb(20 20 20 / .84);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:0 1px 0 rgb(255 255 255 / .08),0 6px 18px rgb(0 0 0 / .18);opacity:0}
+html.wfx-g.wfx-sc header.top{background-color:transparent!important}
+html.wfx-g.wfx-sc header.top::before{opacity:1}
+header.top{isolation:isolate}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.wfx-g header.top::before{background:rgb(20 20 20 / .96)}}
+.wfx-top{position:fixed;right:16px;bottom:24px;z-index:25;width:46px;height:46px;border-radius:50%;border:2px solid #141414;background:var(--wy);color:#141414;box-shadow:0 4px 14px rgb(0 0 0 / .3);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.wfx-top.left{right:auto;left:16px}
+.wfx-top.show{opacity:1;transform:none;pointer-events:auto}
+.wfx-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.fx-off .wfx-top{transition:none}
+@media (prefers-reduced-motion:reduce){.wfx-top{transform:none;transition:opacity 200ms}}
+.wfx-ft:focus{outline:none}
+/* ---------- App-Gefühl: Federn, Dialoge rein/raus, Inhalt tritt zurück, Druck-Feedback, Glas-Leiste unten ---------- */
+@media (prefers-reduced-motion:no-preference){html:not(.fx-off) :is(.btn:not(.hold),nav#nav button):active:not(:disabled){transform:scale(.97);transition:transform 80ms cubic-bezier(.22,1,.36,1)}}
+html.fx-off :is(.btn:not(.hold),nav#nav button):active:not(:disabled){filter:brightness(.9)}
+@media (prefers-reduced-motion:reduce){:is(.btn:not(.hold),nav#nav button):active:not(:disabled){filter:brightness(.9)}}
+html.wfx-g nav#nav{background:transparent}
+html.wfx-g nav#nav::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.wfx-g nav#nav::before{background:var(--card)}}
+/* ---------- Strich-Icons statt Emojis ---------- */
+/* ---------- Weicher Menüwechsel ---------- */
+html.vt-out main{opacity:0;transition:opacity 110ms ease-in}
+/* ---------- Barrierefreie Ansicht (wie Strichliste/Stundentracker) ---------- */
+html.a11y{font-size:118%;--mu:#3a372f;--line:#7f7966}html.a11y[data-theme=dark]{--mu:#dcd7c9;--line:#8a846f}
+html.a11y body{line-height:1.5;letter-spacing:.01em}html.a11y .btn{min-height:52px;border-width:2px}html.a11y .btn.sm{min-height:48px}
+html.a11y .card{border-width:2px}html.a11y input,html.a11y select,html.a11y textarea{border-width:2px}
+html.a11y button:focus-visible,html.a11y input:focus-visible,html.a11y select:focus-visible,html.a11y summary:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
+html.a11y .kind{color:#141414;background:var(--wy)}html.a11y .kind.k-Intern{border-width:2px;color:var(--ink)}
+html.a11y nav#nav button{font-size:.8rem}html.a11y .seg button.on,html.a11y .seg2 button.on{outline:2px solid var(--wy);outline-offset:1px}
+html.a11y *,html.a11y *::before,html.a11y *::after{animation:none!important;transition:none!important}
+html.a11y .ck circle,html.a11y .ck path{stroke-dashoffset:0!important}
+/* ---------- Einfache Ansicht: nur das Wichtigste ---------- */
+html.simple .lead,html.simple .help,html.simple details.who,html.simple .seg.per{display:none!important}
+html.simple .card .meta{font-size:.95rem}
+/* ---------- Einhandmodus: Bildschirm-Inhalt in Daumenreichweite ---------- */
+html.oh body{padding-top:32vh}
+html.oh .modal{align-items:flex-end;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html.oh .newfab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:35;width:auto;flex:none;border-radius:27px;padding:14px 24px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+html.ohl .newfab{right:auto;left:14px}
+html.oh .admv{padding-bottom:70px}
+#ohFab[hidden]{display:none}
+#ohTrash[hidden]{display:none}
+.vrow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:var(--ink);font-size:.95rem}
+.vrow input{margin-top:2px}.vrow b{display:block}
+/* Konto-Fenster */
+.seg2{display:flex;gap:6px;margin-top:6px}
+.seg2 button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:44px;color:var(--mu);font-size:.88rem}
+.seg2 button.on{background:var(--wy2);color:var(--ink);border-color:var(--wy);font-weight:700}
+.acct small{display:block;color:var(--mu);margin-top:2px}
+.acct b.lbl{display:block;margin-top:14px;font-size:.9rem}
+.foot{text-align:center;font-size:.76rem;color:var(--mu);margin-top:18px}
+.foot a{color:inherit}
+.fv{border:0;background:none;color:inherit;font:inherit;text-decoration:underline dotted;cursor:pointer;padding:6px 10px}
+.chg{border-top:1px solid var(--line);padding:6px 0}.chg summary{cursor:pointer;padding:4px 0}.chg ul{margin:4px 0 6px;padding-left:20px;font-size:.9rem}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw button{position:absolute;right:4px;top:4px;bottom:4px;width:44px;border:0;background:transparent;color:var(--mu)}
+/* Plus-Menü */
+.pm{position:relative;margin:0 0 12px;z-index:20}
+.pmb{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;width:auto}
+.pmx{position:relative;width:16px;height:16px;flex:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.pmx::before,.pmx::after{content:"";position:absolute;left:0;top:50%;width:16px;height:2.5px;margin-top:-1.25px;border-radius:2px;background:currentColor}
+.pmx::after{transform:rotate(90deg)}
+.pm.open .pmx{transform:rotate(135deg)}
+.pml{position:absolute;left:0;top:100%;padding-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;visibility:hidden;transition:visibility 0s .25s}
+.pm.open .pml{visibility:visible;transition:none}
+.pml .btn{flex:none;width:auto;white-space:nowrap;background:var(--card,#fff);border-color:var(--line);box-shadow:0 10px 28px rgb(0 0 0 / .22),0 0 0 1px rgb(0 0 0 / .04);opacity:0;transform:translateY(-10px) scale(.94);transform-origin:20px 0;transition:opacity .16s,transform .32s cubic-bezier(.34,1.56,.64,1)}
+.pm.open .pml .btn{opacity:1;transform:none}
+.pm.open .pml .btn:nth-child(2){transition-delay:.05s}
+html.oh .pml{position:fixed;left:auto;right:14px;top:auto;bottom:calc(76px + 64px + env(safe-area-inset-bottom,0px));flex-direction:column-reverse;align-items:flex-end;padding:0}
+html.ohl .pml{right:auto;left:14px;align-items:flex-start}
+html.oh .pml .btn{transform:translateY(10px) scale(.94);transform-origin:right bottom}
+html.oh .pm.open .pml .btn{transform:none}
+html.fx-off .pmx,html.fx-off .pml .btn{transition:none}
+@media (prefers-reduced-motion:reduce){.pmx,.pml .btn{transition:opacity .15s}.pml .btn{transform:none}}
+/* ---------- WexApps: Übersicht „Meine Apps“ ---------- */
+.hero h2{font-size:2.1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ver{font:700 .78rem/1 "Avenir Next",system-ui,sans-serif;background:var(--wy2);color:var(--ink);border:1px solid var(--wy);border-radius:999px;padding:5px 10px}
+#q{margin:4px 0 0;border-radius:14px;min-height:52px;padding:12px 16px;font-size:1.02rem;background:var(--card)}
+hr.sep{border:0;border-top:2px solid var(--line);margin:16px 0 14px}
+a.app{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;padding:16px;border-radius:22px;min-height:96px;transition:transform .15s,border-color .15s}
+@media (hover:hover){a.app:hover{border-color:var(--wy)}}
+a.app:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
+a.app.go{border-color:var(--wy);transform:scale(.98)}
+.aic{width:64px;height:64px;border-radius:16px;flex:none;object-fit:cover;background:#141414;box-shadow:0 4px 12px rgb(0 0 0 / .18)}
+.atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.an{font:700 1.35rem/1.15 Oswald,"Arial Narrow",system-ui,sans-serif}
+.ad{color:var(--mu);font-size:.92rem;line-height:1.35}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tg{font-size:.76rem;font-weight:600;color:var(--ink);background:var(--wy2);border-radius:8px;padding:3px 9px}
+.ago{flex:none;color:var(--mu);display:flex}
+.app.off{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;opacity:.6;filter:grayscale(1)}
+.app.off .tg{background:transparent;border:1px solid var(--line);color:var(--mu)}
+details.lockd{margin-top:18px}
+details.lockd>summary{font-size:.92rem}
+html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1 id="title"><span class="t1">Wexhainer</span><span class="t2">Meine Apps</span></h1>
+    </div>
+    <div class="top-side">
+      <span class="net" id="net">online</span>
+      <div class="top-btns"><button type="button" class="hb" id="themeBtn" aria-label="Hell- oder Dunkelmodus"></button><button type="button" class="hb" id="who" hidden aria-label="Mein Konto"></button></div>
+    </div>
+  </div>
+  <div class="stripes" aria-hidden="true"></div>
+</header>
+
+<main id="app"><div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div></main>
+<p class="foot" id="foot"></p>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mX" class="mut"></p><div class="btns" id="mB"></div></div></div>
+
+<script src="/wexhainis-stundentracker/core/wex-base.js"></script>
+<script>
+document.documentElement.classList.add('nm');
+addEventListener('storage', e => { if (e.key === 'wex_fx') fxApply(); });
+
+/* Hell/Dunkel-Wechsel: neuer Modus breitet sich kreisförmig von der Fingerstelle aus (View Transitions, sonst Überblenden) */
+var thX = null, thY = null;
+addEventListener('pointerdown', function (e) { thX = e.clientX; thY = e.clientY; }, true);
+function themeSwap(cur, next, set) {
+  var R = document.documentElement, red = false;
+  try { red = matchMedia('(prefers-reduced-motion: reduce)').matches || fxMode() === 'aus'; } catch (e) {}
+  if (!cur || cur === next || red || !document.body) { set(); return; }
+  var x = thX == null ? innerWidth - 40 : thX, y = thY == null ? 40 : thY;
+  if (document.startViewTransition && fxMode() === 'normal') {
+    try {
+      var t = document.startViewTransition(set);
+      t.ready.then(function () {
+        var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        R.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(function () {});
+      return;
+    } catch (e) {}
+  }
+  R.classList.add('thx'); set(); setTimeout(function () { R.classList.remove('thx'); }, 500);
+}
+
+/* Meldungen als Stapel: Tippen schließt, Erfolg zeichnet ein Häkchen */
+function toast(m) {
+  const t = document.getElementById('toast'), bad = /fehler|fehlgeschlagen|nicht möglich|keine berechtigung|keine verbindung|stimmt nicht|zu spät|voll|bitte /i.test(m);
+  if (bad) restoreRows();
+  const it = document.createElement('div'); it.className = 'ti'; it.setAttribute('role', bad ? 'alert' : 'status');
+  const hint = !bad && window.wexHint ? wexHint(m) : ''; if (hint) it.classList.add('hint');   // Hinweis („bitte … eingeben“): „!“ statt Haken
+  if (!bad) it.insertAdjacentHTML('afterbegin', hint || '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="M7 12.5l3.2 3.2L17 9" pathLength="1"/></svg>');
+  const sp = document.createElement('span'); sp.textContent = m; it.append(sp);
+  const gone = () => { it.classList.add('out'); setTimeout(() => { it.remove(); if (!t.children.length) t.hidden = true; }, 260); };
+  it.onclick = gone; t.append(it); t.hidden = false;
+  while (t.children.length > 4) t.firstChild.remove();
+  setTimeout(gone, bad ? 5000 : 3200);
+  if (bad) hap([30, 40, 30]);
+}
+
+
+let lastSel = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#modal')) return;
+  lastRow = b.closest('.chip,article'); lastSel = null;
+  if (lastRow && lastRow.matches('.chip') && b.dataset.id) lastSel = '.chip:has([data-id="' + CSS.escape(b.dataset.id) + '"])';
+  else if (lastRow && lastRow.dataset.ev) lastSel = 'article[data-ev="' + CSS.escape(lastRow.dataset.ev) + '"]';
+}, true);
+const curRow = () => lastRow && lastRow.isConnected ? lastRow : (lastSel && document.querySelector(lastSel));
+function restoreRows() { document.querySelectorAll('.rm').forEach(x => { x.style.visibility = ''; x.classList.remove('rm'); x.style.maxHeight = ''; }); }
+
+
+
+
+/* Zahlen rollen (Odometer): nur wenn sich der Wert seit dem letzten Anzeigen geändert hat, beim ersten Mal von 0 */
+const odoSeen = new Map(); let odoSig = null;
+function odoRun() {
+  if (RM()) return;
+  const sig = document.documentElement.dataset.view || ''; if (sig !== odoSig) { odoSig = sig; odoSeen.clear(); }
+  document.querySelectorAll('.odo').forEach(b => {
+    if (b.querySelector('.od')) return;
+    const key = b.dataset.k || '', txt = b.textContent;
+    if (odoSeen.get(key) === txt) return;
+    const prev = odoSeen.get(key) || ''; odoSeen.set(key, txt);
+    if (!/\d/.test(txt) || txt.length > 12) return;
+    b.setAttribute('aria-label', txt);
+    const cols = [];
+    b.innerHTML = [...txt].map((ch, i) => {
+      if (!/\d/.test(ch)) return '<u class="odx" aria-hidden="true">' + ch.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</u>';
+      const from = prev.length === txt.length && /\d/.test(prev[i]) ? +prev[i] : 0;
+      cols.push([from, +ch]);
+      return '<u class="od" aria-hidden="true"><u class="odc" style="transform:translateY(' + (-from * 1.15) + 'em)">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => '<i>' + d + '</i>').join('') + '</u></u>';
+    }).join('');
+    const els = b.querySelectorAll('.odc'); void b.offsetHeight;
+    els.forEach((el, n) => { const w = el.children[cols[n][1]].offsetWidth; if (w) el.parentNode.style.width = w + 'px'; });
+    setTimeout(() => { if (b.isConnected && b.querySelector('.odc')) b.textContent = txt; }, 1400 + els.length * 70);
+    requestAnimationFrame(() => els.forEach((el, k) => { el.style.transitionDelay = (k * 40) + 'ms'; el.style.transform = 'translateY(' + (-cols[k][1] * 1.15) + 'em)'; }));
+  });
+}
+/* Fortschrittsbalken wachsen von links auf ihren Wert (beim ersten Anzeigen, nach Ansichtswechsel oder bei neuem Wert) */
+const barSeen = new Map(); let barSig = null;
+function barRun() {
+  if (RM()) return;
+  const sg = document.documentElement.dataset.view || ''; if (sg !== barSig) { barSig = sg; barSeen.clear(); }
+  document.querySelectorAll('.bar > i').forEach((b, n) => {
+    if (b.dataset.bo) return; b.dataset.bo = '1';
+    const w = b.style.width || '', key = b.dataset.k || n;
+    if (barSeen.get(key) === w) return; barSeen.set(key, w);
+    if (!w) return;
+    b.style.transformOrigin = 'left center';
+    b.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 800, delay: Math.min(n, 12) * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  });
+}
+let fxT = 0;
+new MutationObserver(() => { if (fxT) return; fxT = setTimeout(() => { fxT = 0; try { zwRun(); odoRun(); barRun(); navPill(); } catch (e) {} }, 60); }).observe(document.body, { childList: true, subtree: true });
+
+/* Tab-Markierung gleitet zum neuen Tab und streckt sich dabei */
+let pillX = null;
+function navPill() {
+  const nb = document.getElementById('nav'); if (!nb || nb.hidden) { pillX = null; return; }
+  let p = document.getElementById('navpill'); if (!p) { nb.insertAdjacentHTML('afterbegin', '<span id="navpill" aria-hidden="true"></span>'); p = document.getElementById('navpill'); }
+  const on = nb.querySelector('button.on'); if (!on || !on.offsetWidth) return;
+  const x = on.offsetLeft + on.offsetWidth / 2 - 29;
+  if (pillX === null || RM()) { p.style.transition = 'none'; p.style.transform = 'translateX(' + x + 'px)'; void p.offsetWidth; p.style.transition = ''; }
+  else if (Math.abs(x - pillX) > 1) {
+    const lo = Math.min(x, pillX); p.style.width = (58 + Math.abs(x - pillX)) + 'px'; p.style.transform = 'translateX(' + lo + 'px)';
+    setTimeout(() => { p.style.width = '58px'; p.style.transform = 'translateX(' + x + 'px)'; }, 170);
+  }
+  pillX = x;
+}
+addEventListener('resize', () => { pillX = null; navPill(); });
+
+/* Ansicht: barrierefrei / einfach (Schlüssel wie in Strichliste und Stundentracker) */
+const VM_KEYS = { simple: 'strichliste_simple', a11y: 'strichliste_a11y' };
+const vmOn = k => { try { return localStorage.getItem(VM_KEYS[k]) === '1'; } catch (e) { return false; } };
+function vmApply() { const h = document.documentElement; h.classList.toggle('a11y', vmOn('a11y')); h.classList.toggle('simple', vmOn('simple')); pillX = null; navPill(); }
+function vmSet(k, on) { try { localStorage.setItem(VM_KEYS[k], on ? '1' : '0'); } catch (e) {} vmApply(); }
+function handApply() { const v = handMode(), r = document.documentElement; r.classList.toggle('oh', !!v); r.classList.toggle('ohl', v === 'left'); document.querySelectorAll('[data-h]').forEach(b => b.classList.toggle('on', b.dataset.h === v)); }
+function setHandV(v) { try { if (v) localStorage.setItem('wex_hand', v); else localStorage.removeItem('wex_hand'); } catch (er) { } handApply(); }
+addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.key && /^strichliste_(a11y|simple)$/.test(e.key)) vmApply(); });
+/* Schwebender Einhand-Knopf: Tippen = Einhandmodus an/aus, Halten = Bildschirm absenken, in die Tonne ziehen = ausblenden (bis zum Neuladen) */
+(function () {
+  let gone = false, drag = false, pos = { s: 'r', y: 0.6 };
+  try { const p = JSON.parse(localStorage.getItem('wex_fab_pos') || 'null'); if (p && (p.s === 'l' || p.s === 'r') && p.y >= 0 && p.y <= 1) pos = p; } catch (e) { }
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'ohFab'; b.hidden = true; b.setAttribute('aria-label', 'Einhandmodus');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 013 0V12M11 11.5V4a1.5 1.5 0 013 0v7.5M14 11V5.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-4.6-2.2L3.7 15.6a1.5 1.5 0 012.3-1.9L8 15.5"/></svg>';
+  const tr = document.createElement('div'); tr.id = 'ohTrash'; tr.hidden = true;
+  tr.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>';
+  document.body.append(b, tr);
+  const clampY = y => Math.min(Math.max(y, 90), innerHeight - 150);
+  function place() { b.style.top = clampY(pos.y * innerHeight - 26) + 'px'; b.style.left = pos.s === 'l' ? '10px' : 'auto'; b.style.right = pos.s === 'r' ? '10px' : 'auto'; }
+  const near = e => Math.hypot(e.clientX - innerWidth / 2, e.clientY - (innerHeight - 60)) < 70;
+  const low = on => { const r = document.documentElement; r.classList.toggle('lowered', on == null ? !r.classList.contains('lowered') : on); window.scrollTo(0, 0); };
+  function tap() {
+    const r = document.documentElement;
+    if (r.classList.contains('lowered')) return low(false);
+    const on = r.classList.contains('oh'); setHandV(on ? '' : (pos.s === 'l' ? 'left' : 'right'));
+    toast(on ? 'Einhandmodus aus' : 'Einhandmodus an');
+  }
+  let sx = 0, sy = 0, ox = 0, oy = 0, timer = 0, long = false;
+  b.addEventListener('pointerdown', e => {
+    b.setPointerCapture(e.pointerId); const r = b.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; drag = false; long = false;
+    timer = setTimeout(() => { if (!drag) { long = true; low(); hap(20); } }, 550);
+  });
+  b.addEventListener('pointermove', e => {
+    if (!b.hasPointerCapture(e.pointerId)) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!drag && Math.hypot(dx, dy) > 8) { drag = true; clearTimeout(timer); tr.hidden = false; }
+    if (!drag) return; b.style.left = (ox + dx) + 'px'; b.style.top = (oy + dy) + 'px'; b.style.right = 'auto'; tr.classList.toggle('hot', near(e));
+  });
+  const end = (e, ok) => {
+    clearTimeout(timer); const was = drag; drag = false; tr.hidden = true; tr.classList.remove('hot');
+    if (was) { if (ok && near(e)) { gone = true; b.hidden = true; return; } const r = b.getBoundingClientRect(); pos = { s: r.left + 26 < innerWidth / 2 ? 'l' : 'r', y: Math.min(Math.max((r.top + 26) / innerHeight, 0.1), 0.85) }; try { localStorage.setItem('wex_fab_pos', JSON.stringify(pos)); } catch (er) { } place(); }
+    else if (ok && !long) tap();
+  };
+  b.addEventListener('pointerup', e => end(e, true)); b.addEventListener('pointercancel', e => end(e, false));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  let hint = false;
+  setInterval(() => {
+    const show = !gone && !!(window.appsReady && window.appsReady());
+    if (show && b.hidden) { place(); if (!hint) { hint = true; try { if (!localStorage.getItem('wex_fab_hint')) { localStorage.setItem('wex_fab_hint', '1'); toast('Schwebender Knopf: tippen = Einhandmodus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden'); } } catch (er) { } } }
+    b.hidden = !show; if (show && !drag) place();
+  }, 1000);
+})();
+</script>
+
+<script type="module">
+/* =========================================================
+   WexApps – Start-App für alle Wexhainer Mitglieder-Apps.
+   Gleiches Firebase-Projekt und gleiche Konten wie Strichliste, Stundentracker und WexUmzug.
+   Alle Apps liegen auf derselben Adresse (firestorm1902.github.io), deshalb teilen sie die Anmeldung:
+   wer hier angemeldet ist, ist es auch in den anderen Apps (und umgekehrt).
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyAnNipndzNRd1jmZf_bJ0f4EqcQv5h6wBg",
+  authDomain: "wexhainis-getraenkestrichliste.firebaseapp.com",
+  projectId: "wexhainis-getraenkestrichliste",
+  storageBucket: "wexhainis-getraenkestrichliste.firebasestorage.app",
+  messagingSenderId: "561283415943",
+  appId: "1:561283415943:web:203c9735fb257aa5421d22"
+};
+const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
+
+// Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
+const APP_VERSION = '1.0.0';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+let F, db, auth;
+const S = { user: null, me: null, meLoaded: false, isSuper: false, supChecked: false, q: '', err: '' };
+const unsub = {};
+const stop = k => { if (unsub[k]) { try { unsub[k](); } catch (e) {} delete unsub[k]; } };
+
+/* ---------- Die Apps ----------
+   ok(me): freigeschaltet? (gleiche Regeln wie in der jeweiligen App)
+   Neue App? Hier eintragen – Zugangsregel wie in der App selbst. */
+const acctOk = me => !!me && me.pending !== true && me.blocked !== true && me.deleted !== true;
+const APPS = [
+  { k: 'sl', n: 'Strichliste', d: 'Getränke buchen, offener Betrag, Bestenliste und Spiele', url: '/wexhainis-strichliste/', ic: '/wexhainis-strichliste/icon-192.png',
+    tags: ['Getränke', 'Saldo'], ok: me => acctOk(me) && me.slBlock !== true,
+    why: me => me && me.slBlock ? 'Für die Strichliste gesperrt.' : '' },
+  { k: 'st', n: 'Stundentracker', d: 'Arbeitsstunden eintragen, Einsätze und Einsatzplan', url: '/wexhainis-stundentracker/', ic: '/wexhainis-stundentracker/icon-192.png',
+    tags: ['Stunden', 'Einsätze'], ok: me => acctOk(me) && me.std === true && me.stdBlock !== true,
+    why: me => me && me.stdBlock ? 'Für den Stundentracker gesperrt.' : 'Noch nicht für den Stundentracker freigegeben.' },
+  { k: 'um', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png',
+    tags: ['Umzüge', 'Bus'], ok: me => acctOk(me) && me.umz === true,
+    why: () => 'Noch nicht für WexUmzug freigegeben.' },
+  { k: 'adm', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
+    tags: ['nur Super-Admin'], ok: () => false, sup: true }
+];
+const canUse = a => S.isSuper || (!a.sup && a.ok(S.me));
+
+/* ---------- kleine Helfer ---------- */
+function ask(title, text, okLabel = 'OK', danger = false) {
+  return new Promise(res => {
+    $('mT').textContent = title; $('mX').textContent = text || '';
+    const b = $('mB'); b.innerHTML = '';
+    const ok = document.createElement('button'); ok.className = 'btn'; ok.textContent = okLabel;
+    const no = document.createElement('button'); no.className = 'btn sec'; no.textContent = 'Abbrechen';
+    const done = v => { $('modal').hidden = true; res(v); };
+    if (danger) { // Gedrückt halten zum Bestätigen (Tastatur: Enter/Leertaste bestätigt sofort)
+      ok.classList.add('hold'); ok.textContent = okLabel + ' · gedrückt halten'; ok.setAttribute('aria-label', okLabel + ' (gedrückt halten oder Eingabetaste)');
+      let raf = 0, t0 = 0; const MS = RM() ? 350 : 800;
+      const halt = () => { cancelAnimationFrame(raf); raf = 0; ok.classList.add('rel'); ok.style.setProperty('--hp', 0); };
+      const step = () => { const p = Math.min(1, (performance.now() - t0) / MS); ok.style.setProperty('--hp', p); if (p >= 1) { raf = 0; hap(25); done(true); } else raf = requestAnimationFrame(step); };
+      ok.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); t0 = performance.now(); ok.classList.remove('rel'); ok.style.setProperty('--hp', 0); try { ok.setPointerCapture(ev.pointerId); } catch (e) {} raf = requestAnimationFrame(step); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => ok.addEventListener(n, () => { if (raf) halt(); }));
+      ok.addEventListener('contextmenu', ev => ev.preventDefault());
+      ok.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); done(true); } });
+    } else ok.onclick = () => done(true);
+    no.onclick = () => done(false);
+    b.append(no, ok); $('modal').hidden = false; setTimeout(() => ok.focus(), 30);
+  });
+}
+const errMsg = e => e && e.code === 'permission-denied' ? 'Keine Berechtigung.'
+  : e && e.code === 'unavailable' ? 'Keine Verbindung. Bitte später nochmal versuchen.' : (e && e.message) || 'Unbekannter Fehler';
+const myName = () => (S.me && S.me.name) || '';
+const firstName = () => myName().split(/\s+/)[0] || '';
+
+/* ---------- Theme ---------- */
+const THEME_LABEL = {
+  auto: svg('M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18', 18),
+  light: svg('M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', 18),
+  dark: svg('M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z', 18) }, THEME_NAME = { auto: 'Auto', light: 'Hell', dark: 'Dunkel' };
+function applyTheme(m) {
+  const r = document.documentElement;
+  const dark = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const nx = dark ? 'dark' : 'light'; themeSwap(r.dataset.theme, nx, () => { r.dataset.theme = nx; }); r.dataset.mode = m; $('themeBtn').innerHTML = THEME_LABEL[m]; $('themeBtn').setAttribute('aria-label', 'Darstellung: ' + THEME_NAME[m]); $('themeBtn').title = 'Darstellung: ' + THEME_NAME[m];
+}
+$('themeBtn').onclick = () => {
+  const order = ['auto', 'light', 'dark'], cur = document.documentElement.dataset.mode || 'auto', next = order[(order.indexOf(cur) + 1) % 3];
+  try { localStorage.setItem('apps_theme', next); } catch (e) {}
+  applyTheme(next); hap(10); toast(next === 'auto' ? 'Automatisch: wie das Handy' : next === 'light' ? 'Heller Modus' : 'Dunkler Modus');
+};
+applyTheme(document.documentElement.dataset.mode || 'auto');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.mode || 'auto'));
+const setNet = () => { const on = navigator.onLine; $('net').textContent = on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
+addEventListener('online', setNet); addEventListener('offline', setNet); setNet();
+function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">WexApps ' + APP_VERSION + '</button>' : 'WexApps ' + APP_VERSION; }
+
+/* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
+const CHANGELOG = [
+  ['1.0.0', ['Erste Version: Anmelden und Übersicht „Meine Apps“ mit Strichliste, Stundentracker und WexUmzug – man sieht die Apps, für die man freigeschaltet ist.', 'Suche, Hell/Dunkel, Effekte, barrierefreie und einfache Ansicht und Einhandmodus wie in den anderen Wex-Apps.', 'Erscheint in der Admin-App unter „Versionen & Update erzwingen“.']]
+];
+function showChangelog() {
+  if (!S.isSuper) return;
+  $('mT').textContent = '🕘 Versionsverlauf'; $('mX').textContent = '';
+  $('mB').innerHTML = '<div style="flex:1 1 100%">' + (window.wexChangelogHTML ? wexChangelogHTML(CHANGELOG.map(x => ({ v: x[0], i: x[1] })), APP_VERSION) : '') +
+    '<button type="button" class="wcl-x" id="acX" aria-label="Schließen">×</button></div>';
+  $('acX').onclick = () => { $('modal').hidden = true; };
+  $('modal').hidden = false;
+}
+document.addEventListener('click', e => { if (e.target.closest('#fVer')) showChangelog(); });
+footRender();
+
+/* ---------- Firebase ---------- */
+async function initFirebase() {
+  const [appM, authM, fsM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
+  F = Object.assign({}, appM, authM, fsM);
+  const app = F.initializeApp(firebaseConfig);
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { db = F.getFirestore(app); }
+  auth = F.getAuth(app);
+  if (window.wexHook) wexHook(F, db);
+  F.onAuthStateChanged(auth, async u => {
+    Object.keys(unsub).forEach(stop); syncKey = '';
+    Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, err: '' });
+    footRender(); render(); if (!u) return;
+    unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; S.meLoaded = true; sync(); render(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
+    // Super-Admin erkennen: supercheck/x lesen erlauben die Regeln nur Super-Admins
+    let sup = false;
+    try { await F.getDoc(F.doc(db, 'supercheck', 'x')); sup = true; } catch (e) { sup = false; }
+    if (S.user !== u) return;
+    S.isSuper = sup; S.supChecked = true; footRender(); sync(); render();
+  });
+}
+
+let syncKey = '';
+function sync() {
+  const key = S.user && S.meLoaded ? S.user.uid : '';
+  if (key === syncKey) return;
+  stop('app'); syncKey = key;
+  if (!key) return;
+  // „Update erzwingen“ aus der Admin-App (config/appsapp.force): beim ersten Lesen nur merken, bei späterer Änderung neu laden
+  let forceSeen = null;
+  unsub.app = F.onSnapshot(F.doc(db, 'config', 'appsapp'), s => {
+    const v = (s.exists() && +s.data().force) || 0;
+    if (forceSeen === null || v <= forceSeen) { forceSeen = v; return; }
+    forceSeen = v;
+    UPD.check().finally(() => setTimeout(() => UPD.want(), 1500));
+  }, () => {});
+  seenLast = 0; seenPing();
+}
+/* „Zuletzt online“ + genutzte Version für die Admin-App: jedes Mitglied schreibt nur appsseen/{eigene uid} (Uhrzeit vom Server) */
+let seenLast = 0;
+function seenPing(off) {
+  if (!S.user || !syncKey || !db) return;
+  const now = Date.now(); if (!off && now - seenLast < 110000) return; seenLast = now;
+  F.setDoc(F.doc(db, 'appsseen', S.user.uid), { open: F.serverTimestamp(), on: !off && !document.hidden, v: APP_VERSION }, { merge: true }).catch(e => console.warn('Online-Status', e));
+}
+setInterval(() => { if (!document.hidden) seenPing(); }, 120000);
+document.addEventListener('visibilitychange', () => { seenLast = 0; seenPing(document.hidden); });
+addEventListener('pagehide', () => seenPing(true));
+
+/* ---------- Anzeige ---------- */
+function render() {
+  const app = $('app');
+  $('who').hidden = !S.user; if (S.user) $('who').textContent = myName() || S.user.email || 'Konto';
+  if (F === undefined) return;
+  if (!S.user) { if (!$('login')) renderLogin(app); return; }
+  if (!S.meLoaded || !S.supChecked) { app.innerHTML = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>'; return; }
+  if (!S.isSuper && !acctOk(S.me)) return renderGate(app);
+  document.documentElement.dataset.view = 'home';
+  const keepFocus = document.activeElement && document.activeElement.id;
+  const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
+  if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
+  if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); if (x.id === 'q') x.setSelectionRange(x.value.length, x.value.length); } catch (e) {}
+}
+function tile(a, on) {
+  const tags = (on ? a.tags : [a.why ? a.why(S.me) : 'Nicht freigegeben']).map(t => '<span class="tg">' + esc(t) + '</span>').join('');
+  const inner = '<img class="aic" src="' + a.ic + '" alt="" width="64" height="64" loading="lazy"><span class="atx"><b class="an">' + esc(a.n) + '</b><span class="ad">' + esc(a.d) + '</span><span class="tgs">' + tags + '</span></span>' +
+    (on ? '<span class="ago" aria-hidden="true">' + svg('M9 6l6 6-6 6', 20) + '</span>' : '<span class="ago lock" aria-hidden="true">' + svg('M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z', 20) + '</span>');
+  return on ? '<a class="card app" href="' + a.url + '" data-app="' + a.k + '">' + inner + '</a>' : '<div class="card app off" data-app="' + a.k + '" aria-disabled="true">' + inner + '</div>';
+}
+function viewHome() {
+  const q = S.q.trim().toLowerCase(), hit = a => !q || (a.n + ' ' + a.d + ' ' + a.tags.join(' ')).toLowerCase().includes(q);
+  const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a));
+  const shown = mine.filter(hit), lockedShown = locked.filter(hit);
+  const hi = firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!';
+  let h = '<div class="hero"><h2>Meine Apps <span class="ver">v' + APP_VERSION + '</span></h2><p class="lead">' + hi + ' Hier findest du alle Wexhainer Apps, für die du freigeschaltet bist. Angemeldet bist du überall mit demselben Konto.</p></div>' +
+    '<input id="q" type="search" placeholder="App suchen …" aria-label="App suchen" autocomplete="off" value="' + esc(S.q) + '"><hr class="sep">';
+  h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
+  if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
+    '<p class="mut" style="font-size:.85rem;margin:4px 2px 0">Die Freigabe macht der Verein. Danach erscheint die App hier automatisch.</p></details>';
+  return h;
+}
+function renderLogin(app) {
+  app.innerHTML = `<div class="view">
+    <div class="hero"><h2>Anmelden</h2><p class="lead">Mit deinem Wexhainer Konto – demselben wie in Strichliste, Stundentracker und WexUmzug.</p></div>
+    <form class="card" id="login">
+      <label for="aMail">E-Mail</label><input id="aMail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+      <label for="aPw">Passwort</label><div class="pw"><input id="aPw" type="password" autocomplete="current-password" required><button type="button" data-a="eye" aria-label="Passwort anzeigen">👁</button></div>
+      <div class="btns"><button class="btn" type="submit">Anmelden</button></div>
+      <div class="btns"><button class="btn sec" type="button" data-a="forgot">Passwort vergessen?</button></div>
+      <p class="mut" style="margin:12px 0 0;font-size:.85rem">Noch kein Konto? <a href="/wexhainis-strichliste/">Registriere dich in der Getränke-Strichliste</a>. Nach der Freischaltung kannst du dich hier anmelden.</p>
+    </form></div>`;
+}
+function renderGate(app) {
+  const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Strichliste an.'
+    : S.me.deleted ? 'Dieses Konto wurde entfernt. Bitte melde dich beim Vorstand.'
+    : S.me.pending ? 'Dein Konto wartet noch auf die Freischaltung durch den Verein. Danach erscheinen hier deine Apps.'
+    : 'Dein Konto ist gesperrt. Wende dich an den Vorstand.';
+  app.innerHTML = `<div class="view"><div class="card"><h3>Noch kein Zugang</h3><p class="mut">${esc(why)}</p><div class="btns"><button class="btn sec" data-a="logout">Abmelden</button></div></div></div>`;
+}
+
+/* ---------- Bedienung ---------- */
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
+document.addEventListener('click', async e => {
+  const t = e.target.closest('a.app'); if (t) { hap(10); try { t.classList.add('go'); } catch (er) {} return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'eye') { const i = $('aPw'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
+  if (a === 'forgot') {
+    const mail = ($('aMail').value || '').trim(); if (!mail) { toast('Bitte zuerst deine E-Mail eingeben.'); $('aMail').focus(); return; }
+    try { await F.sendPasswordResetEmail(auth, mail); toast('Mail zum Zurücksetzen ist unterwegs.'); } catch (er) { toast(er.code === 'auth/invalid-email' ? 'Die E-Mail-Adresse stimmt nicht.' : errMsg(er)); }
+    return;
+  }
+  if (a === 'logout') { byeAnim(myName(), () => F.signOut(auth)); return; }
+});
+document.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (ev.target.id === 'login') {
+    const mail = $('aMail').value.trim(), pw = $('aPw').value;
+    try { try { wexIntro.prime(); } catch (e) {} await F.signInWithEmailAndPassword(auth, mail, pw); welcomeAnim(); }
+    catch (e) { toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(e.code) ? 'E-Mail oder Passwort stimmt nicht.' : e.code === 'auth/too-many-requests' ? 'Zu viele Versuche. Bitte kurz warten.' : errMsg(e)); }
+  }
+});
+window.appsReady = () => !!(S.user && S.meLoaded && (S.isSuper || acctOk(S.me)));
+// Anmelden: Login-Intro (Maske, Trommel; Texte aus config/intro der Admin-App) – wie in den anderen Apps
+function welcomeAnim() {
+  try { if (window.wexIntro) wexIntro.play({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {}
+}
+// Konto: Darstellung, Effekte, Ansicht, Einhandmodus (gilt für alle Wex-Apps auf diesem Handy), Abmelden
+$('who').onclick = () => {
+  const m = document.documentElement.dataset.mode || 'auto', fx = fxMode();
+  $('mT').textContent = myName() || 'Mein Konto'; $('mX').textContent = S.user.email || '';
+  const b = $('mB'); b.innerHTML = `<div class="acct" style="flex:1 1 100%">
+    <b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
+    <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
+    <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <b class="lbl">Ansicht</b><small>Gilt für alle Wex-Apps auf diesem Handy.</small>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste und Rahmen, deutlich sichtbare Auswahl, keine Animationen.</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Nur das Wichtigste: die App-Kacheln ohne Erklärtexte.</small></span></label>
+    <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten. Schwebender Knopf: tippen = an/aus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden.</small>
+    <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="btns" style="margin-top:16px"><button type="button" class="btn sec" id="acX">Schließen</button><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;
+  b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('apps_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
+  b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); });
+  [['vmA11y', 'a11y', 'Barrierefreie Ansicht '], ['vmSimple', 'simple', 'Einfache Ansicht ']].forEach(([id, k, t]) => { $(id).onchange = () => { vmSet(k, $(id).checked); toast(t + ($(id).checked ? 'an' : 'aus')); }; });
+  b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
+  $('acX').onclick = () => { $('modal').hidden = true; };
+  $('acOut').onclick = async () => { if (!await ask('Abmelden', 'Wirklich abmelden?\nDu wirst damit auch in Strichliste, Stundentracker und WexUmzug abgemeldet.', 'Abmelden', true)) return; byeAnim(myName(), () => F.signOut(auth)); };
+  $('modal').hidden = false;
+};
+$('modal').addEventListener('click', e => { if (e.target === $('modal') && $('acX')) $('modal').hidden = true; });
+// Zurück aus einer App (Seite aus dem Zwischenspeicher): Kachel-Markierung zurücksetzen
+addEventListener('pageshow', () => document.querySelectorAll('a.app.go').forEach(x => x.classList.remove('go')));
+
+initFirebase().then(render).catch(e => { $('app').innerHTML = '<div class="err">Firebase konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.</div>'; console.error(e); });
+
+/* Neue Version: gemeinsamer Ablauf aller Wex-Apps (WexBase wexUpdate) – Meldung, dann neu laden, sobald niemand etwas eingibt */
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+const UPD = window.wexUpdate ? wexUpdate({ busy: () => !$('modal').hidden || document.activeElement === $('q') }) : { want: () => softReload(), check: () => Promise.resolve() };
+</script>
+<script>
+/* Einstellungen für WexCore (gemeinsame Bausteine: Bewegung, App-Gefühl, Strich-Icons, Menüwechsel, Login-Intro, Gesten).
+   Die Bausteine selbst liegen nur in wexhainis-stundentracker/core/wex-core.js. */
+window.WEX_CORE = {
+  motion: {
+      hover: 1, spot: '', reveal: 'main .card.app', skip: '.modal,.fbov,.toppan,[role=dialog]', glass: 1, focus: 'main',
+      top: () => {
+        const R = document.documentElement, fx = el => el && el.offsetParent !== null && getComputedStyle(el).position === 'fixed';
+        let bottom = 18, left = false;
+        const nav = document.getElementById('nav');
+        if (R.classList.contains('nm') && nav && !nav.hidden && fx(nav)) bottom = nav.offsetHeight + 12;
+        const at = document.getElementById('admTabs');
+        if (R.classList.contains('oh') && fx(at)) bottom = Math.max(bottom, innerHeight - at.getBoundingClientRect().top + 12);
+        const u = document.getElementById('updBar');
+        if (u && !u.hidden && u.offsetParent) bottom = Math.max(bottom, innerHeight - u.getBoundingClientRect().top + 10);
+        const f = document.getElementById('ohFab');
+        if (f && !f.hidden) left = f.getBoundingClientRect().left + 26 > innerWidth / 2;
+        const bs = document.querySelector('.newfab');
+        if (R.classList.contains('oh') && fx(bs)) bottom = Math.max(bottom, innerHeight - bs.getBoundingClientRect().top + 12);
+        if (R.classList.contains('oh') && fx(bs)) left = bs.getBoundingClientRect().left + bs.offsetWidth / 2 > innerWidth / 2;
+        return { bottom, left };
+      }
+    },
+  af: {
+      main: 'main',
+      ov: [
+        { s: '#modal', p: ':scope > div', k: 'auto' },
+        { s: '#fbOv, #ovl', p: ':scope > .card', k: 'auto' }
+      ]
+    }
+};
+</script>
+<script src="/wexhainis-stundentracker/core/wex-core.js"></script>
+
+</body>
+</html>
+

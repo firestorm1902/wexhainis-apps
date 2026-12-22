@@ -1,0 +1,31 @@
+# Hinweise für Claude
+
+- WexApps = Start-App für alle Wexhainer Mitglieder-Apps: Anmelden, dann Übersicht „Meine Apps“ mit den Apps, für die man freigeschaltet ist (Kacheln öffnen die bestehenden Apps). Noch ohne Push-Meldungen.
+- Einzeldatei-App (`index.html` + `sw.js`). Bei jeder Änderung `APP_VERSION` in `index.html` und `VERSION` in `sw.js` hochzählen.
+- Liste der Apps: `APPS` in `index.html`. Die Zugangsregel (`ok`) muss der Regel in der jeweiligen App entsprechen (Strichliste: Konto freigeschaltet und nicht `slBlock`; Stundentracker: `std === true` und nicht `stdBlock`; WexUmzug: `umz === true`). Neue Mitglieder-App → hier eintragen.
+- Alle Apps liegen auf `firestorm1902.github.io` und nutzen dasselbe Firebase-Projekt: Die Anmeldung gilt deshalb in allen Apps (Abmelden auch).
+- Firestore-Regeln liegen NICHT hier: maßgeblich ist `firestore.rules` im Repo `firestorm1902/wexhainis-stundentracker` (WexApps nutzt nur `users/{uid}` lesen, `appsseen/{uid}` schreiben und `config/appsapp` lesen). Nach Änderungen identisch in die App-Repos mit `firestore.rules` committen; veröffentlicht wird automatisch.
+
+## Gemeinsame Bausteine (WexCore)
+
+Gemeinsamer Code aller Apps liegt **nur** im Ordner `core/` des Repos `wexhainis-stundentracker` (Beschreibung: `core/README.md`):
+- `wex-core.css` – gemeinsames Design (schlafende Wespe, Haken, Mülleimer, Ladeleiste, Einhand-Knopf …), per `<link>` vor dem App-CSS.
+- `wex-base.js` – Hilfsfunktionen (`fxMode`/`fxSet`/`FXL`/`RM`, `hap`, `checkPop`, `binDrop`, `collapseRow`, `lastRow`, `byeAnim`, `softReload`, `ZW`/`zwRun`, `confetti`, `planeFly`, `handMode`, `wexEgg`, Wischgesten auf Zeilen, Knopf-Rückmeldung), vor dem App-Modul geladen. Die App gibt dafür `toast` (und falls vorhanden `dndOn`, `viewSig`, `themeFlip`, `titleBreak`) über `window` frei.
+- `wex-core.js` – Bewegung, App-Gefühl (`wexAF`), Strich-Icons, Menüwechsel, Login-Intro (`wexIntro`), Gesten; Einstellungen je App in `window.WEX_CORE`.
+
+Diese Funktionen nicht wieder in die App kopieren oder neu deklarieren (doppelte `const`/`let` brechen die Seite). Änderungen im Kern abwärtskompatibel halten und in allen vier Apps testen.
+
+## Versionen, Verlauf und neue Apps (gilt für jede Wex-App)
+
+- Jede App hat eine sichtbare Versionsnummer (`APP_VERSION`) und einen Versionsverlauf (`CHANGELOG`, neueste Version oben). Bei jeder Änderung einen Eintrag ergänzen. Den Verlauf sieht nur der Super-Admin (Tippen auf die Versionsnummer).
+- Jede neue App muss in der Admin-App (`wexhainis-admin`) unter „Versionen & Update erzwingen“ erscheinen. Dafür braucht es:
+  - in der neuen App: `{app}seen/{uid}` mit `{ open: serverTimestamp, on, v: APP_VERSION }` schreiben und `config/{app}app.force` beobachten (bei Änderung neu laden);
+  - in `firestore.rules`: eine Regel für `{app}seen`;
+  - in der Admin-App: Einträge in `APPN`, `APPURL`, `APPS`, `S.seen`, `S.appCfg` und `S.liveVer`, ein Listener beim Laden und ein Zweig in `forceApp`.
+- Die Admin-App wird bei jeder neuen App vollständig erweitert, nicht nur bei den Versionen: Übersicht (Kennzahlen/Berechnungen der App), Online & Versionen (Zähler und Spalte), Mitglieder (Freigabe, Filter, Sammelaktionen), Rechte (Rollen der App), Mitglied-Detail, Links & Hilfe (App-Link und Repo) und – falls die App eigene Daten hat – Protokoll/Backups. Firestore-Regeln so ergänzen, dass der Super-Admin die Daten lesen darf.
+- Vorbild ist WexUmzug (`umzseen`, `config/umzapp`).
+- Neue Version und Neuladen: immer `wexUpdate({ busy })` aus `wex-base.js` nutzen (gleiche Anzeige „Neue Version wird geladen …“ und gleiches Neuladen in allen Apps), keine eigene Update-Leiste. Der Service Worker braucht `skipWaiting` + `clients.claim`.
+
+- Übungen (Übungsmodus, Strichliste: `demo/guide.js`) bei jeder Änderung der Oberfläche mit anpassen: markierte Knöpfe (`hl`), Erfolgsprüfung (`ok`) und Texte müssen zur aktuellen Oberfläche passen. Danach den Testlauf `wexhainis-strichliste/tools/uebungen-test` für alle Übungen laufen lassen (jede muss mit ENDE enden). Bekommt eine andere App einen Übungsmodus, gilt dasselbe.
+
+- Neuzeichnen nach Aktionen: Haupt-Render-Funktionen laufen über `wexKeepUI(root, fn, ansicht)` aus WexBase (Aufgeklapptes bleibt offen, Scrollposition bleibt). Für Inhalt mit nur delegierten Klicks kann `wexPatch(el, html)` statt innerHTML genutzt werden (kein Flackern). Neue Apps und neue Ansichten genauso anbinden.
