@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>/* Hell/Dunkel gemeinsam für alle Wex-Apps: alte App-Einstellung einmalig in wex_theme übernehmen (die zuerst geöffnete App gibt sie vor) */try{if(!localStorage.getItem('wex_theme')){var __o=localStorage.getItem('apps_theme');localStorage.setItem('wex_theme',__o==='dark'||__o==='light'?__o:'auto')}}catch(e){}</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -492,7 +493,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -592,6 +593,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.3.1', ['Hell/Dunkel: bisherige Einstellung wird einmalig für alle Wex-Apps übernommen.']],
   ['1.3.0', ['Kopfzeile wie in Strichliste und Stundentracker: Hilfe-Knopf „?“, Online-Anzeige neben den Knöpfen, Konto-Knopf mit Profilbild/Initialen und „Name · Rolle“.', 'Hell/Dunkel gilt jetzt für alle Wex-Apps gemeinsam.']],
   ['1.2.3', ['Hell/Dunkel-Knopf zeigt wie in allen Wex-Apps Symbol und Text (Auto, Hell, Dunkel).']],
   ['1.2.2', ['Hell/Dunkel-Knopf: gleiche Symbole wie in allen Wex-Apps (Halbkreis = Auto, Sonne = Hell, Mond = Dunkel).']],
