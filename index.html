@@ -519,7 +519,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -550,6 +550,8 @@ const APPS = [
   { k: 'adm', s: 'Admin', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
     tags: ['nur Super-Admin'], ok: () => false, sup: true }
 ];
+// Zugang zu WexApps selbst: erst nötig, wenn der Super-Admin „nur mit Freigabe“ eingeschaltet hat (config/appsapp.gate)
+const hubOk = () => S.isSuper || (acctOk(S.me) && (S.me.apps === true || S.gate === false));
 const canUse = a => S.isSuper || (!a.sup && a.ok(S.me));
 
 /* ---------- kleine Helfer ---------- */
@@ -623,6 +625,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.11.0', ['Eigene Freigabe für WexApps (Admin-App → Zugriffe), sobald der Super-Admin sie einschaltet.', 'Weiterleitung: Wer dafür eingestellt ist, kommt beim Öffnen von Strichliste, Stundentracker, WexUmzug oder We(x) Chat automatisch hierher – mit der App gleich geöffnet.']],
   ['1.10.0', ['Neu unten auf der Startseite: „Kontakt & Feedback“ – Frage, Fehler oder Idee schicken und die Antwort lesen.', 'Automatisches Backup jede Nacht (Server).']],
   ['1.9.2', ['iPhone in WexApps: unten kein doppelter Abstand mehr für den Home-Balken (gemeinsamer Kern). Kachel-Knopf verschwindet, solange in einer App getippt wird.']],
   ['1.9.1', ['Mülleimer beim Löschen jetzt überall: kommt auch dann, wenn die gelöschte Zeile nicht erkannt wird (gemeinsamer Kern).']],
@@ -670,8 +673,8 @@ async function initFirebase() {
     if (u && !u.isAnonymous && !introTried) { introTried = true; try { if (window.wexIntro && wexIntro.auto) wexIntro.auto({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {} }   // Intro beim Öffnen der App
     S.authKnown = true; Object.keys(unsub).forEach(stop); syncKey = '';
     Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, err: '' });
-    footRender(); render(); if (!u) return;
-    unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; S.meLoaded = true; sync(); render(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
+    footRender(); render(); if (!u) { if (window.wexHubFlag) wexHubFlag(null); return; }
+    unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; if (window.wexHubFlag) wexHubFlag(S.me); S.meLoaded = true; sync(); render(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
     // Super-Admin erkennen: supercheck/x lesen erlauben die Regeln nur Super-Admins
     let sup = false;
     try { await F.getDoc(F.doc(db, 'supercheck', 'x')); sup = true; } catch (e) { sup = false; }
@@ -689,11 +692,12 @@ function sync() {
   // „Update erzwingen“ aus der Admin-App (config/appsapp.force): beim ersten Lesen nur merken, bei späterer Änderung neu laden
   let forceSeen = null;
   unsub.app = F.onSnapshot(F.doc(db, 'config', 'appsapp'), s => {
+    const g = s.exists() && s.data().gate === true; if (g !== S.gate) { S.gate = g; render(); }
     const v = (s.exists() && +s.data().force) || 0;
     if (forceSeen === null || v <= forceSeen) { forceSeen = v; return; }
     forceSeen = v;
     UPD.check().finally(() => setTimeout(() => UPD.want(), 1500));
-  }, () => {});
+  }, () => { if (S.gate === undefined) { S.gate = false; render(); } });
   seenLast = 0; seenPing();
   dotSync();
 }
@@ -790,19 +794,21 @@ function render() {
   if (F === undefined) return;
   if (!S.user && !S.authKnown) { frSync(); if (!app.querySelector('.skel')) app.innerHTML = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>'; return; }   // Anmeldestand noch unbekannt
   if (!S.user) { frSync(); if (!$('login')) renderLogin(app); return; }
-  if (!S.meLoaded || !S.supChecked) { app.innerHTML = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>'; return; }
-  if (!S.isSuper && !acctOk(S.me)) { frSync(); return renderGate(app); }
+  if (!S.meLoaded || !S.supChecked || (!S.isSuper && acctOk(S.me) && S.me.apps !== true && S.gate === undefined)) { app.innerHTML = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>'; return; }
+  if (!hubOk()) { frSync(); return renderGate(app); }
   frSync();
   document.documentElement.dataset.view = 'home';
   const keepFocus = document.activeElement && document.activeElement.id;
   const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
   if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
-  if (startHash) { const k = startHash; startHash = ''; if (appBy(k) && canUse(appBy(k))) go(k); }
+  if (startHash) { const [k, ...rest] = startHash.split('?'); startHash = ''; if (rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
+    if (appBy(k) && canUse(appBy(k))) go(k); }
   if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); if (x.id === 'q') x.setSelectionRange(x.value.length, x.value.length); } catch (e) {}
 }
 /* ---------- Apps in WexApps öffnen (ein Rahmen je App, bleibt im Hintergrund erhalten → schnelles Wechseln) ---------- */
 const appBy = k => APPS.find(a => a.k === k);
-const ready = () => !!(S.user && S.meLoaded && S.supChecked && (S.isSuper || acctOk(S.me)));
+const ready = () => !!(S.user && S.meLoaded && S.supChecked && hubOk());
+const FRQ = {};  // k → Ziel (?go=…) beim ersten Öffnen
 const FR = {};   // k → iframe
 function frVis() { Object.keys(FR).forEach(k => { try { FR[k].contentWindow.postMessage({ wexVis: k === S.cur && !document.hidden }, location.origin); } catch (e) {} }); }
 document.addEventListener('visibilitychange', frVis);
@@ -878,7 +884,7 @@ function frSync() {
   fr.hidden = !inApp; R0.classList.toggle('inapp', inApp);
   if (inApp && !FR[S.cur]) {
     const a = appBy(S.cur), f = document.createElement('iframe');
-    f.src = a.url; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
+    f.src = a.url + (FRQ[S.cur] || ''); delete FRQ[S.cur]; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
     const k = S.cur; FR[k] = f; FRR[k] = false; fr.append(f);
     f.addEventListener('load', () => { frVis(); frWatch(k); swipeHook(f); try { f.contentWindow.addEventListener('pagehide', () => { FRR[k] = false; frCover(); }); } catch (e) {} });
   }
@@ -966,6 +972,7 @@ function renderGate(app) {
   const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Strichliste an.'
     : S.me.deleted ? 'Dieses Konto wurde entfernt. Bitte melde dich beim Vorstand.'
     : S.me.pending ? 'Dein Konto wartet noch auf die Freischaltung durch den Verein. Danach erscheinen hier deine Apps.'
+    : acctOk(S.me) ? 'Du bist für WexApps noch nicht freigegeben. Deine anderen Wex-Apps kannst du wie gewohnt direkt öffnen.'
     : 'Dein Konto ist gesperrt. Wende dich an den Vorstand.';
   app.innerHTML = `<div class="view"><div class="card"><h3>Noch kein Zugang</h3><p class="mut">${esc(why)}</p><div class="btns"><button class="btn sec" data-a="logout">Abmelden</button></div></div></div>`;
 }
