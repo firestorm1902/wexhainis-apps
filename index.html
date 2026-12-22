@@ -512,7 +512,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.8.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -537,6 +537,9 @@ const APPS = [
   { k: 'um', s: 'Umzug', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png?v=4',
     tags: ['Umzüge', 'Bus'], ok: me => acctOk(me) && me.umz === true,
     why: () => 'Noch nicht für WexUmzug freigegeben.' },
+  { k: 'ch', s: 'Chat', n: 'We(x) Chat', d: 'Einzel- und Gruppenchats, Vereinskanäle und Ankündigungen', url: '/wexhainis-chat/', ic: '/wexhainis-chat/icon-192.png?v=1',
+    tags: ['Chat', 'Kanäle'], ok: me => acctOk(me) && me.chat === true,
+    why: () => 'Noch nicht für We(x) Chat freigegeben.' },
   { k: 'adm', s: 'Admin', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
     tags: ['nur Super-Admin'], ok: () => false, sup: true }
 ];
@@ -612,6 +615,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.8.0', ['Neue App We(x) Chat in der Leiste und auf der Startseite (sichtbar mit Freigabe). Im offenen Chat wechselt Wischen nicht die App.']],
   ['1.7.1', ['Neues Bild von WexUmzug in der Leiste und auf der Startseite.']],
   ['1.7.0', ['Neues App-Bild (Wespe mit App-Tafel): Startbildschirm-Symbol, Browser-Symbol und „Start“ in der Leiste oben.']],
   ['1.6.1', ['Gemeinsame Bausteine werden immer frisch geladen – Korrekturen wie gegen nicht angezeigte Bereiche wirken sofort statt erst nach bis zu 10 Minuten.']],
@@ -750,7 +754,7 @@ function swHint(dx, w) {
 }
 function swipeOn(win, doc) {
   let sx = 0, sy = 0, t0 = 0, act = false, lock = '', dx = 0;
-  const skip = n => !n || !n.closest || n.closest('input,textarea,select,[contenteditable],dialog,[role=dialog],.modal:not([hidden]),#modal:not([hidden]),#dlg,video,canvas,#map,#wfab,#wsheet,#ohFab,.fab,iframe,[data-noswipe]');
+  const skip = n => !n || !n.closest || n.closest('.chat,input,textarea,select,[contenteditable],dialog,[role=dialog],.modal:not([hidden]),#modal:not([hidden]),#dlg,video,canvas,#map,#wfab,#wsheet,#ohFab,.fab,iframe,[data-noswipe]');
   const hscroll = n => { for (; n && n !== doc.body; n = n.parentElement) { const cs = win.getComputedStyle(n); if (n.scrollWidth > n.clientWidth + 4 && /(auto|scroll)/.test(cs.overflowX)) return true; } return false; };
   win.addEventListener('touchstart', e => {
     act = false; lock = ''; dx = 0; if (e.touches.length !== 1 || !ready() || swOrder().length < 2) return;
