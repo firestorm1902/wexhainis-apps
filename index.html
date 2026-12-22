@@ -512,7 +512,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -534,7 +534,7 @@ const APPS = [
   { k: 'st', s: 'Stunden', n: 'Stundentracker', d: 'Arbeitsstunden eintragen, Einsätze und Einsatzplan', url: '/wexhainis-stundentracker/', ic: '/wexhainis-stundentracker/icon-192.png',
     tags: ['Stunden', 'Einsätze'], ok: me => acctOk(me) && me.std === true && me.stdBlock !== true,
     why: me => me && me.stdBlock ? 'Für den Stundentracker gesperrt.' : 'Noch nicht für den Stundentracker freigegeben.' },
-  { k: 'um', s: 'Umzug', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png',
+  { k: 'um', s: 'Umzug', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png?v=4',
     tags: ['Umzüge', 'Bus'], ok: me => acctOk(me) && me.umz === true,
     why: () => 'Noch nicht für WexUmzug freigegeben.' },
   { k: 'adm', s: 'Admin', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
@@ -612,6 +612,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.7.1', ['Neues Bild von WexUmzug in der Leiste und auf der Startseite.']],
   ['1.7.0', ['Neues App-Bild (Wespe mit App-Tafel): Startbildschirm-Symbol, Browser-Symbol und „Start“ in der Leiste oben.']],
   ['1.6.1', ['Gemeinsame Bausteine werden immer frisch geladen – Korrekturen wie gegen nicht angezeigte Bereiche wirken sofort statt erst nach bis zu 10 Minuten.']],
   ['1.6.0', ['Intro (Maske mit Trommelschlag) jetzt auch beim Öffnen der App, wenn man schon angemeldet ist – einmal pro Start, nicht nach Updates und nicht in WexApps eingebettet.']],
