@@ -45,3 +45,9 @@ Ab 1100 px Breite setzt `core/wex-base.js` die Klasse `html.wexpc` (CSS in `core
 - `dotOf(k)` / `dotSync()` in `index.html`: WexApps liest selbst live mit (Listener `dCh*`, `dEins`, `dMeld`, `dBc`, `dBcr`, `dMsgs`, `dStdMsgs`, `dUmz*`): ungelesene Chats (ohne stumm/archiviert), offene Einsätze ohne eigene Meldung, ungelesene Mitteilungen (stdbc), neue Antworten (msgs/stdmsgs, „gelesen“-Zeit aus localStorage der Apps), Umzüge ohne Busplatz/Selbstanreise.
 - Den offenen Betrag rechnet nur die Strichliste: sie schreibt `localStorage.wexdot_sl = { u, open }` (`dotShare()`), WexApps hört auf das `storage`-Ereignis.
 - Ändert eine App, was „offen“ oder „ungelesen“ bedeutet, hier `dotOf` mit anpassen.
+
+## Mülleimer beim Löschen (Pflicht in jeder Wex-App)
+- Jede Lösch- bzw. Entfernen-Aktion zeigt den Mülleimer: Das Gelöschte (Zeile, Karte, Chip, Nachricht) fliegt hinein. Gilt auch für Löschen ohne Rückfrage, aus Dialogen/Sheets heraus und für „weiches“ Löschen (Feld setzen statt Dokument löschen).
+- Umsetzung mit WexBase: `collapseRow(el)` (Zeile verschwindet), `binFly(el)` (Element bleibt stehen, z. B. „Nachricht gelöscht“) oder `binDrop(el)`. In der Rückfrage (`ask`) die richtige Zeile übergeben bzw. vorher setzen (`lastRow`, im Chat `binAt(el)`).
+- Sicherheitsnetz im Kern (`wexBinAuto`, über `wexHook`): nach einem Lösch-Knopf und `deleteDoc`/`writeBatch().delete` kommt der Mülleimer automatisch, wenn die App keinen gezeigt hat. Das ersetzt nicht den eigenen Aufruf – vor allem nicht bei Löschen per `updateDoc`/`setDoc`.
+- Neue Lösch-Funktionen immer im Browser prüfen: Mülleimer sichtbar?

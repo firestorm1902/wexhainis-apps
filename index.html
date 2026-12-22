@@ -516,7 +516,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -619,6 +619,7 @@ function footRender() { $('foot').innerHTML = S.isSuper ? '<button type="button"
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.9.1', ['Mülleimer beim Löschen jetzt überall: kommt auch dann, wenn die gelöschte Zeile nicht erkannt wird (gemeinsamer Kern).']],
   ['1.9.0', ['Roter Punkt in der Übersicht und oben in der Leiste, wenn in einer App etwas zu tun oder neu ist: ungelesene Chats, offene Einsätze, neue Mitteilungen und Antworten, Umzüge ohne Anmeldung, offener Betrag in der Strichliste.']],
   ['1.8.0', ['Neue App We(x) Chat in der Leiste und auf der Startseite (sichtbar mit Freigabe). Im offenen Chat wechselt Wischen nicht die App.']],
   ['1.7.1', ['Neues Bild von WexUmzug in der Leiste und auf der Startseite.']],
