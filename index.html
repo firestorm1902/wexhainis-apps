@@ -527,7 +527,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.13.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -633,6 +633,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.13.1', ['Push-Anmeldung in den gemeinsamen Kern verschoben (ohne sichtbare Änderung).']],
   ['1.13.0', ['Benachrichtigungen: Wer freigegeben ist und weitergeleitet wird, bekommt alle Nachrichten aus Strichliste, Stundentracker und We(x) Chat nur noch über WexApps. Antippen öffnet gleich die richtige App. Schalter unter „Mein Konto“.']],
   ['1.12.0', ['Mitglieder mit Weiterleitung sehen einen Hinweis, WexApps auf den Home-Bildschirm zu legen: Android mit einem Tippen, iPhone mit kurzer Anleitung. „Später“ blendet ihn 7 Tage aus.']],
   ['1.11.0', ['Eigene Freigabe für WexApps (Admin-App → Zugriffe), sobald der Super-Admin sie einschaltet.', 'Weiterleitung: Wer dafür eingestellt ist, kommt beim Öffnen von Strichliste, Stundentracker, WexUmzug oder We(x) Chat automatisch hierher – mit der App gleich geöffnet.']],
@@ -1025,25 +1026,10 @@ async function pushLabel() {
   const br = /Edg(?:A|iOS)?\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
   return (os + (m ? ' · ' + m.slice(0, 24) : '') + ' · ' + br + (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ? ' (App)' : ' (Browser)')).slice(0, 60);
 }
-// Kennung bei Google holen (wie wexRenew im Service Worker): eigene Installation, danach Registrierung des Push-Abos
-async function pushToken(sub) {
-  const j = sub.toJSON(), hd = { 'Content-Type': 'application/json', Accept: 'application/json', 'x-goog-api-key': firebaseConfig.apiKey }, P = firebaseConfig.projectId;
-  const fb = crypto.getRandomValues(new Uint8Array(17)); fb[0] = 0x70 | (fb[0] & 0x0f);
-  const fid = btoa(String.fromCharCode.apply(null, fb)).replace(/\+/g, '-').replace(/\//g, '_').slice(0, 22);
-  const ir = await fetch('https://firebaseinstallations.googleapis.com/v1/projects/' + P + '/installations', { method: 'POST', headers: hd, body: JSON.stringify({ fid, authVersion: 'FIS_v2', appId: firebaseConfig.appId, sdkVersion: 'w:0.6.18' }) });
-  if (!ir.ok) throw new Error('Installation ' + ir.status);
-  const at = (await ir.json()).authToken.token;
-  const fr = await fetch('https://fcmregistrations.googleapis.com/v1/projects/' + P + '/registrations', { method: 'POST', headers: Object.assign({ 'x-goog-firebase-installations-auth': 'FIS ' + at }, hd), body: JSON.stringify({ web: { endpoint: sub.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, applicationPubKey: PUSH_VAPID } }) });
-  if (!fr.ok) throw new Error('Registrierung ' + fr.status);
-  const tok = (await fr.json()).token; if (!tok) throw new Error('keine Kennung erhalten');
-  return tok;
-}
 const pushRegister = () => (PS.q = PS.q.catch(() => {}).then(pushRegisterRun));
 async function pushRegisterRun() {
   if (!pushRoute() || !pushSupported() || Notification.permission !== 'granted') return false;
   const me = S.user.uid, reg = await navigator.serviceWorker.ready, ref = F.doc(db, 'appsPushTokens', me);
-  const s = PUSH_VAPID.replace(/-/g, '+').replace(/_/g, '/'), key = Uint8Array.from(atob(s + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
-  const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const snap = await F.getDoc(ref), old = snap.exists() ? snap.data() : {}, odv = old.devs || {}, r = pushRec();
   // Geräte-Kennung und Geheimnis: damit darf der Service Worker die Kennung im Hintergrund erneuern (pushRenew)
   let did = insGet('wexapps_devid'); if (!did) insPut('wexapps_devid', did = Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
@@ -1055,8 +1041,7 @@ async function pushRegisterRun() {
     await c.put(reg.scope + '__renew', new Response(JSON.stringify({ app: 'hub', u: me, d: did, s: sec, k: firebaseConfig.apiKey, p: firebaseConfig.projectId, a: firebaseConfig.appId, v: PUSH_VAPID })));
     if (reg.periodicSync) { await reg.periodicSync.register('wex-renew', { minInterval: 6 * 3600 * 1000 }); ps = 1; }
   } catch (e) {}
-  const fresh = r && r.u === me && r.ep === sub.endpoint && Date.now() - r.t < 7 * 864e5 && (old.tokens || []).includes(r.tok);
-  const tok = fresh ? r.tok : await pushToken(sub), k = pushKey(tok), cur = odv[k];
+  const g = await wexPushTok(reg, firebaseConfig, PUSH_VAPID, r && r.u === me && (old.tokens || []).includes(r.tok) ? r : null), { tok, fresh } = g, k = pushKey(tok), cur = odv[k];
   if (!S.user || S.user.uid !== me) return false;
   if (!(fresh && cur && cur.n === n && cur.h === h && cur.av === APP_VERSION && (cur.ps || 0) === ps)) {
     const toks = [tok].concat((old.tokens || []).filter(x => x !== tok && (odv[pushKey(x)] || {}).d !== did)).slice(0, 8), devs = {};
@@ -1065,7 +1050,7 @@ async function pushRegisterRun() {
     await F.setDoc(ref, Object.assign({ tokens: toks, t: Date.now(), devs }, old.off ? { off: old.off } : {}));
   }
   PS.off = old.off || {};
-  insPut('wexapps_push', JSON.stringify({ u: me, tok, ep: sub.endpoint, t: fresh ? r.t : Date.now() })); insDel('wexapps_pushoff');
+  insPut('wexapps_push', JSON.stringify({ u: me, tok, ep: g.ep, t: g.t })); insDel('wexapps_pushoff');
   pushDnd(true);
   return true;
 }
