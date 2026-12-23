@@ -529,7 +529,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.16.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -635,6 +635,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.16.1', ['WexUmzug: Der rote Punkt verschwindet auch, wenn du für einen Umzug abgesagt hast.']],
   ['1.16.0', ['Tippst du auf eine Push-Nachricht, landest du in der passenden App und, wo möglich, direkt an der passenden Stelle.', 'Super-Admin: Die Admin-App zeigt jetzt auch den roten Punkt, wenn dort etwas Neues oder Offenes wartet.']],
   ['1.15.0', ['Nur noch eine Kontoverwaltung für alle Wex-Apps, hier auf der Startseite: Profilbild, Mitgliedsnummer, Passwort, Benachrichtigungen, Darstellung, Konto löschen und Abmelden. In den Apps steht unter „Mehr“ nur noch, was zur jeweiligen App gehört.']],
   ['1.14.0', ['Benachrichtigungen testen: „Test-Nachricht senden“ unter „Mein Konto“ schickt eine Push an dieses Gerät und zeigt, ob sie angekommen ist.']],
@@ -752,9 +753,9 @@ function dotOf(k) {
   }
   if (k === 'um' && D.umz && D.umzBus && D.umzSelf) {
     const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const mine = new Set(D.umzBus.concat(D.umzSelf).map(x => x.eid));
+    const mine = new Set(D.umzBus.concat(D.umzSelf, D.umzNo || []).map(x => x.eid));
     const n = D.umz.filter(e => !e.closed && (e.date || '') >= today && !mine.has(e.id)).length;
-    if (n) L.push(plural(n, 'Umzug', 'Umzüge') + ' ohne Anmeldung');
+    if (n) L.push(plural(n, 'Umzug', 'Umzüge') + ' ohne Rückmeldung');
   }
   if (k === 'sl') {
     let o = null; try { o = JSON.parse(lsGet('wexdot_sl') || 'null'); } catch (e) {}
@@ -774,7 +775,7 @@ function dotSync() {
   const me = S.user && S.meLoaded ? S.user.uid : '', on = k => { const a = appBy(k); return !!a && canUse(a); };
   const key = me ? me + '|' + ['ch', 'st', 'um', 'sl', 'adm'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === dotKey) return; dotKey = key;
-  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dAMsg', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
+  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dAMsg', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
   Object.keys(DOTD).forEach(k => delete DOTD[k]);
   if (!key) return;
   const C = n => F.collection(db, n), W = (n, f, v) => F.query(C(n), F.where(f, '==', v)), docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })));
@@ -805,6 +806,7 @@ function dotSync() {
     L('dUmz', C('umzuege'), s => { DOTD.umz = docs(s); });
     L('dUmzB', W('umzBus', 'uid', me), s => { DOTD.umzBus = docs(s); });
     L('dUmzS', W('umzSelf', 'uid', me), s => { DOTD.umzSelf = docs(s); });
+    L('dUmzN', W('umzNo', 'uid', me), s => { DOTD.umzNo = docs(s); });
   }
 }
 // Strichliste (iframe) meldet den offenen Betrag, die Apps ihre „gelesen“-Zeitpunkte über localStorage
