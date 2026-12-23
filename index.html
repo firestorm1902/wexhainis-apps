@@ -531,7 +531,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.18.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -639,6 +639,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.18.1', ['Super-Admin: Punkt an WexSuperAdmin auch, wenn eine Nachricht an Stunden-Admins seit 3 Tagen offen ist.']],
   ['1.18.0', ['Datenschutz für alle Apps an einem Ort: Du siehst nur die Apps, für die du freigeschaltet bist. Kommt eine App dazu, bestätigst du ihren Abschnitt einmal.', 'Meine Daten: alles, was die Apps zu dir gespeichert haben, als eine Datei herunterladen.', 'Kontakt & Feedback für alle Apps auf der Startseite, mit Auswahl, um welche App es geht.']],
   ['1.17.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Zeigt, wie man Apps öffnet, wechselt und wo das Konto ist.']],
   ['1.16.2', ['Test-Pushes bestätigen jetzt den Empfang auch für We(x) Chat und WexApps.']],
@@ -772,7 +773,7 @@ function dotOf(k) {
   }
   if (k === 'adm') {   // wie die Zahlen in der Admin-App: Posteingang (auch Antworten von Claude), Übersicht, Kasse
     const c = (x, a, b) => { const n = (x || []).length; if (n) L.push(plural(n, a, b)); };
-    c(D.aMsg, 'neue Meldung', 'neue Meldungen'); c((D.aPend || []).filter(u => !u.deleted), 'Anmeldung wartet', 'Anmeldungen warten');
+    c(D.aMsg, 'neue Meldung', 'neue Meldungen'); c((D.aStd || []).filter(m => !m.reply && Date.now() - m.t > 3 * 86400e3), 'Nachricht an Stunden-Admins seit 3 Tagen offen', 'Nachrichten an Stunden-Admins seit 3 Tagen offen'); c((D.aPend || []).filter(u => !u.deleted), 'Anmeldung wartet', 'Anmeldungen warten');
     c((D.aDel || []).filter(u => !u.deleted), 'Löschantrag', 'Löschanträge'); c(D.aReq, 'Korrekturantrag', 'Korrekturanträge'); c(D.aPay, 'Begleichungsantrag', 'Begleichungsanträge');
   }
   return L.join(' · ');
@@ -782,7 +783,7 @@ function dotSync() {
   const me = S.user && S.meLoaded ? S.user.uid : '', on = k => { const a = appBy(k); return !!a && canUse(a); };
   const key = me ? me + '|' + ['ch', 'st', 'um', 'sl', 'adm'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === dotKey) return; dotKey = key;
-  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dAMsg', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
+  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dAMsg', 'dAStd', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
   Object.keys(DOTD).forEach(k => delete DOTD[k]);
   if (!key) return;
   const C = n => F.collection(db, n), W = (n, f, v) => F.query(C(n), F.where(f, '==', v)), docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })));
@@ -804,6 +805,7 @@ function dotSync() {
   if (on('st') || on('sl')) L('dMsgs', W('msgs', 'uid', me), s => { DOTD.msgs = docs(s); });
   if (on('adm')) {   // nur Super-Admin
     L('dAMsg', W('msgs', 'read', false), s => { DOTD.aMsg = docs(s); });
+    L('dAStd', W('stdmsgs', 'status', 'open'), s => { DOTD.aStd = docs(s); });
     L('dAPend', W('users', 'pending', true), s => { DOTD.aPend = docs(s); });
     L('dADel', F.query(C('users'), F.where('delreq', '>', 0)), s => { DOTD.aDel = docs(s); });
     L('dAReq', W('reqs', 'status', 'open'), s => { DOTD.aReq = docs(s); });
