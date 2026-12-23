@@ -531,7 +531,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.18.2';
+const APP_VERSION = '1.19.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -596,7 +596,14 @@ const firstName = () => myName().split(/\s+/)[0] || '';
 /* ---------- Konto-Knopf oben (wie Strichliste/Stundentracker): Profilbild bzw. Initialen, „Name · Rolle ▾“ ---------- */
 const initials = n => { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
 let avImg = null, avFor = '';
+let nmFor = '';
+window.wexChatTo = u => hubGoto('ch', '@dm:' + u);   // „Nachricht schreiben“ aus der Mitgliederliste, auch aus eingebetteten Apps
+function nmSync() {   // Mitgliederliste und Namen: erst nach der Freischaltung
+  const k = S.user && db && S.meLoaded && S.supChecked && (S.isSuper || acctOk(S.me)) ? S.user.uid : ''; if (k === nmFor) return; nmFor = k;
+  if (k && window.wexNmStart) wexNmStart({ F, db, uid: k, on: () => {} }); else if (window.wexNmStop) wexNmStop();
+}
 function whoRender() {
+  nmSync();
   const w = $('who'); w.hidden = !S.user; if (!S.user) return;
   if (avFor !== S.user.uid && db) { avFor = S.user.uid; avImg = null; const uid = S.user.uid; F.getDoc(F.doc(db, 'avatars', uid)).then(x => { if (S.user && S.user.uid === uid && x.exists() && x.data().img) { avImg = x.data().img; whoRender(); } }).catch(() => {}); }
   const nm = myName(), ok = !!(S.me && nm);
@@ -606,7 +613,7 @@ function whoRender() {
 /* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
 $('helpBtn').onclick = () => {
   $('mT').textContent = 'So funktioniert WexApps'; $('mX').textContent = '';
-  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
   $('acX').onclick = () => { $('modal').hidden = true; };
   $('modal').hidden = false;
 };
@@ -639,6 +646,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.19.0', ['Neu: Mitgliederliste (Personen-Knopf oben). Mitglieder mit Bild suchen und ansehen, auf Wunsch gleich eine Nachricht schreiben. Ob du dort stehst, stellst du ganz unten im Fenster ein.']],
   ['1.18.2', ['„Zurück“ oben im Chat führt nicht mehr in eine andere App.', 'Der Chat rutscht nicht mehr zusammen, z. B. nach dem Fotografieren.']],
   ['1.18.1', ['Super-Admin: Punkt an WexSuperAdmin auch, wenn eine Nachricht an Stunden-Admins seit 3 Tagen offen ist.']],
   ['1.18.0', ['Datenschutz für alle Apps an einem Ort: Du siehst nur die Apps, für die du freigeschaltet bist. Kommt eine App dazu, bestätigst du ihren Abschnitt einmal.', 'Meine Daten: alles, was die Apps zu dir gespeichert haben, als eine Datei herunterladen.', 'Kontakt & Feedback für alle Apps auf der Startseite, mit Auswahl, um welche App es geht.']],
@@ -1212,6 +1220,7 @@ function viewHome() {
   if (!q && PV && PV.todo().length) h += '<div class="card insC"><span><b>Datenschutz bestätigen</b><small class="mut">' + (S.me && S.me.dsgvo ? 'Neu für: ' + PV.todo().map(k => esc(wexPriv.APPS[k].n)).join(', ') : 'Was die Apps speichern und wer es sieht.') + '</small></span><button type="button" class="btn sm" data-wexpriv>Lesen</button></div>';
   if (!q && S.me && !mnrOf()) h += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
   h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
+  if (!q || 'mitglieder personen suchen'.includes(q)) h += '<button type="button" class="card insC" data-wexpeople style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span><b>Mitglieder</b><small class="mut">Personen suchen, Bild ansehen, Nachricht schreiben.</small></span><span class="btn sm" aria-hidden="true">Öffnen</span></button>';
   if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
     '<p class="mut" style="font-size:.85rem;margin:4px 2px 0">Die Freigabe macht der Verein. Danach erscheint die App hier automatisch.</p></details>';
   return h;
