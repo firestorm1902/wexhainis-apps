@@ -29,6 +29,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
 <title>Wexhainer Apps</title>
 <link rel="stylesheet" href="/wexhainis-stundentracker/core/wex-core.css">
+<link rel="preload" as="image" href="icon-512.png">
+<script>/* Logo der Startanimation (wexIntro) sofort laden und entschlüsseln, damit es beim Start der Animation schon fertig ist */try{window.__wexLogo=new Image();window.__wexLogo.src="icon-512.png";if(window.__wexLogo.decode)window.__wexLogo.decode().catch(function(){})}catch(e){}</script>
 <style>
 :root{--bg:oklch(.965 .008 90);--ink:#141414;--mu:#5c574b;--line:rgb(0 0 0 / .1);--wy:#f5c000;--wy2:#fff2bf;--card:#fff;--dlg:#fff;--edge:0 0 0 0 transparent;--pen:oklch(.5 .17 27);--pet:oklch(.5 .12 150);--pet2:oklch(.94 .05 150);color-scheme:light}
 :root[data-theme=dark]{--bg:oklch(.16 .004 90);--ink:#f1ede2;--mu:#aaa392;--line:rgb(255 255 255 / .1);--card:oklch(.2 .004 90);--dlg:oklch(.25 .005 90);--edge:inset 0 1px 0 rgb(255 255 255 / .06);--wy2:#3a3215;--pen:oklch(.78 .13 27);--pet:oklch(.78 .12 150);--pet2:oklch(.28 .05 150);color-scheme:dark}
@@ -531,7 +533,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.18.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -639,6 +641,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.18.1', ['Startanimation: Das Logo wird jetzt vorab geladen, damit es beim Start der Animation schon komplett da ist.']],
   ['1.18.0', ['Datenschutz für alle Apps an einem Ort: Du siehst nur die Apps, für die du freigeschaltet bist. Kommt eine App dazu, bestätigst du ihren Abschnitt einmal.', 'Meine Daten: alles, was die Apps zu dir gespeichert haben, als eine Datei herunterladen.', 'Kontakt & Feedback für alle Apps auf der Startseite, mit Auswahl, um welche App es geht.']],
   ['1.17.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Zeigt, wie man Apps öffnet, wechselt und wo das Konto ist.']],
   ['1.16.2', ['Test-Pushes bestätigen jetzt den Empfang auch für We(x) Chat und WexApps.']],
