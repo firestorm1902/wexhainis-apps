@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>/* Übungsmodus (core/demo/ im Stundentracker-Repo): nur aktiv, wenn in diesem Tab eine Übung läuft; muss vor allem anderen stehen */(function(){try{var t=sessionStorage.getItem('wexdemo_wa');if(!t)return;window.__DEMO=t;window.__DEMOK='wa';document.write('<script src="/wexhainis-stundentracker/core/demo/sandbox.js"><\/script>')}catch(e){}})()</script>
 <script>/* Hell/Dunkel gemeinsam für alle Wex-Apps: alte App-Einstellung einmalig in wex_theme übernehmen (die zuerst geöffnete App gibt sie vor) */try{if(!localStorage.getItem('wex_theme')){var __o=localStorage.getItem('apps_theme');localStorage.setItem('wex_theme',__o==='dark'||__o==='light'?__o:'auto')}}catch(e){}</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -526,10 +527,11 @@ const firebaseConfig = {
   messagingSenderId: "561283415943",
   appId: "1:561283415943:web:203c9735fb257aa5421d22"
 };
-const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
+const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www.gstatic.com/firebasejs/13.4.0/';   // Übung: Beispieldaten statt Firebase
+window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.16.2';
+const APP_VERSION = '1.17.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -604,7 +606,7 @@ function whoRender() {
 /* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
 $('helpBtn').onclick = () => {
   $('mT').textContent = 'So funktioniert WexApps'; $('mX').textContent = '';
-  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help"><p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
   $('acX').onclick = () => { $('modal').hidden = true; };
   $('modal').hidden = false;
 };
@@ -635,6 +637,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.17.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Zeigt, wie man Apps öffnet, wechselt und wo das Konto ist.']],
   ['1.16.2', ['Test-Pushes bestätigen jetzt den Empfang auch für We(x) Chat und WexApps.']],
   ['1.16.1', ['WexUmzug: Der rote Punkt verschwindet auch, wenn du für einen Umzug abgesagt hast.']],
   ['1.16.0', ['Tippst du auf eine Push-Nachricht, landest du in der passenden App und, wo möglich, direkt an der passenden Stelle.', 'Super-Admin: Die Admin-App zeigt jetzt auch den roten Punkt, wenn dort etwas Neues oder Offenes wartet.']],
@@ -919,7 +922,7 @@ function frSync() {
   if (inApp && !FR[S.cur]) {
     const a = appBy(S.cur), f = document.createElement('iframe');
     // Strichliste kennt beim Öffnen andere Namen für „Meine Anträge/Nachrichten“ (wie in ihrem Service Worker)
-    f.src = a.url + (FRQ[S.cur] || ''); delete FRQ[S.cur]; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
+    f.src = (window.__DEMO ? './demo/app.html?app=' + a.k : a.url) + (window.__DEMO ? '' : FRQ[S.cur] || ''); delete FRQ[S.cur]; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
     const k = S.cur; FR[k] = f; FRR[k] = false; fr.append(f);
     f.addEventListener('load', () => { frVis(); frWatch(k); swipeHook(f); try { f.contentWindow.addEventListener('pagehide', () => { FRR[k] = false; frCover(); }); } catch (e) {} });
   }
