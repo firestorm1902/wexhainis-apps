@@ -531,7 +531,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.18.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -633,10 +633,13 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => appl
 const setNet = () => { const on = navigator.onLine; $('net').textContent = on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
 addEventListener('online', setNet); addEventListener('offline', setNet); setNet();
 let FB_UI = null;   // Kontakt & Feedback (WexBase)
-function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'WexApps', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">WexApps ' + APP_VERSION + '</button>' : 'WexApps ' + APP_VERSION; }
+let PV = null;   // Datenschutz für alle Apps (WexBase wexPrivacy): Fenster, Bestätigung je freigeschalteter App
+function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'ap', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper, busy: () => !ready() || !!S.cur, log: logP, changed: () => { if (S.user && !S.cur) render(); } }); PV.sync(); }
+function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'WexApps', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName(), about: () => APPS.filter(a => !a.sup && canUse(a)).map(a => [a.k, a.n]) }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">WexApps ' + APP_VERSION + '</button>' : 'WexApps ' + APP_VERSION; $('foot').innerHTML += ' · <button type="button" class="fpv" data-wexpriv>Datenschutz</button>'; }
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.18.0', ['Datenschutz für alle Apps an einem Ort: Du siehst nur die Apps, für die du freigeschaltet bist. Kommt eine App dazu, bestätigst du ihren Abschnitt einmal.', 'Meine Daten: alles, was die Apps zu dir gespeichert haben, als eine Datei herunterladen.', 'Kontakt & Feedback für alle Apps auf der Startseite, mit Auswahl, um welche App es geht.']],
   ['1.17.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Zeigt, wie man Apps öffnet, wechselt und wo das Konto ist.']],
   ['1.16.2', ['Test-Pushes bestätigen jetzt den Empfang auch für We(x) Chat und WexApps.']],
   ['1.16.1', ['WexUmzug: Der rote Punkt verschwindet auch, wenn du für einen Umzug abgesagt hast.']],
@@ -822,7 +825,7 @@ function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.use
 
 /* ---------- Anzeige ---------- */
 function render() {
-  appBadge(); if (S.user && S.meLoaded) dotSync();
+  appBadge(); if (S.user && S.meLoaded) dotSync(); if (!S.user || (S.meLoaded && S.supChecked)) dsSync();
   const app = $('app');
   whoRender();
   if (F === undefined) return;
@@ -1201,6 +1204,7 @@ function viewHome() {
     '<input id="q" type="search" placeholder="App suchen …" aria-label="App suchen" autocomplete="off" value="' + esc(S.q) + '"><hr class="sep">';
   if (!q && !insNeed() && pushRoute() && pushSupported() && Notification.permission === 'default') h += '<div class="card insC"><span><b>Benachrichtigungen einschalten</b><small class="mut">Dann kommen alle Nachrichten der Wex-Apps hierher.</small></span><button type="button" class="btn sm" data-push="on">Einschalten</button></div>';
   if (!q && insNeed()) h += '<div class="card insC"><span><b>WexApps auf den Home-Bildschirm</b><small class="mut">Startet dann wie eine richtige App, ohne Adressleiste.</small></span><button type="button" class="btn sm" data-ins="open">' + (window.__installEvt ? 'Installieren' : 'So geht’s') + '</button></div>';
+  if (!q && PV && PV.todo().length) h += '<div class="card insC"><span><b>Datenschutz bestätigen</b><small class="mut">' + (S.me && S.me.dsgvo ? 'Neu für: ' + PV.todo().map(k => esc(wexPriv.APPS[k].n)).join(', ') : 'Was die Apps speichern und wer es sieht.') + '</small></span><button type="button" class="btn sm" data-wexpriv>Lesen</button></div>';
   if (!q && S.me && !mnrOf()) h += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
   h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
   if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
@@ -1260,7 +1264,14 @@ function welcomeAnim() {
    Profilbild avatars/{uid}, Mitgliedsnummer/Löschantrag users/{uid}.mnr/.delreq, Passwort über Firebase Auth. */
 const mnrOf = () => { const n = S.me && S.me.mnr; return Number.isInteger(n) && n > 0 ? n : 0; };
 const logP = t => { try { const id = F.doc(F.collection(db, 'log')); F.setDoc(id, { t: Date.now(), date: new Date().toLocaleDateString('sv-SE'), uid: S.user.uid, who: String(myName() || S.user.email || '').slice(0, 40), type: 'person', text: t }).catch(e => console.warn('Protokoll', e)); } catch (e) {} };
-window.wexAcctOpen = sub => { if (S.cur) go(''); acctOpen(sub); };
+// Aus den eingebetteten Apps (wexAcctGo): 'ds' = Datenschutz, 'fb:{App}' = Kontakt & Feedback, sonst Bereich in „Mein Konto“
+window.wexAcctOpen = sub => {
+  if (S.cur) go('');
+  if (sub === 'ds') { dsSync(); return PV && PV.open(); }
+  if (/^fb/.test(sub || '')) return FB_UI && FB_UI.open(sub);
+  acctOpen(sub);
+};
+window.wexHubOpen = (k, to) => hubGoto(k, to || '');   // eine App öffnet eine andere an einer bestimmten Stelle (wexAdm)
 const avCan = () => canUse(appBy('sl')) || canUse(appBy('st'));   // wie die Regel für avatars
 const acSec = (k, t, v, body, open) => `<details class="acsec" id="ac_${k}"${open === k ? ' open' : ''}><summary><b>${t}</b>${v ? `<span>${v}</span>` : ''}</summary><div>${body}</div></details>`;
 function acctProfile(open) {
@@ -1344,6 +1355,7 @@ function acctOpen(open) {
     <label class="vrow"><input type="checkbox" class="wsw" id="vmMenu" ${menuNew() ? 'checked' : ''}><span><b>Menü unten</b><small>In Strichliste und Stundentracker. Aus: klassische Leiste oben.</small></span></label>
     <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten. Schwebender Knopf: tippen = an/aus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <b class="lbl">Datenschutz und Kontakt</b><div class="btns"><button type="button" class="btn sec sm" id="acDs">Datenschutz und meine Daten</button><button type="button" class="btn sec sm" id="acFb">Kontakt &amp; Feedback</button></div>
     <div class="btns" style="margin-top:16px"><button type="button" class="btn sec" id="acX">Schließen</button><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;
   b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('wex_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
   b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); });
@@ -1352,6 +1364,7 @@ function acctOpen(open) {
   $('vmMenu').onchange = () => { try { localStorage.setItem('wex_menu', $('vmMenu').checked ? 'new' : 'old'); } catch (e) {} toast('Menü unten ' + ($('vmMenu').checked ? 'an' : 'aus')); };
   pushAcctBind(); acctProfileBind(b);
   $('acX').onclick = () => { $('modal').hidden = true; };
+  $('acDs').onclick = () => { $('modal').hidden = true; PV && PV.open(); }; $('acFb').onclick = () => { $('modal').hidden = true; FB_UI && FB_UI.open('new'); };
   $('acOut').onclick = acctOut;
   $('modal').hidden = false; const x = open && $('ac_' + open); if (x) x.scrollIntoView({ block: 'nearest' });
 }
