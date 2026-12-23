@@ -531,7 +531,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.20.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -596,11 +596,12 @@ const firstName = () => myName().split(/\s+/)[0] || '';
 /* ---------- Konto-Knopf oben (wie Strichliste/Stundentracker): Profilbild bzw. Initialen, „Name · Rolle ▾“ ---------- */
 const initials = n => { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
 let avImg = null, avFor = '';
+if (!window.wexNkH) Object.assign(window, { wexNkOn: () => false, wexNk: () => '', wexNkH: (u, n) => esc(n), wexNkT: (u, n) => n, wexNkRow: () => '' });   // älterer Kern im Zwischenspeicher
 let nmFor = '';
 window.wexChatTo = u => hubGoto('ch', '@dm:' + u);   // „Nachricht schreiben“ aus der Mitgliederliste, auch aus eingebetteten Apps
 function nmSync() {   // Mitgliederliste und Namen: erst nach der Freischaltung
   const k = S.user && db && S.meLoaded && S.supChecked && (S.isSuper || acctOk(S.me)) ? S.user.uid : ''; if (k === nmFor) return; nmFor = k;
-  if (k && window.wexNmStart) wexNmStart({ F, db, uid: k, on: () => {} }); else if (window.wexNmStop) wexNmStop();
+  if (k && window.wexNmStart) wexNmStart({ F, db, uid: k, on: () => render() }); else if (window.wexNmStop) wexNmStop();
 }
 function whoRender() {
   nmSync();
@@ -646,6 +647,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.20.0', ['Neu: Spitznamen. Wenn der Verein sie einschaltet, trägst du deinen in der Mitgliederliste (Personen-Knopf oben) oder im Konto ein. Er steht groß da, dein Name klein darunter.']],
   ['1.19.0', ['Neu: Mitgliederliste (Personen-Knopf oben). Mitglieder mit Bild suchen und ansehen, auf Wunsch gleich eine Nachricht schreiben. Ob du dort stehst, stellst du ganz unten im Fenster ein.']],
   ['1.18.2', ['„Zurück“ oben im Chat führt nicht mehr in eine andere App.', 'Der Chat rutscht nicht mehr zusammen, z. B. nach dem Fotografieren.']],
   ['1.18.1', ['Super-Admin: Punkt an WexSuperAdmin auch, wenn eine Nachricht an Stunden-Admins seit 3 Tagen offen ist.']],
@@ -1293,6 +1295,7 @@ function acctProfile(open) {
   return `<div class="achead"><span class="av" style="--s:60px" aria-hidden="true">${avImg ? '<img src="' + esc(avImg) + '" alt="">' : esc(initials(myName()))}</span><span><b>${esc(myName())}</b><small>${S.isSuper ? 'Super-Admin' : 'Mitglied'} · ${esc(S.user.email || '')}</small></span></div>
     ${avCan() ? acSec('av', 'Profilbild', '', `<div class="btns"><button type="button" class="btn sec sm" data-av="cam">Foto aufnehmen</button><button type="button" class="btn sec sm" data-av="pick">Bild wählen</button>${avImg ? '<button type="button" class="btn sec sm" data-av="edit">Bearbeiten</button><button type="button" class="btn dng sm" data-av="del">Entfernen</button>' : ''}</div><input type="file" id="avIn" accept="image/*" hidden><input type="file" id="avCam" accept="image/*" capture="user" hidden>`, open) : ''}
     ${acSec('mnr', 'Mitgliedsnummer', mnrOf() ? String(mnrOf()) : '<em>fehlt</em>', `<label for="mnrIn">Ohne führende Nullen: bei 079 gibst du 79 ein.</label><input id="mnrIn" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="z. B. 79" value="${mnrOf() || ''}"><div class="btns"><button type="button" class="btn sm" id="mnrOk">Speichern</button></div>`, open)}
+    ${wexNkOn() ? acSec('nick', 'Spitzname', '<span data-wexnkv>' + (esc(wexNk(S.user.uid)) || 'noch keiner') + '</span>', '<small>Andere Mitglieder sehen ihn groß, dein Name steht klein darunter.</small><div class="btns"><button type="button" class="btn sm" data-wexnick>Spitznamen festlegen</button></div>', open) : ''}
     ${acSec('pw', 'Passwort ändern', '', `<form id="pwF"><input type="email" autocomplete="username" value="${esc(S.user.email || '')}" hidden>${pw('pwOld', 'Aktuelles Passwort', 'current-password')}${pw('pwNew', 'Neues Passwort (mindestens 6 Zeichen)', 'new-password')}${pw('pwNew2', 'Neues Passwort wiederholen', 'new-password')}<div class="btns"><button type="submit" class="btn sm">Passwort speichern</button></div></form>`, open)}
     ${acSec('del', 'Konto löschen', dr ? 'beantragt' : '', dr ? `<small>Du hast am ${new Date(dr).toLocaleDateString('de-DE')} die Löschung beantragt. Der Verein kümmert sich darum.</small>` : '<small>Damit beantragst du die Löschung deines Kontos und deiner Daten in allen Wex-Apps. Offene Beträge müssen vorher abgerechnet sein.</small><div class="btns"><button type="button" class="btn dng sm" id="delReq">Löschung beantragen</button></div>', open)}`;
 }
