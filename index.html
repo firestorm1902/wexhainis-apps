@@ -531,7 +531,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.18.1';
+const APP_VERSION = '1.18.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -639,6 +639,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.18.2', ['„Zurück“ oben im Chat führt nicht mehr in eine andere App.', 'Der Chat rutscht nicht mehr zusammen, z. B. nach dem Fotografieren.']],
   ['1.18.1', ['Super-Admin: Punkt an WexSuperAdmin auch, wenn eine Nachricht an Stunden-Admins seit 3 Tagen offen ist.']],
   ['1.18.0', ['Datenschutz für alle Apps an einem Ort: Du siehst nur die Apps, für die du freigeschaltet bist. Kommt eine App dazu, bestätigst du ihren Abschnitt einmal.', 'Meine Daten: alles, was die Apps zu dir gespeichert haben, als eine Datei herunterladen.', 'Kontakt & Feedback für alle Apps auf der Startseite, mit Auswahl, um welche App es geht.']],
   ['1.17.0', ['Neu: Übung zum Ausprobieren (über „?“ oben). Zeigt, wie man Apps öffnet, wechselt und wo das Konto ist.']],
@@ -972,16 +973,18 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('wsheet')) { wsCl
   b.addEventListener('click', e => { if (drag) { drag = false; e.preventDefault(); return; } wsOpen(); });
   b.addEventListener('contextmenu', e => e.preventDefault());
 })();
+// n = Nummer des Schritts: Eingebettete Apps erkennen daran, ob ihr eigener Schritt noch der oberste ist (We(x) Chat, closeChat)
+let hn = Date.now();
 // Wechseln: jeder Wechsel ist ein Schritt im Verlauf → die Zurück-Taste führt zurück zur vorigen App bzw. zum Start
 function go(k, push = true) {
   k = k || ''; if (k && !(ready() && canUse(appBy(k) || {}))) k = '';
   if (k === S.cur && (!k || FR[k])) { if (!k) scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  S.cur = k; if (push) history.pushState({ wa: k }, '', k ? '#' + k : location.pathname);
+  S.cur = k; if (push) history.pushState({ wa: k, n: ++hn }, '', k ? '#' + k : location.pathname);
   hap(8); render(); pushSeen();
 }
 addEventListener('popstate', e => { const k = (e.state && e.state.wa) || ''; if (k !== S.cur) { S.cur = k; render(); } });
 let startHash = (location.hash || '').slice(1);
-history.replaceState({ wa: '' }, '', location.pathname);
+history.replaceState({ wa: '', n: hn }, '', location.pathname);
 function tile(a, on) {
   const tags = (on ? a.tags : [a.why ? a.why(S.me) : 'Nicht freigegeben']).map(t => '<span class="tg">' + esc(t) + '</span>').join('');
   const inner = '<img class="aic" src="' + a.ic + '" alt="" width="64" height="64" loading="lazy"><span class="atx"><b class="an">' + esc(a.n) + '</b><span class="ad">' + esc(a.d) + '</span>' + (on && dotOf(a.k) ? '<span class="adot">' + esc(dotOf(a.k)) + '</span>' : '') + '<span class="tgs">' + tags + '</span></span>' +
