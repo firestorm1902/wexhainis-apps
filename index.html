@@ -529,7 +529,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -635,6 +635,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.16.0', ['Tippst du auf eine Push-Nachricht, landest du in der passenden App und, wo möglich, direkt an der passenden Stelle.', 'Super-Admin: Die Admin-App zeigt jetzt auch den roten Punkt, wenn dort etwas Neues oder Offenes wartet.']],
   ['1.15.0', ['Nur noch eine Kontoverwaltung für alle Wex-Apps, hier auf der Startseite: Profilbild, Mitgliedsnummer, Passwort, Benachrichtigungen, Darstellung, Konto löschen und Abmelden. In den Apps steht unter „Mehr“ nur noch, was zur jeweiligen App gehört.']],
   ['1.14.0', ['Benachrichtigungen testen: „Test-Nachricht senden“ unter „Mein Konto“ schickt eine Push an dieses Gerät und zeigt, ob sie angekommen ist.']],
   ['1.13.1', ['Push-Anmeldung in den gemeinsamen Kern verschoben (ohne sichtbare Änderung).']],
@@ -761,14 +762,19 @@ function dotOf(k) {
     const seen = +lsGet('strichliste_msgseen') || 0, n = (D.msgs || []).filter(m => m.replyAt && m.replyAt > seen).length;
     if (n) L.push(plural(n, 'neue Antwort', 'neue Antworten'));
   }
+  if (k === 'adm') {   // wie die Zahlen in der Admin-App: Posteingang (auch Antworten von Claude), Übersicht, Kasse
+    const c = (x, a, b) => { const n = (x || []).length; if (n) L.push(plural(n, a, b)); };
+    c(D.aMsg, 'neue Meldung', 'neue Meldungen'); c((D.aPend || []).filter(u => !u.deleted), 'Anmeldung wartet', 'Anmeldungen warten');
+    c((D.aDel || []).filter(u => !u.deleted), 'Löschantrag', 'Löschanträge'); c(D.aReq, 'Korrekturantrag', 'Korrekturanträge'); c(D.aPay, 'Begleichungsantrag', 'Begleichungsanträge');
+  }
   return L.join(' · ');
 }
 let dotT = 0; const dotRender = () => { clearTimeout(dotT); dotT = setTimeout(() => { if (S.user) render(); }, 150); };
 function dotSync() {
   const me = S.user && S.meLoaded ? S.user.uid : '', on = k => { const a = appBy(k); return !!a && canUse(a); };
-  const key = me ? me + '|' + ['ch', 'st', 'um', 'sl'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
+  const key = me ? me + '|' + ['ch', 'st', 'um', 'sl', 'adm'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === dotKey) return; dotKey = key;
-  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS'].forEach(stop);
+  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dAMsg', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
   Object.keys(DOTD).forEach(k => delete DOTD[k]);
   if (!key) return;
   const C = n => F.collection(db, n), W = (n, f, v) => F.query(C(n), F.where(f, '==', v)), docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })));
@@ -788,6 +794,13 @@ function dotSync() {
     L('dStdMsgs', W('stdmsgs', 'uid', me), s => { DOTD.stdMsgs = docs(s); });
   }
   if (on('st') || on('sl')) L('dMsgs', W('msgs', 'uid', me), s => { DOTD.msgs = docs(s); });
+  if (on('adm')) {   // nur Super-Admin
+    L('dAMsg', W('msgs', 'read', false), s => { DOTD.aMsg = docs(s); });
+    L('dAPend', W('users', 'pending', true), s => { DOTD.aPend = docs(s); });
+    L('dADel', F.query(C('users'), F.where('delreq', '>', 0)), s => { DOTD.aDel = docs(s); });
+    L('dAReq', W('reqs', 'status', 'open'), s => { DOTD.aReq = docs(s); });
+    L('dAPay', W('payreq', 'status', 'open'), s => { DOTD.aPay = docs(s); });
+  }
   if (on('um')) {
     L('dUmz', C('umzuege'), s => { DOTD.umz = docs(s); });
     L('dUmzB', W('umzBus', 'uid', me), s => { DOTD.umzBus = docs(s); });
@@ -817,7 +830,9 @@ function render() {
   const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
   if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
   insAuto(); pushAuto();
-  if (startHash) { const [k, ...rest] = startHash.split('?'); startHash = ''; if (rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
+  if (startHash) { let [k, ...rest] = startHash.split('?'); startHash = '';
+    const to = new URLSearchParams(rest.join('?')).get('go'), r = to ? hubRoute(k, to) : [k]; if (!r) k = ''; else if (r[0] !== k) { k = r[0]; rest = ['go=' + encodeURIComponent(r[1])]; }
+    if (r && rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
     if (appBy(k) && canUse(appBy(k))) go(k); }
   if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); if (x.id === 'q') x.setSelectionRange(x.value.length, x.value.length); } catch (e) {}
 }
@@ -901,7 +916,6 @@ function frSync() {
   if (inApp && !FR[S.cur]) {
     const a = appBy(S.cur), f = document.createElement('iframe');
     // Strichliste kennt beim Öffnen andere Namen für „Meine Anträge/Nachrichten“ (wie in ihrem Service Worker)
-    if (S.cur === 'sl' && FRQ.sl) FRQ.sl = FRQ.sl.replace('go=myreq', 'go=req').replace('go=mymsg', 'go=msg');
     f.src = a.url + (FRQ[S.cur] || ''); delete FRQ[S.cur]; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
     const k = S.cur; FR[k] = f; FRR[k] = false; fr.append(f);
     f.addEventListener('load', () => { frVis(); frWatch(k); swipeHook(f); try { f.contentWindow.addEventListener('pagehide', () => { FRR[k] = false; frCover(); }); } catch (e) {} });
@@ -1117,8 +1131,16 @@ function pushSeen() {
   navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ wexOpen: PSK[k] || '' }); return reg.getNotifications(); }).then(L => L.forEach(n => { if (n.data && n.data.k === k) n.close(); })).catch(() => {});
 }
 // Benachrichtigung angetippt, WexApps war schon offen: App öffnen und das Ziel an sie weitergeben
+// Sonderfälle: Anmeldungen schaltet der Super-Admin in der Admin-App frei; Antworten auf „Kontakt & Feedback“ aus WexApps, WexUmzug und Chat
+// (oder ohne Zugang zur Strichliste) zeigt WexApps selbst. Rückgabe null = schon erledigt
+function hubRoute(k, to) {
+  if (k === 'sl' && S.isSuper && /^admin:reg/.test(to)) return ['adm', to.slice(6)];
+  if (k === 'sl' && /^mymsg/.test(to) && FB_UI && (to === 'mymsg:hub' || !canUse(appBy('sl')))) { go(''); setTimeout(() => FB_UI.open('mine'), 400); return null; }
+  return [k, to];
+}
 function hubGoto(k, to) {
   if (!ready()) { startHash = k + (to ? '?go=' + encodeURIComponent(to) : ''); return; }
+  const r = hubRoute(k, to); if (!r) return; [k, to] = r;
   if (!appBy(k) || !canUse(appBy(k))) return go('');
   if (!FR[k]) { if (to) FRQ[k] = '?go=' + encodeURIComponent(to); go(k); return; }
   go(k); if (!to) return;
