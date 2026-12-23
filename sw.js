@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher)
-const VERSION = '1.16.1';
+const VERSION = '1.16.2';
 const CACHE = 'apps-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -93,7 +93,7 @@ async function wexRcptFlush() {
 }
 async function wexRcpt(n, st) {
   try {
-    if (!n || !n.rid || (n.a !== 'sl' && n.a !== 'std')) return;
+    if (!n || !n.rid || !['sl', 'std', 'ch', 'hub'].includes(n.a)) return;
     const c = await caches.open('wex-diag'), sc = self.registration.scope, rr = await c.match(sc + '__renew'); if (!rr) return;
     const g = await rr.json(); if (!g || !g.u || !g.d || !g.s || !g.p) return;
     await c.put(sc + '__rq/' + String(n.rid) + '.' + n.a + (st ? '.r' : ''), new Response(JSON.stringify({ st: st || '', app: 'hub', a: n.a, u: g.u, d: g.d, s: g.s, p: g.p, rid: String(n.rid), ts: +n.ts || 0, g: Date.now() })));

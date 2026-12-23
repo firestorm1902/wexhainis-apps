@@ -529,7 +529,7 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.16.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -635,6 +635,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.16.2', ['Test-Pushes bestätigen jetzt den Empfang auch für We(x) Chat und WexApps.']],
   ['1.16.1', ['WexUmzug: Der rote Punkt verschwindet auch, wenn du für einen Umzug abgesagt hast.']],
   ['1.16.0', ['Tippst du auf eine Push-Nachricht, landest du in der passenden App und, wo möglich, direkt an der passenden Stelle.', 'Super-Admin: Die Admin-App zeigt jetzt auch den roten Punkt, wenn dort etwas Neues oder Offenes wartet.']],
   ['1.15.0', ['Nur noch eine Kontoverwaltung für alle Wex-Apps, hier auf der Startseite: Profilbild, Mitgliedsnummer, Passwort, Benachrichtigungen, Darstellung, Konto löschen und Abmelden. In den Apps steht unter „Mehr“ nur noch, was zur jeweiligen App gehört.']],
