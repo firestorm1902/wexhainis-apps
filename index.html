@@ -537,7 +537,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.25.0';
+const APP_VERSION = '1.26.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -561,15 +561,15 @@ const APPS = [
     why: me => me && me.stdBlock ? 'Für den Stundentracker gesperrt.' : 'Noch nicht für den Stundentracker freigegeben.' },
   { k: 'um', s: 'Umzug', n: 'WexUmzug', d: 'Umzüge anmelden, Busplätze und Tauschbörse', url: '/wexhainis-umzug/', ic: '/wexhainis-umzug/icon-192.png?v=4',
     tags: ['Umzüge', 'Bus'], ok: me => acctOk(me) && me.umz === true,
-    why: () => 'Noch nicht für WexUmzug freigegeben.' },
+    why: me => me && me.umzBlock ? 'Für WexUmzug gesperrt.' : 'Noch nicht für WexUmzug freigegeben.' },
   { k: 'ch', s: 'Chat', n: 'We(x) Chat', d: 'Einzel- und Gruppenchats, Vereinskanäle und Ankündigungen', url: '/wexhainis-chat/', ic: '/wexhainis-chat/icon-192.png?v=1',
     tags: ['Chat', 'Kanäle'], ok: me => acctOk(me) && me.chat === true,
-    why: () => 'Noch nicht für We(x) Chat freigegeben.' },
+    why: me => me && me.chatBlock ? 'Für We(x) Chat gesperrt.' : 'Noch nicht für We(x) Chat freigegeben.' },
   { k: 'adm', s: 'Admin', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
     tags: ['nur Super-Admin'], ok: () => false, sup: true }
 ];
 // Zugang zu WexApps selbst: erst nötig, wenn der Super-Admin „nur mit Freigabe“ eingeschaltet hat (config/appsapp.gate)
-const hubOk = () => S.isSuper || (acctOk(S.me) && (S.me.apps === true || S.gate === false));
+const hubOk = () => S.isSuper || (acctOk(S.me) && S.me.appsBlock !== true && (S.me.apps === true || S.gate === false));
 const canUse = a => S.isSuper || (!a.sup && a.ok(S.me));
 
 /* ---------- kleine Helfer ---------- */
@@ -653,6 +653,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.26.0', ['Ist eine App für dich gesperrt, steht das jetzt dabei.']],
   ['1.25.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
   ['1.24.0', ['Neue Startseite: Oben steht „Für dich“ mit deinem nächsten Umzug, offenem Betrag und neuen Nachrichten. Ein Tipp führt direkt hin. Darunter kompakte App-Kacheln.', 'Oben: Bist du online, zeigt das ein grüner Punkt an deinem Profilbild. Ein Schild erscheint nur noch, wenn etwas ist, zum Beispiel „offline“.']],
   ['1.23.0', ['Ruhiger Wechsel zwischen den Apps: Ein Ladebildschirm mit dem App-Symbol bleibt, bis die Seite fertig aufgebaut ist. Danach springt nichts mehr nach.']],
@@ -1278,6 +1279,7 @@ function renderGate(app) {
   const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Strichliste an.'
     : S.me.deleted ? 'Dieses Konto wurde entfernt. Bitte melde dich beim Vorstand.'
     : S.me.pending ? 'Dein Konto wartet noch auf die Freischaltung durch den Verein. Danach erscheinen hier deine Apps.'
+    : acctOk(S.me) && S.me.appsBlock ? 'Du bist für WexApps gesperrt. Deine anderen Wex-Apps kannst du direkt öffnen. Fragen? Wende dich an den Vorstand.'
     : acctOk(S.me) ? 'Du bist für WexApps noch nicht freigegeben. Deine anderen Wex-Apps kannst du wie gewohnt direkt öffnen.'
     : 'Dein Konto ist gesperrt. Wende dich an den Vorstand.';
   app.innerHTML = `<div class="view"><div class="card"><h3>Noch kein Zugang</h3><p class="mut">${esc(why)}</p><div class="btns"><button class="btn sec" data-a="logout">Abmelden</button></div></div></div>`;
