@@ -280,8 +280,6 @@ html.frkb #wfab{display:none}
 #frames iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 #frames iframe:not(.on){display:none}
 html.inapp body{overflow:hidden}
-#fload{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#f5c000,transparent) 0 0/50% 100% no-repeat;animation:fl 1s linear infinite}
-@keyframes fl{from{background-position:-50% 0}to{background-position:150% 0}}
 /* ---------- Schwebender App-Wechsler (wie im Gehalt-Dashboard): Tippen = Apps, ziehen = verschieben ---------- */
 #wfab{position:fixed;z-index:62;width:58px;height:58px;border-radius:50%;border:1px solid rgb(255 255 255 / .14);background:rgb(30 30 30 / .88);color:#f1ede2;box-shadow:0 8px 24px rgb(0 0 0 / .4);display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
 #wfab svg{width:28px;height:28px}
@@ -303,17 +301,19 @@ html.inapp body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#wfab,#wsheet,#wsheet button{transition:none}}
 html.fx-off #wfab,html.fx-off #wsheet,html.fx-off #wsheet button{transition:none}
 html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
-/* Ladefläche über eingebetteten Apps, bis sie angemeldet geladen sind */
-#fcover{position:absolute;inset:0;z-index:2;background:var(--bg);padding:24px 14px;transition:opacity .2s}#fcover.out{opacity:0}
-#fcover .skel{max-width:640px;margin:40px auto 0}
+/* Ladebildschirm über eingebetteten Apps (frWatch). Nur transform/opacity: läuft auch dann ruhig, wenn die App gerade viel rechnet */
+.fcover{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:12vh;transition:opacity .22s}.fcover.out{opacity:0;pointer-events:none}
+.fcover b{font:700 1.15rem Oswald,system-ui,sans-serif;letter-spacing:.02em;color:var(--ink)}
+.fcI{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}.fcI img{width:64px;height:64px;border-radius:16px;animation:fcP 1.1s ease-in-out infinite alternate}
+.fcI i{position:absolute;inset:0;border-radius:50%;border:4px solid rgb(245 192 0 / .2);border-top-color:#f5c000;animation:fcR .9s linear infinite;will-change:transform}
+@keyframes fcR{to{transform:rotate(360deg)}}@keyframes fcP{from{transform:scale(.94)}to{transform:scale(1.04)}}
 /* Wischen zwischen den Apps: Hinweis am Rand und Einschieben der neuen App */
 #swh{position:fixed;top:50%;z-index:90;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#141414;color:#fff;border:1.5px solid #f1ede2;font-weight:700;font-size:.9rem;pointer-events:none;opacity:0;transform:translateY(-50%) scale(.85);transition:opacity .15s,transform .15s,background .15s}
 #swh img{width:26px;height:26px;border-radius:6px}#swh svg{width:18px;height:18px}
 #swh.show{opacity:calc(.35 + var(--p) * .65)}#swh.r{right:10px;transform:translateY(-50%) translateX(calc((1 - var(--p)) * 40px)) scale(calc(.85 + var(--p) * .15))}#swh.l{left:10px;transform:translateY(-50%) translateX(calc((var(--p) - 1) * 40px)) scale(calc(.85 + var(--p) * .15))}
 #swh.go{background:var(--wy,#f5c000);color:#141414;border-color:var(--wy,#f5c000)}
-#frames iframe.sr,#app.sr{animation:swR .26s cubic-bezier(.2,.8,.3,1)}#frames iframe.sl,#app.sl{animation:swL .26s cubic-bezier(.2,.8,.3,1)}
-@keyframes swR{from{transform:translateX(28%);opacity:.4}to{transform:none;opacity:1}}@keyframes swL{from{transform:translateX(-28%);opacity:.4}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){#frames iframe.sr,#frames iframe.sl,#app.sr,#app.sl{animation:none}}
+#app.sin{animation:fcA .22s ease-out}@keyframes fcA{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#app.sin,.fcI img{animation:none}.fcI i{animation-duration:2.4s}}html.fx-off #app.sin,html.fx-off .fcI img{animation:none}
 /* PC-Ansicht (html.wexpc aus core/wex-base.js) */
 html.wexpc{--wexW:980px}
 html.wexpc #app[data-v=home] .view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
@@ -531,7 +531,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -647,6 +647,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.23.0', ['Ruhiger Wechsel zwischen den Apps: Ein Ladebildschirm mit dem App-Symbol bleibt, bis die Seite fertig aufgebaut ist. Danach springt nichts mehr nach.']],
   ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Die Zahl zählt alle Apps zusammen.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
   ['1.21.0', ['Spitznamen stehen jetzt überall zusammen mit dem Namen (bei manchen nur der Vorname): untereinander oder, wo nur eine Zeile Platz ist, als „Spitzname (Name)“.']],
   ['1.20.0', ['Neu: Spitznamen. Wenn der Verein sie einschaltet, trägst du deinen in der Mitgliederliste (Personen-Knopf oben) oder im Konto ein. Er steht groß da, dein Name klein darunter.']],
@@ -867,25 +868,28 @@ const FRQ = {};  // k → Ziel (?go=…) beim ersten Öffnen
 const FR = {};   // k → iframe
 function frVis() { Object.keys(FR).forEach(k => { try { FR[k].contentWindow.postMessage({ wexVis: k === S.cur && !document.hidden }, location.origin); } catch (e) {} }); }
 document.addEventListener('visibilitychange', frVis);
-/* Ladefläche über der App, bis sie ihren Anmeldestand kennt: Die eingebetteten Apps zeigen sonst beim (Neu-)Laden kurz ihre Anmeldung,
-   obwohl man angemeldet ist (gleiche Anmeldung wie WexApps). Fertig = keine Anmeldeseite sichtbar und Inhalt da; spätestens nach 6 s wird freigegeben. */
+/* Ladebildschirm über der App: Man sieht sie erst, wenn sie fertig aufgebaut ist (Anmeldestand bekannt, keine Platzhalter, Bilder da, nichts springt
+   mehr; Kern: wexSettle). Beim ersten Öffnen und nach dem Neuladen spätestens nach 6 s, beim Wechsel zu einer schon offenen App reicht ein kurzer
+   Moment (0,3 bis 1,2 s), in dem sie sich im Verborgenen auffrischt. Die Leiste oben bleibt bedienbar. */
 const FRR = {};   // k → App fertig geladen
 const LOGIN_SEL = '#authSec:not([hidden]),#vAuth:not([hidden]),#vLogin:not([hidden]),#login,#vLoad:not([hidden])';
+const FRN = {};   // k → Nummer der laufenden Prüfung (eine neue löst die alte ab)
 function frCover() {
-  const fr = $('frames'), need = !!S.cur && FR[S.cur] && !FRR[S.cur]; let c = $('fcover');
-  if (need && !c) { fr.insertAdjacentHTML('afterbegin', '<div id="fcover" role="status" aria-label="App lädt …"><div id="fload"></div><div class="skel"><i></i><i></i><i></i></div></div>'); }
-  else if (!need && c) { c.classList.add('out'); setTimeout(() => c.remove(), 200); }
+  const fr = $('frames'), need = !!S.cur && FR[S.cur] && !FRR[S.cur], a = appBy(S.cur); let c = fr.querySelector('.fcover:not(.out)');
+  if (c && (!need || c.dataset.k !== S.cur)) { if (need) c.remove(); else { const x = c; x.classList.add('out'); setTimeout(() => x.remove(), 240); } c = null; }
+  if (need && !c) { fr.querySelectorAll('.fcover').forEach(x => x.remove()); fr.insertAdjacentHTML('afterbegin', '<div class="fcover" data-k="' + a.k + '" role="status" aria-label="' + esc(a.n) + ' lädt …"><div class="fcI"><i></i><img src="' + a.ic + '" alt=""></div><b>' + esc(a.n) + '</b></div>'); }
 }
-function frWatch(k) {
-  const f = FR[k], t0 = Date.now();
+function frWatch(k, warm) {
+  const f = FR[k], t0 = Date.now(), n = FRN[k] = (FRN[k] || 0) + 1; let st = null, sd = null;
+  FRR[k] = false; frCover();
   const tick = () => {
-    if (FR[k] !== f) return;
-    let ok = false;
-    try { const d = f.contentDocument, b = d && d.body; ok = !!b && d.readyState !== 'loading' && !d.querySelector(LOGIN_SEL) && b.innerText.trim().length > 40; } catch (e) { ok = true; }
-    if (ok || Date.now() - t0 > 6000 || !S.user) { FRR[k] = true; frCover(); return; }
+    if (FR[k] !== f || FRN[k] !== n) return;
+    const dt = Date.now() - t0; let ok = false;
+    try { const d = f.contentDocument; if (sd !== d) { sd = d; st = wexSettle(d, warm ? 160 : 450); } ok = !d.querySelector(LOGIN_SEL) && st(); } catch (e) { ok = true; }
+    if ((ok && dt >= (warm ? 300 : 500)) || dt > (warm ? 1200 : 6000) || !S.user) { FRR[k] = true; frCover(); return; }
     setTimeout(tick, 80);
   };
-  tick();
+  setTimeout(tick, 80);
 }
 /* Groß nach links/rechts wischen = nächste/vorige App (Reihenfolge wie die Leiste oben: Start, dann die Apps).
    Die Gesten werden direkt an den eingebetteten Seiten abgehört (gleiche Herkunft). Nicht bei Eingabefeldern, waagerecht scrollbaren Bereichen,
@@ -916,10 +920,10 @@ function swipeOn(win, doc) {
     if (lock !== 'x' || win.__wexRow) { act = false; swHint(0); return; }
     dx = x; swHint(dx, win.innerWidth);
   }, { passive: true });
-  const end = () => { if (!act) return; act = false; const k = lock === 'x' && !win.__wexRow && Date.now() - t0 < 1500 ? swHint(dx, win.innerWidth) : null; swHint(0); if (k != null) { swDir = dx < 0 ? 'r' : 'l'; go(k); } };
+  const end = () => { if (!act) return; act = false; const k = lock === 'x' && !win.__wexRow && Date.now() - t0 < 1500 ? swHint(dx, win.innerWidth) : null; swHint(0); if (k != null) go(k); };
   win.addEventListener('touchend', end, { passive: true }); win.addEventListener('touchcancel', () => { act = false; swHint(0); }, { passive: true });
 }
-let swDir = '';
+let frLast = '';   // zuletzt gezeigte App
 function swipeHook(f) { try { swipeOn(f.contentWindow, f.contentDocument); } catch (e) {} }
 swipeOn(window, document);
 function frSync() {
@@ -941,12 +945,12 @@ function frSync() {
     const a = appBy(S.cur), f = document.createElement('iframe');
     // Strichliste kennt beim Öffnen andere Namen für „Meine Anträge/Nachrichten“ (wie in ihrem Service Worker)
     f.src = (window.__DEMO ? './demo/app.html?app=' + a.k : a.url) + (window.__DEMO ? '' : FRQ[S.cur] || ''); delete FRQ[S.cur]; f.title = a.n; f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share; geolocation; screen-wake-lock');
-    const k = S.cur; FR[k] = f; FRR[k] = false; fr.append(f);
+    const k = S.cur; FR[k] = f; fr.append(f); frWatch(k);
     f.addEventListener('load', () => { frVis(); frWatch(k); swipeHook(f); try { f.contentWindow.addEventListener('pagehide', () => { FRR[k] = false; frCover(); }); } catch (e) {} });
   }
-  Object.keys(FR).forEach(k => { const on = k === S.cur; FR[k].classList.toggle('on', on); FR[k].classList.remove('sl', 'sr'); if (on && swDir) { void FR[k].offsetWidth; FR[k].classList.add('s' + swDir); } });
-  if (!S.cur && swDir) { const m = $('app'); m.classList.remove('sl', 'sr'); void m.offsetWidth; m.classList.add('s' + swDir); }
-  swDir = '';
+  Object.keys(FR).forEach(k => { const on = k === S.cur, was = FR[k].classList.contains('on'); if (on && !was && FRR[k]) frWatch(k, true); FR[k].classList.toggle('on', on); });
+  if (!S.cur && frLast) { const m = $('app'); m.classList.remove('sin'); void m.offsetWidth; m.classList.add('sin'); }
+  frLast = S.cur;
   frCover();
   document.title = S.cur && appBy(S.cur) ? appBy(S.cur).n + ' – WexApps' : 'Wexhainer Apps';
   frVis();
