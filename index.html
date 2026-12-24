@@ -233,9 +233,16 @@ html.fx-off .pmx,html.fx-off .pml .btn{transition:none}
 /* ---------- WexApps: Übersicht „Meine Apps“ ---------- */
 .hero h2{font-size:2.1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ver{font:700 .78rem/1 "Avenir Next",system-ui,sans-serif;background:var(--wy2);color:var(--ink);border:1px solid var(--wy);border-radius:999px;padding:5px 10px}
-#q{margin:4px 0 0;border-radius:14px;min-height:52px;padding:12px 16px;font-size:1.02rem;background:var(--card)}
-hr.sep{border:0;border-top:2px solid var(--line);margin:16px 0 14px}
-a.app{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;padding:16px;border-radius:22px;min-height:96px;transition:transform .15s,border-color .15s}
+/* Startseite: „Für dich“ und kompakte Kacheln */
+.hs{margin:18px 2px 8px;font-size:1.05rem}.hero+.hs{margin-top:6px}
+.card.fy{padding:0;overflow:hidden}.fy button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fy button:first-child{border-top:0}
+.fy img{width:40px;height:40px;border-radius:11px;flex:none;background:#141414}.fy span{flex:1;min-width:0}.fy b,.fy small{display:block}.fy b{line-height:1.25;overflow-wrap:anywhere}.fy small{color:var(--mu);font-size:.86rem;margin-top:2px}.fy small::before{content:none}.fy small.ok::before,.fy small.todo::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#e23b2e;margin-right:6px}.fy small.ok::before{background:#2bb24c}.fy svg{flex:none;color:var(--mu)}
+.fy button:focus-visible{outline:3px solid var(--wy);outline-offset:-3px}
+.fy0 b,.fy0 small{display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:12px 4px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;font:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.tl b{font-size:.84rem;line-height:1.2;max-width:100%;overflow-wrap:anywhere}.tl .ti{position:relative;display:flex}.tl .aic{width:60px;height:60px;border-radius:15px}.tl .tp{display:flex;align-items:center;justify-content:center;color:#f5c000}.tl .dot{top:-4px;right:-4px;width:15px;height:15px}
+a.app{transition:transform .15s,border-color .15s}
 @media (hover:hover){a.app:hover{border-color:var(--wy)}}
 a.app:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
 a.app.go{border-color:var(--wy);transform:scale(.98)}
@@ -316,8 +323,7 @@ html.simple .ad,html.simple .tgs,html.simple .hero .lead{display:none!important}
 @media (prefers-reduced-motion:reduce){#app.sin,.fcI img{animation:none}.fcI i{animation-duration:2.4s}}html.fx-off #app.sin,html.fx-off .fcI img{animation:none}
 /* PC-Ansicht (html.wexpc aus core/wex-base.js) */
 html.wexpc{--wexW:980px}
-html.wexpc #app[data-v=home] .view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
-html.wexpc #app[data-v=home] .view > :not(.card.app){grid-column:1/-1}
+html.wexpc .tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 html.wexpc:has(#login){--wexW:520px}
 </style>
 </head>
@@ -531,7 +537,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.24.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -614,7 +620,7 @@ function whoRender() {
 /* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
 $('helpBtn').onclick = () => {
   $('mT').textContent = 'So funktioniert WexApps'; $('mX').textContent = '';
-  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Für dich</h4><p>Oben siehst du, was ansteht: dein nächster Umzug, ein offener Betrag, neue Nachrichten. Ein Tipp führt direkt hin.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
   $('acX').onclick = () => { $('modal').hidden = true; };
   $('modal').hidden = false;
 };
@@ -647,6 +653,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.24.0', ['Neue Startseite: Oben steht „Für dich“ mit deinem nächsten Umzug, offenem Betrag und neuen Nachrichten. Ein Tipp führt direkt hin. Darunter kompakte App-Kacheln.', 'Oben: Bist du online, zeigt das ein grüner Punkt an deinem Profilbild. Ein Schild erscheint nur noch, wenn etwas ist, zum Beispiel „offline“.']],
   ['1.23.0', ['Ruhiger Wechsel zwischen den Apps: Ein Ladebildschirm mit dem App-Symbol bleibt, bis die Seite fertig aufgebaut ist. Danach springt nichts mehr nach.']],
   ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Die Zahl zählt alle Apps zusammen.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
   ['1.21.0', ['Spitznamen stehen jetzt überall zusammen mit dem Namen (bei manchen nur der Vorname): untereinander oder, wo nur eine Zeile Platz ist, als „Spitzname (Name)“.']],
@@ -859,7 +866,7 @@ function render() {
     const to = new URLSearchParams(rest.join('?')).get('go'), r = to ? hubRoute(k, to) : [k]; if (!r) k = ''; else if (r[0] !== k) { k = r[0]; rest = ['go=' + encodeURIComponent(r[1])]; }
     if (r && rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
     if (appBy(k) && canUse(appBy(k))) go(k); }
-  if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); if (x.id === 'q') x.setSelectionRange(x.value.length, x.value.length); } catch (e) {}
+  if (keepFocus && $(keepFocus)) try { const x = $(keepFocus); x.focus(); } catch (e) {}
 }
 /* ---------- Apps in WexApps öffnen (ein Rahmen je App, bleibt im Hintergrund erhalten → schnelles Wechseln) ---------- */
 const appBy = k => APPS.find(a => a.k === k);
@@ -1216,20 +1223,42 @@ function pushAcctBind() {
     try { await F.updateDoc(F.doc(db, 'appsPushTokens', S.user.uid), { off }); PS.off = off; toast('Chat-Nachrichten ' + (c.checked ? 'an' : 'aus')); } catch (e) { c.checked = !c.checked; toast(errMsg(e)); }
   };
 }
+/* Startseite: Begrüßung, „Für dich“ (was ansteht), App-Kacheln, dann erst Hinweise zum Einrichten */
+function forYou(mine) {
+  const me = S.user.uid, D = DOTD, L = [], on = k => mine.some(a => a.k === k), row = (k, t, sub, go, c) => L.push({ k, t, sub, go: go || '', c: c || '' });
+  if (on('um') && D.umz && D.umzBus && D.umzSelf) {
+    const iso = d => new Date(d - new Date(d).getTimezoneOffset() * 60000).toISOString().slice(0, 10), today = iso(Date.now()), has = (x, id) => (x || []).some(y => y.eid === id);
+    const up = D.umz.filter(e => (e.date || '') >= today && !has(D.umzNo, e.id)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))), e = up[0];
+    if (e) {
+      const bus = has(D.umzBus, e.id), self = has(D.umzSelf, e.id), d = new Date(e.date + 'T12:00:00'), n = Math.round((d - new Date(today + 'T12:00:00')) / 864e5);
+      row('um', e.title || 'Umzug', d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen') + ' · ' + (bus ? 'mit dem Bus' : self ? 'fahre selber' : e.closed ? 'Anmeldung geschlossen' : 'noch keine Rückmeldung'), 'ev:' + e.id, bus || self ? 'ok' : e.closed ? '' : 'todo');
+      const more = up.slice(1).filter(x => !x.closed && !has(D.umzBus, x.id) && !has(D.umzSelf, x.id)).length;
+      if (more) row('um', plural(more, 'weiterer Umzug', 'weitere Umzüge') + ' ohne Rückmeldung', 'WexUmzug', '', 'todo');
+    }
+  }
+  if (on('sl')) {
+    let o = null; try { o = JSON.parse(lsGet('wexdot_sl') || 'null'); } catch (e) {}
+    const eur = o && o.u === me && o.open > 0.004 ? o.open.toFixed(2).replace('.', ',') + ' €' : '';
+    if (eur) row('sl', eur + ' offen', 'Strichliste', 'konto', 'todo');
+    const x = dotOf('sl').split(' · ').filter(t => t && !/ € offen$/.test(t)).join(' · '); if (x) row('sl', x, 'Strichliste', 'msg', 'todo');
+  }
+  ['ch', 'st', 'adm'].forEach(k => { const t = on(k) && dotOf(k); if (t) row(k, t[0].toUpperCase() + t.slice(1), appBy(k).n, '', 'todo'); });
+  return L;
+}
 function viewHome() {
-  const q = S.q.trim().toLowerCase(), hit = a => !q || (a.n + ' ' + a.d + ' ' + a.tags.join(' ')).toLowerCase().includes(q);
-  const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a));
-  const shown = mine.filter(hit), lockedShown = locked.filter(hit);
-  const hi = firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!';
-  let h = '<div class="hero"><h2>Meine Apps <span class="ver">v' + APP_VERSION + '</span></h2><p class="lead">' + hi + ' Hier findest du alle Wexhainer Apps, für die du freigeschaltet bist. Sie öffnen sich direkt hier – oben wechselst du zwischen ihnen.</p></div>' +
-    '<input id="q" type="search" placeholder="App suchen …" aria-label="App suchen" autocomplete="off" value="' + esc(S.q) + '"><hr class="sep">';
-  if (!q && !insNeed() && pushRoute() && pushSupported() && Notification.permission === 'default') h += '<div class="card insC"><span><b>Benachrichtigungen einschalten</b><small class="mut">Dann kommen alle Nachrichten der Wex-Apps hierher.</small></span><button type="button" class="btn sm" data-push="on">Einschalten</button></div>';
-  if (!q && insNeed()) h += '<div class="card insC"><span><b>WexApps auf den Home-Bildschirm</b><small class="mut">Startet dann wie eine richtige App, ohne Adressleiste.</small></span><button type="button" class="btn sm" data-ins="open">' + (window.__installEvt ? 'Installieren' : 'So geht’s') + '</button></div>';
-  if (!q && PV && PV.todo().length) h += '<div class="card insC"><span><b>Datenschutz bestätigen</b><small class="mut">' + (S.me && S.me.dsgvo ? 'Neu für: ' + PV.todo().map(k => esc(wexPriv.APPS[k].n)).join(', ') : 'Was die Apps speichern und wer es sieht.') + '</small></span><button type="button" class="btn sm" data-wexpriv>Lesen</button></div>';
-  if (!q && S.me && !mnrOf()) h += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
-  h += shown.length ? shown.map(a => tile(a, true)).join('') : '<div class="empty">' + (q ? 'Keine App gefunden.' : 'Für dich ist noch keine App freigegeben.') + '</div>';
-  if (!q || 'mitglieder personen suchen'.includes(q)) h += '<button type="button" class="card insC" data-wexpeople style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span><b>Mitglieder</b><small class="mut">Personen suchen, Bild ansehen, Nachricht schreiben.</small></span><span class="btn sm" aria-hidden="true">Öffnen</span></button>';
-  if (lockedShown.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + lockedShown.length + ') – noch nicht freigegeben</summary>' + lockedShown.map(a => tile(a, false)).join('') +
+  const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a)), L = forYou(mine);
+  let h = '<div class="hero"><h2>' + (firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!') + '</h2></div>';
+  if (mine.length) h += '<h3 class="hs">Für dich</h3>' + (L.length ? '<div class="card fy">' + L.map(x => '<button type="button" data-fy="' + x.k + '" data-to="' + esc(x.go) + '"><img src="' + appBy(x.k).ic + '" alt="" width="40" height="40"><span><b>' + esc(x.t) + '</b><small class="' + x.c + '">' + esc(x.sub) + '</small></span>' + svg('M9 6l6 6-6 6', 18) + '</button>').join('') + '</div>'
+    : '<div class="card fy0"><b>Alles erledigt</b><small class="mut">Gerade wartet nichts auf dich.</small></div>');
+  h += '<h3 class="hs">Apps</h3>' + (mine.length ? '<div class="tiles">' + mine.map(a => { const d = dotOf(a.k); return '<a class="app tl" href="' + a.url + '" data-app="' + a.k + '"' + (d ? ' aria-label="' + esc(a.n + ': ' + d) + '"' : '') + '><span class="ti"><img class="aic" src="' + a.ic + '" alt="" width="60" height="60">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span><b>' + esc(a.n).replace('Super', '<wbr>Super') + '</b></a>'; }).join('') +
+    '<button type="button" class="tl" data-wexpeople><span class="ti"><span class="aic tp">' + svg('M16 19v-1.5a3.5 3.5 0 00-3.5-3.5h-5A3.5 3.5 0 004 17.500V19M10 11a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400M20 19v-1.500a3.500 3.500 0 00-2.500-3.300M15.500 4.900a3.200 3.200 0 010 5.900', 30) + '</span></span><b>Mitglieder</b></button></div>' : '<div class="empty">Für dich ist noch keine App freigegeben.</div>');
+  let t = '';
+  if (PV && PV.todo().length) t += '<div class="card insC"><span><b>Datenschutz bestätigen</b><small class="mut">' + (S.me && S.me.dsgvo ? 'Neu für: ' + PV.todo().map(k => esc(wexPriv.APPS[k].n)).join(', ') : 'Was die Apps speichern und wer es sieht.') + '</small></span><button type="button" class="btn sm" data-wexpriv>Lesen</button></div>';
+  if (S.me && !mnrOf()) t += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
+  if (!insNeed() && pushRoute() && pushSupported() && Notification.permission === 'default') t += '<div class="card insC"><span><b>Benachrichtigungen einschalten</b><small class="mut">Dann kommen alle Nachrichten der Wex-Apps hierher.</small></span><button type="button" class="btn sm" data-push="on">Einschalten</button></div>';
+  if (insNeed()) t += '<div class="card insC"><span><b>WexApps auf den Home-Bildschirm</b><small class="mut">Startet dann wie eine richtige App, ohne Adressleiste.</small></span><button type="button" class="btn sm" data-ins="open">' + (window.__installEvt ? 'Installieren' : 'So geht’s') + '</button></div>';
+  if (t) h += '<h3 class="hs">Noch einrichten</h3>' + t;
+  if (locked.length) h += '<details class="lockd"' + (mine.length ? '' : ' open') + ' data-k="locked"><summary>Weitere Apps (' + locked.length + ') – noch nicht freigegeben</summary>' + locked.map(a => tile(a, false)).join('') +
     '<p class="mut" style="font-size:.85rem;margin:4px 2px 0">Die Freigabe macht der Verein. Danach erscheint die App hier automatisch.</p></details>';
   return h;
 }
@@ -1255,7 +1284,7 @@ function renderGate(app) {
 
 /* ---------- Bedienung ---------- */
 document.addEventListener('click', e => { const b = e.target.closest('[data-wa]'); if (b) acctOpen(b.dataset.wa); });
-document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-fy]'); if (b) hubGoto(b.dataset.fy, b.dataset.to); });
 document.addEventListener('click', async e => {
   const t = e.target.closest('a.app'); if (t) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); go(t.dataset.app); return; }
   const w = e.target.closest('#wbar [data-go]'); if (w) { go(w.dataset.go); return; }
@@ -1397,14 +1426,14 @@ initFirebase().then(render).catch(e => { $('app').innerHTML = '<div class="err">
 
 /* Neue Version: gemeinsamer Ablauf aller Wex-Apps (WexBase wexUpdate) – Meldung, dann neu laden, sobald niemand etwas eingibt */
 if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
-const UPD = window.wexUpdate ? wexUpdate({ busy: () => !$('modal').hidden || document.activeElement === $('q') || !!S.cur }) : { want: () => softReload(), check: () => Promise.resolve() };
+const UPD = window.wexUpdate ? wexUpdate({ busy: () => !$('modal').hidden || !!S.cur }) : { want: () => softReload(), check: () => Promise.resolve() };
 </script>
 <script>
 /* Einstellungen für WexCore (gemeinsame Bausteine: Bewegung, App-Gefühl, Strich-Icons, Menüwechsel, Login-Intro, Gesten).
    Die Bausteine selbst liegen nur in wexhainis-stundentracker/core/wex-core.js. */
 window.WEX_CORE = {
   motion: {
-      hover: 1, spot: '', reveal: 'main .card.app', skip: '.modal,.fbov,.toppan,[role=dialog]', glass: 1, focus: 'main',
+      hover: 1, spot: '', reveal: '', skip: '.modal,.fbov,.toppan,[role=dialog]', glass: 1, focus: 'main',
       top: () => {
         const R = document.documentElement, fx = el => el && el.offsetParent !== null && getComputedStyle(el).position === 'fixed';
         let bottom = 18, left = false;

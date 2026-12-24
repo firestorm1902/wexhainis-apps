@@ -11,7 +11,7 @@ export function tracks({ $, vis, first, overlay }) {
   const inApp = k => document.documentElement.classList.contains('inapp') && vis('#wbar [data-go=' + k + '].on'), home = () => !document.documentElement.classList.contains('inapp');
   return { member: { steps: [
     { t: 'Willkommen', say: 'Du bist hier als <b>Lena Müller</b> angemeldet. In WexApps findest du alle Vereins-Apps an einer Stelle, mit <b>einer</b> Anmeldung. Alles hier ist nur Übung.', ok: () => true },
-    { t: 'Was ist neu?', say: 'Unter einer App steht, wenn dort etwas auf dich wartet, zum Beispiel ein ungelesener Chat oder ein Umzug ohne deine Rückmeldung. In der Leiste oben zeigt das ein <b>Punkt</b>.', hl: ['.adot'], ok: () => true },
+    { t: 'Was steht an?', say: 'Unter <b>Für dich</b> steht, was auf dich wartet, zum Beispiel dein nächster Umzug oder ein ungelesener Chat. Ein Tipp führt direkt hin. An den Apps zeigt das ein roter <b>Punkt</b>.', hl: ['.fy'], ok: () => true },
     { t: 'App öffnen', say: 'Tippe auf die Kachel <b>WexUmzug</b>. Die App öffnet sich direkt hier.', hl: [() => home() ? first('a.app[data-app=um]') : first('#wbar [data-go=um]')], ok: () => inApp('um') },
     { t: 'App wechseln', say: 'Oben ist die Leiste mit deinen Apps. Tippe dort auf <b>Chat</b>. Es geht auch mit einem großen Wisch nach links oder rechts.', hl: ['#wbar [data-go=ch]'], ok: () => inApp('ch') },
     { t: 'Schwebender Knopf', say: 'Der runde Knopf am Rand zeigt auch alle Apps. Tippe ihn an und wähle <b>Start</b>. Du kannst ihn verschieben oder in die Mülltonne ziehen.', hl: ['#wsheet [data-ws=""]', '#wfab', '#wbar [data-go=""]'], ok: home },
