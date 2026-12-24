@@ -512,7 +512,7 @@ addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.
   let hint = false;
   setInterval(() => {
     const show = !gone && !!(window.appsReady && window.appsReady());
-    if (show && b.hidden) { place(); if (!hint) { hint = true; try { if (!localStorage.getItem('wex_fab_hint')) { localStorage.setItem('wex_fab_hint', '1'); toast('Schwebender Knopf: tippen = Einhandmodus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden'); } } catch (er) { } } }
+    if (show && b.hidden) { place(); if (!hint && document.documentElement.classList.contains('wexfab')) { hint = true; try { if (localStorage.getItem('wex_fab') === '1' && !localStorage.getItem('wex_fab_hint')) { localStorage.setItem('wex_fab_hint', '1'); toast('Schwebender Knopf: tippen = Einhandmodus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden'); } } catch (er) { } } }
     b.hidden = !show; if (show && !drag) place();
   }, 1000);
 })();
@@ -537,7 +537,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.25.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -620,7 +620,7 @@ function whoRender() {
 /* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
 $('helpBtn').onclick = () => {
   $('mT').textContent = 'So funktioniert WexApps'; $('mX').textContent = '';
-  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Für dich</h4><p>Oben siehst du, was ansteht: dein nächster Umzug, ein offener Betrag, neue Nachrichten. Ein Tipp führt direkt hin.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben oder den schwebenden Knopf. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf deinen Namen: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Für dich</h4><p>Oben siehst du, was ansteht: dein nächster Umzug, ein offener Betrag, neue Nachrichten. Ein Tipp führt direkt hin.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben. Wer mag, schaltet im Konto zusätzlich „Schwebende Knöpfe“ ein. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Einschalten im Konto unter „Schwebende Knöpfe“. Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf dein Profilbild: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
   $('acX').onclick = () => { $('modal').hidden = true; };
   $('modal').hidden = false;
 };
@@ -653,6 +653,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.25.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
   ['1.24.0', ['Neue Startseite: Oben steht „Für dich“ mit deinem nächsten Umzug, offenem Betrag und neuen Nachrichten. Ein Tipp führt direkt hin. Darunter kompakte App-Kacheln.', 'Oben: Bist du online, zeigt das ein grüner Punkt an deinem Profilbild. Ein Schild erscheint nur noch, wenn etwas ist, zum Beispiel „offline“.']],
   ['1.23.0', ['Ruhiger Wechsel zwischen den Apps: Ein Ladebildschirm mit dem App-Symbol bleibt, bis die Seite fertig aufgebaut ist. Danach springt nichts mehr nach.']],
   ['1.22.0', ['Ohne Netz: Oben steht jetzt, wie viele Einträge noch warten und später gesendet werden.', 'Die Zahl zählt alle Apps zusammen.', 'Die App startet ohne Netz zuverlässiger, auch nach einem Update einer anderen Wexhainer App.']],
@@ -1405,7 +1406,8 @@ function acctOpen(open) {
     <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste und Rahmen, deutlich sichtbare Auswahl, keine Animationen.</small></span></label>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Nur das Wichtigste: die App-Kacheln ohne Erklärtexte. In den Apps sind Extras ausgeblendet.</small></span></label>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmMenu" ${menuNew() ? 'checked' : ''}><span><b>Menü unten</b><small>In Strichliste und Stundentracker. Aus: klassische Leiste oben.</small></span></label>
-    <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten. Schwebender Knopf: tippen = an/aus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden.</small>
+    <label class="vrow">${wexFabSw()}<span><b>Schwebende Knöpfe</b><small>${WEX_FAB_T}</small></span></label>
+    <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <b class="lbl">Datenschutz und Kontakt</b><div class="btns"><button type="button" class="btn sec sm" id="acDs">Datenschutz und meine Daten</button><button type="button" class="btn sec sm" id="acFb">Kontakt &amp; Feedback</button></div>
     <div class="btns" style="margin-top:16px"><button type="button" class="btn sec" id="acX">Schließen</button><button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;

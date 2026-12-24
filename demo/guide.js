@@ -14,9 +14,9 @@ export function tracks({ $, vis, first, overlay }) {
     { t: 'Was steht an?', say: 'Unter <b>Für dich</b> steht, was auf dich wartet, zum Beispiel dein nächster Umzug oder ein ungelesener Chat. Ein Tipp führt direkt hin. An den Apps zeigt das ein roter <b>Punkt</b>.', hl: ['.fy'], ok: () => true },
     { t: 'App öffnen', say: 'Tippe auf die Kachel <b>WexUmzug</b>. Die App öffnet sich direkt hier.', hl: [() => home() ? first('a.app[data-app=um]') : first('#wbar [data-go=um]')], ok: () => inApp('um') },
     { t: 'App wechseln', say: 'Oben ist die Leiste mit deinen Apps. Tippe dort auf <b>Chat</b>. Es geht auch mit einem großen Wisch nach links oder rechts.', hl: ['#wbar [data-go=ch]'], ok: () => inApp('ch') },
-    { t: 'Schwebender Knopf', say: 'Der runde Knopf am Rand zeigt auch alle Apps. Tippe ihn an und wähle <b>Start</b>. Du kannst ihn verschieben oder in die Mülltonne ziehen.', hl: ['#wsheet [data-ws=""]', '#wfab', '#wbar [data-go=""]'], ok: home },
+    { t: 'Zurück zum Start', say: 'Tippe in der Leiste oben ganz links auf <b>Start</b>. Die geöffneten Apps bleiben im Hintergrund erhalten.', hl: ['#wbar [data-go=""]'], ok: home },
     { t: 'Noch gesperrte Apps', say: 'Für den Stundentracker ist Lena noch nicht freigegeben. Tippe unten auf <b>Weitere Apps</b>. Die Freigabe macht der Verein, danach erscheint die App von selbst.', hl: ['.lockd:not([open]) > summary'], ok: () => vis('.lockd[open]') },
-    { t: 'Mein Konto', say: 'Tippe oben auf deinen <b>Namen</b>. Hier stellst du Profilbild, Passwort, Benachrichtigungen und Darstellung für alle Apps ein.', hl: ['#who'], ok: () => vis('#modal') },
+    { t: 'Mein Konto', say: 'Tippe oben rechts auf dein <b>Profilbild</b>. Hier stellst du Profilbild, Passwort, Benachrichtigungen und Darstellung für alle Apps ein.', hl: ['#who'], ok: () => vis('#modal') },
     { t: 'Geschafft! 🎉', say: 'Eigene Übungen zu Strichliste, Stundentracker, WexUmzug und Chat findest du in der jeweiligen App über das <b>?</b> oben. Tippe auf <b>Übung beenden</b>, dann bist du wieder in der echten App.', ok: () => true }
   ] } };
 }
