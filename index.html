@@ -537,7 +537,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -604,6 +604,7 @@ const initials = n => { const p = String(n || '?').trim().split(/\s+/); return (
 let avImg = null, avFor = '';
 if (!window.wexNkH) Object.assign(window, { wexNkOn: () => false, wexNk: () => '', wexNkH: (u, n) => esc(n), wexNkT: (u, n) => n, wexNkRow: () => '' });   // älterer Kern im Zwischenspeicher
 let nmFor = '';
+window.wexAppGo = (k, to) => hubGoto(k, to);   // geteilter Umzug/Einsatz aus dem Chat
 window.wexChatTo = u => hubGoto('ch', '@dm:' + u);   // „Nachricht schreiben“ aus der Mitgliederliste, auch aus eingebetteten Apps
 function nmSync() {   // Mitgliederliste und Namen: erst nach der Freischaltung
   const k = S.user && db && S.meLoaded && S.supChecked && (S.isSuper || acctOk(S.me)) ? S.user.uid : ''; if (k === nmFor) return; nmFor = k;
@@ -653,6 +654,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.27.0', ['Chats, die du als ungelesen markierst, zählen jetzt auch auf der Startseite.', 'Umzüge und Einsätze aus dem Chat öffnen sich direkt in der passenden App.']],
   ['1.26.0', ['Ist eine App für dich gesperrt, steht das jetzt dabei.']],
   ['1.25.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
   ['1.24.0', ['Neue Startseite: Oben steht „Für dich“ mit deinem nächsten Umzug, offenem Betrag und neuen Nachrichten. Ein Tipp führt direkt hin. Darunter kompakte App-Kacheln.', 'Oben: Bist du online, zeigt das ein grüner Punkt an deinem Profilbild. Ein Schild erscheint nur noch, wenn etwas ist, zum Beispiel „offline“.']],
@@ -772,8 +774,8 @@ function dotOf(k) {
   const me = S.user && S.user.uid, D = DOTD; if (!me) return '';
   const L = [];
   if (k === 'ch' && D.chState) {
-    const st = D.chState, rd = st.read || {}, mu = st.mute || {}, ar = st.arch || {}, cl = st.clr || {};
-    const n = Object.values(Object.assign({}, D.chF || {}, D.chA || {})).filter(c => c.last && c.last.by !== me && c.last.text !== '' && !mu[c.id] && !ar[c.id] && tsMs(c.last.t) > Math.max(rd[c.id] || 0, cl[c.id] || 0)).length;
+    const st = D.chState, rd = st.read || {}, mu = st.mute || {}, ar = st.arch || {}, cl = st.clr || {}, un = st.unr || {};
+    const n = Object.values(Object.assign({}, D.chF || {}, D.chA || {})).filter(c => un[c.id] || (c.last && c.last.by !== me && c.last.text !== '' && !mu[c.id] && !ar[c.id] && tsMs(c.last.t) > Math.max(rd[c.id] || 0, cl[c.id] || 0))).length;
     if (n) L.push(plural(n, 'Chat', 'Chats') + ' mit neuen Nachrichten');
   }
   if (k === 'st') {
