@@ -277,7 +277,8 @@ html.hasbar .modal .card{max-height:calc(100dvh - var(--bh) - 32px - env(safe-ar
 #insM{position:fixed;inset:0;z-index:70;background:rgb(0 0 0 / .55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(16px,env(safe-area-inset-bottom,0px))}html.wexpc #insM{align-items:center}
 #insM .card{width:100%;max-width:440px;max-height:100%;overflow:auto;margin:0;background:var(--dlg);padding:18px;box-sizing:border-box}
 .insT{display:flex;gap:14px;align-items:center}.insT img{border-radius:13px;flex:none}.insT h3{margin:0}.insT p{margin:2px 0 0;color:var(--mu);font-size:.92rem}
-#insM ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}#insM li{display:flex;gap:10px;line-height:1.45}#insM li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--wy);color:#141414;font-style:normal;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}#insM li svg{vertical-align:-3px}
+#viaM{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);overflow:auto;display:flex;padding:max(18px,env(safe-area-inset-top,0px)) 18px max(18px,env(safe-area-inset-bottom,0px));transition:opacity .25s}#viaM:focus{outline:none}#viaM.out{opacity:0;pointer-events:none}#viaM>div{width:100%;max-width:440px;margin:auto}#viaM .kwait{padding:0 0 6px}#viaM h2{margin:6px 0 4px;text-align:center;font-size:1.4rem}#viaM h3{margin:18px 0 0;font-size:1.05rem}#viaM .viaS{margin:0;text-align:center;color:var(--mu);line-height:1.45}
+#viaM ol,#insM ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}#viaM li,#insM li{display:flex;gap:10px;line-height:1.45}#viaM li i,#insM li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--wy);color:#141414;font-style:normal;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}#viaM li svg,#insM li svg{vertical-align:-3px}
 .insN{margin:14px 0 12px;font-size:.86rem;color:var(--mu)}.insD{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--mu);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer}
 .insC{display:flex;align-items:center;gap:12px}.insC span{flex:1;min-width:0}.insC b,.insC small{display:block}.insC .btn{flex:none}
 #frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -350,6 +351,7 @@ html.wexpc:has(#login){--wexW:520px}
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mX" class="mut"></p><div class="btns" id="mB"></div></div></div>
 
 <script>/* so früh wie möglich merken, sonst verpasst die App das Angebot des Browsers */
+window.wexVia = (() => { try { const v = JSON.parse(sessionStorage.getItem('wex_via') || 'null'); sessionStorage.removeItem('wex_via'); return v && Date.now() - v.t < 60000 ? v : null; } catch (e) { return null; } })();   // kommt gerade per Weiterleitung aus einer anderen App
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installEvt = e; dispatchEvent(new Event('wexinst')); });</script>
 <script src="/wexhainis-stundentracker/core/wex-base.js"></script>
 <script>
@@ -537,7 +539,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.27.0';
+const APP_VERSION = '1.28.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -654,6 +656,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.28.0', ['Wer mit Weiterleitung noch über Strichliste, Stundentracker, WexUmzug oder We(x) Chat kommt, sieht jetzt die Umleitungs-Wespe und eine Anleitung, wie WexApps auf den Startbildschirm kommt, passend zum Browser.']],
   ['1.27.0', ['Chats, die du als ungelesen markierst, zählen jetzt auch auf der Startseite.', 'Umzüge und Einsätze aus dem Chat öffnen sich direkt in der passenden App.']],
   ['1.26.0', ['Ist eine App für dich gesperrt, steht das jetzt dabei.']],
   ['1.25.0', ['Kopfzeile: alles in einer Zeile, damit mehr Platz für den Inhalt bleibt. Dein Konto öffnest du über dein Profilbild oben rechts.', 'Die schwebenden Knöpfe am Rand sind jetzt ausgeschaltet. Wer sie möchte, schaltet sie im Konto unter „Schwebende Knöpfe“ ein.']],
@@ -1034,27 +1037,64 @@ function insAuto() {
   INS.t = setTimeout(function wait() { if (document.hidden || $('wexIntro') || !$('modal').hidden) { INS.t = setTimeout(wait, 1500); return; } if (insNeed()) insOpen(); }, 2500);
 }
 function insBody() {
-  const li = (n, t) => '<li><i>' + n + '</i><span>' + t + '</span></li>', b = (k, t, c) => '<button type="button" class="btn ' + (c || '') + '" data-ins="' + k + '">' + t + '</button>', ev = !!window.__installEvt;
-  const share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
-  const first = insFrom() && !ev ? li(1, 'Link kopieren und in <b>' + (insIOS ? 'Safari' : 'Chrome') + '</b> öffnen. Von hier aus geht es nicht, weil du gerade in einer anderen Wex-App bist.') : '', k = first ? 1 : 0;
-  const steps = ev ? '' : '<ol>' + first + (insIOS ? li(k + 1, 'Auf <b>Teilen</b> ' + share + ' tippen (je nach iOS unter „…“).') + li(k + 2, '<b>Zum Home-Bildschirm</b> wählen.') + li(k + 3, 'Oben rechts <b>Hinzufügen</b> tippen.')
-    : li(k + 1, 'Im Browser oben rechts das Menü <b>⋮</b> öffnen.') + li(k + 2, '<b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b> wählen.')) + '</ol>';
-  return '<div class="insT"><img src="./icon-192.png?v=2" alt="" width="56" height="56"><div><h3 id="insH">WexApps installieren</h3><p>Alle Wex-Apps in einer – ohne Adressleiste.</p></div></div>' + steps +
-    '<p class="insN">Danach beim ersten Öffnen die Benachrichtigungen erlauben: Dann kommen alle Nachrichten nur noch über WexApps.</p><div class="btns">' + (ev ? b('go', 'Installieren') : first ? b('copy', 'Link kopieren') : '') + b('later', 'Später', 'sec') + '</div><button type="button" class="insD" data-ins="done">Schon installiert</button>';
+  const g = insGuide();
+  return '<div class="insT"><img src="./icon-192.png?v=2" alt="" width="56" height="56"><div><h3 id="insH">WexApps installieren</h3><p>Alle Wex-Apps in einer – ohne Adressleiste.</p></div></div>' + g.steps +
+    '<p class="insN">Danach beim ersten Öffnen die Benachrichtigungen erlauben: Dann kommen alle Nachrichten nur noch über WexApps.</p><div class="btns">' + g.btn + insB('later', 'Später', 'sec') + '</div><button type="button" class="insD" data-ins="done">Schon installiert</button>';
 }
+const insB = (k, t, c) => '<button type="button" class="btn ' + (c || '') + '" data-ins="' + k + '">' + t + '</button>';
+// Welcher Browser? inApp = Browser in einer anderen App (WhatsApp, Instagram …), dort geht Installieren nicht
+const insBr = (() => {
+  const u = navigator.userAgent, t = r => r.test(u), app = (u.match(/WhatsApp|Instagram|Snapchat|TikTok/) || [])[0] || (t(/FBAN|FBAV|FB_IAB/) ? 'Facebook' : t(/GSA\//) ? 'Google-App' : '');
+  const br = insIOS ? (t(/CriOS/) ? 'Chrome' : t(/FxiOS/) ? 'Firefox' : t(/EdgiOS/) ? 'Edge' : 'Safari') : t(/SamsungBrowser/) ? 'Samsung Internet' : t(/Firefox/) ? 'Firefox' : t(/EdgA?\//) ? 'Edge' : t(/OPR\//) ? 'Opera' : t(/Chrome/) ? 'Chrome' : t(/Safari/) ? 'Safari' : 'Browser';
+  return { br, app, inApp: !!app || (insAnd && t(/; wv\)/)) };
+})();
+/* Anleitung passend zu Gerät und Browser: { steps, btn, br }. Bietet der Browser die Installation an (__installEvt), reicht der Knopf. */
+function insGuide() {
+  const { br, app, inApp } = insBr, out = insFrom() || inApp, share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  if (window.__installEvt) return { br, steps: '', btn: insB('go', 'Installieren') };
+  const home = '<b>Zum Home-Bildschirm</b> wählen (eventuell nach unten scrollen).', add = '<b>Hinzufügen</b> tippen. Den Schalter „Als Web-App öffnen“ anlassen, falls er da ist.';
+  const ios = b => [b === 'Safari' ? 'Auf <b>Teilen</b> ' + share + ' tippen. Nicht zu sehen? Erst auf <b>…</b> neben der Adresse.' : b === 'Chrome' ? 'Neben der Adresse auf <b>Teilen</b> ' + share + ' tippen.' : 'Das Menü öffnen und <b>Teilen</b> ' + share + ' wählen.', home, add];
+  const and = { 'Samsung Internet': ['Unten rechts das Menü <b>≡</b> öffnen.', '<b>Seite hinzufügen zu</b> und dann <b>Startbildschirm</b> wählen.', 'Mit <b>Hinzufügen</b> bestätigen.'],
+    Firefox: ['Das Menü <b>⋮</b> öffnen.', '<b>Installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.', 'Mit <b>Hinzufügen</b> bestätigen.'],
+    Edge: ['Das Menü öffnen (<b>≡</b> oder <b>…</b>).', '<b>Zum Smartphone hinzufügen</b> wählen (heißt je nach Version etwas anders).', 'Mit <b>Installieren</b> oder <b>Hinzufügen</b> bestätigen.'],
+    Chrome: ['Oben rechts das Menü <b>⋮</b> öffnen.', '<b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.', 'Mit <b>Installieren</b> bestätigen.'] };
+  const other = ['Das Menü des Browsers öffnen.', '<b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.'];
+  const pc = br === 'Safari' ? ['Oben in der Menüleiste <b>Ablage</b> öffnen.', '<b>Zum Dock hinzufügen</b> wählen.'] : br === 'Chrome' || br === 'Edge' ? ['Rechts in der Adressleiste auf das <b>Installieren-Symbol</b> klicken.', 'Nicht zu sehen? Im Menü (<b>' + (br === 'Edge' ? '…' : '⋮') + '</b>) nach <b>Installieren</b> suchen.'] : ['Diese Seite mit <b>Strg + D</b> als Lesezeichen speichern. Als App installieren geht am besten in Chrome oder Edge.'];
+  const to = insIOS ? 'Safari' : 'Chrome', L = out ? ['Den Link kopieren und in <b>' + to + '</b> öffnen. Hier geht es nicht, weil du gerade ' + (inApp ? 'im Browser ' + (app ? 'von ' + app : 'einer anderen App') : 'in einer anderen Wex-App') + ' bist.'].concat(insIOS ? ios('Safari') : and.Chrome) : insIOS ? ios(br) : insAnd ? and[br] || other : pc;
+  return { br: out ? to : br, steps: '<ol>' + L.map((t, i) => '<li><i>' + (i + 1) + '</i><span>' + t + '</span></li>').join('') + '</ol>', btn: out ? insB('copy', 'Link kopieren') : '' };
+}
+/* Umleitungs-Seite: erscheint, wenn jemand noch über eine einzelne App kommt (wex_via aus wexHubGo). Wespe mit Umleitungsschild und Anleitung.
+   Ist WexApps schon installiert oder ging es um ein bestimmtes Ziel (Push angetippt), nur kurz die Wespe. Darunter lädt die App schon. */
+const VIAN = { sl: ['Die Strichliste', 'zur Strichliste'], st: ['Der Stundentracker', 'zum Stundentracker'], um: ['WexUmzug', 'zu WexUmzug'], ch: ['Der Chat', 'zum Chat'] }, viaN = a => VIAN[a.k] || [a.n, 'zu ' + a.n];
+function viaShow() {
+  const v = window.wexVia, a = v && APPS.find(x => x.k === v.k); if (!a || insApp() || $('viaM')) return;
+  INS.t = 1;   // der allgemeine Hinweis kommt dann nicht noch zusätzlich
+  const have = insGet('wex_inst_done') === '1', kurz = have || v.q, m = document.createElement('div'); m.id = 'viaM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'viaH');
+  m.innerHTML = '<div>' + (window.wexWait ? wexWait('umleitung', '') : '') + '<h2 id="viaH">' + (kurz ? 'Umleitung zu WexApps' : esc(viaN(a)[0]) + ' ist umgezogen') + '</h2><p class="viaS">' + (have ? 'Du hast WexApps schon. Öffne beim nächsten Mal gleich das WexApps-Symbol.' : kurz ? 'Alle Wex-Apps sind jetzt hier zusammen.' : 'Ab jetzt findest du alles zusammen in WexApps. Leg WexApps auf deinen Startbildschirm, dann bist du nächstes Mal gleich richtig.') + '</p><div id="viaB"></div></div>';
+  m.tabIndex = -1; document.body.append(m); m.focus({ preventScroll: true }); viaBody(kurz); if (kurz) INS.v = setTimeout(viaClose, 2600);
+}
+function viaBody(kurz) {
+  const b = $('viaB'), a = appBy(window.wexVia.k), g = insGuide(); if (!b) return; b.dataset.kurz = kurz ? '1' : '';
+  b.innerHTML = kurz ? '<button type="button" class="insD" data-ins="viaG">So installierst du WexApps</button>'
+    : (g.steps ? '<h3>So geht’s ' + (g.br === 'Browser' ? 'im Browser' : 'in ' + g.br) + '</h3>' + g.steps : '') + '<div class="btns" style="margin-top:18px">' + g.btn + insB('viaX', 'Weiter ' + esc(viaN(a)[1]), g.btn ? 'sec' : '') + '</div><button type="button" class="insD" data-ins="viaD">Schon installiert</button>';
+}
+function viaClose() { const m = $('viaM'); clearTimeout(INS.v); if (!m) return; m.classList.add('out'); setTimeout(() => m.remove(), 260); }
 function insOpen() {
   if ($('insM')) return; const m = document.createElement('div'); m.id = 'insM'; m.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="insH">' + insBody() + '</div>'; document.body.append(m);
   const x = m.querySelector('[data-ins]'); if (x) x.focus({ preventScroll: true });
 }
 function insClose() { if ($('insM')) $('insM').remove(); render(); }
-addEventListener('wexinst', () => { if ($('insM')) $('insM').firstChild.innerHTML = insBody(); render(); });
-addEventListener('appinstalled', () => { window.__installEvt = null; insPut('wex_inst_done', '1'); insClose(); toast('WexApps ist installiert – starte sie ab jetzt vom Startbildschirm.'); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('insM')) { insPut('wex_inst_later', String(Date.now())); insClose(); } });
+addEventListener('wexinst', () => { if ($('viaB') && !$('viaB').dataset.kurz) viaBody(false); if ($('insM')) $('insM').firstChild.innerHTML = insBody(); render(); });
+addEventListener('appinstalled', () => { window.__installEvt = null; insPut('wex_inst_done', '1'); viaClose(); insClose(); toast('WexApps ist installiert – starte sie ab jetzt vom Startbildschirm.'); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('viaM')) return viaClose(); if (e.key === 'Escape' && $('insM')) { insPut('wex_inst_later', String(Date.now())); insClose(); } });
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-push]')) { if (await pushEnable()) toast('Benachrichtigungen an'); return; }
   if (e.target.id === 'insM') { insPut('wex_inst_later', String(Date.now())); insClose(); return; }
   const b = e.target.closest('[data-ins]'); if (!b) return; const k = b.dataset.ins;
   if (k === 'open') insOpen();
+  else if (k === 'viaX') viaClose();
+  else if (k === 'viaD') { insPut('wex_inst_done', '1'); viaClose(); render(); toast('Alles klar. Öffne beim nächsten Mal gleich WexApps.'); }
+  else if (k === 'viaG') { clearTimeout(INS.v); viaBody(false); }
   else if (k === 'later') { insPut('wex_inst_later', String(Date.now())); insClose(); }
   else if (k === 'done') { insPut('wex_inst_done', '1'); insClose(); toast('Alles klar, der Hinweis kommt nicht mehr.'); }
   else if (k === 'copy') { try { await navigator.clipboard.writeText(INS.url); toast('Link kopiert.'); } catch (er) { toast('Kopieren geht hier nicht. Adresse: ' + INS.url); } }
@@ -1064,6 +1104,7 @@ document.addEventListener('click', async e => {
     insClose();
   }
 });
+viaShow();
 /* ---------- Push über WexApps (Server: functions/hub.js) ----------
    Nur für Mitglieder mit Freigabe und Weiterleitung: Ist hier ein Gerät angemeldet (appsPushTokens/{uid}), schickt der Server alles nur noch hierher.
    Die Anmeldung läuft ohne das Firebase-Messaging-SDK: Das merkt sich je Adresse und appId nur EINE Kennung und würde die von Stundentracker/Chat löschen.
