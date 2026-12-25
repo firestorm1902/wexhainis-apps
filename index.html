@@ -539,7 +539,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.28.0';
+const APP_VERSION = '1.28.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -656,6 +656,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.28.1', ['WexUmzug: Hat dich der Verein angemeldet, steht hier, dass du noch die Anreise wählen kannst.']],
   ['1.28.0', ['Wer mit Weiterleitung noch über Strichliste, Stundentracker, WexUmzug oder We(x) Chat kommt, sieht jetzt die Umleitungs-Wespe und eine Anleitung, wie WexApps auf den Startbildschirm kommt, passend zum Browser.']],
   ['1.27.0', ['Chats, die du als ungelesen markierst, zählen jetzt auch auf der Startseite.', 'Umzüge und Einsätze aus dem Chat öffnen sich direkt in der passenden App.']],
   ['1.26.0', ['Ist eine App für dich gesperrt, steht das jetzt dabei.']],
@@ -1276,7 +1277,7 @@ function forYou(mine) {
     const up = D.umz.filter(e => (e.date || '') >= today && !has(D.umzNo, e.id)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))), e = up[0];
     if (e) {
       const bus = has(D.umzBus, e.id), self = has(D.umzSelf, e.id), d = new Date(e.date + 'T12:00:00'), n = Math.round((d - new Date(today + 'T12:00:00')) / 864e5);
-      row('um', e.title || 'Umzug', d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen') + ' · ' + (bus ? 'mit dem Bus' : self ? 'fahre selber' : e.closed ? 'Anmeldung geschlossen' : 'noch keine Rückmeldung'), 'ev:' + e.id, bus || self ? 'ok' : e.closed ? '' : 'todo');
+      row('um', e.title || 'Umzug', d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen') + ' · ' + (bus ? 'mit dem Bus' : self ? (D.umzSelf.some(y => y.eid === e.id && y.open) ? 'angemeldet, Anreise wählen' : 'fahre selber') : e.closed ? 'Anmeldung geschlossen' : 'noch keine Rückmeldung'), 'ev:' + e.id, bus || self ? 'ok' : e.closed ? '' : 'todo');
       const more = up.slice(1).filter(x => !x.closed && !has(D.umzBus, x.id) && !has(D.umzSelf, x.id)).length;
       if (more) row('um', plural(more, 'weiterer Umzug', 'weitere Umzüge') + ' ohne Rückmeldung', 'WexUmzug', '', 'todo');
     }
