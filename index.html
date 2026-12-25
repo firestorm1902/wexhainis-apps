@@ -539,7 +539,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.29.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -656,6 +656,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.29.1', ['Benachrichtigungen: Beendet das Handy die Anmeldung, meldet sich WexApps sofort wieder an, auch wenn die App offen geblieben ist.']],
   ['1.29.0', ['WexUmzug: Die Startseite zeigt deine Nummer auf der Warteliste. Rückst du nach, kommt eine Push-Nachricht und führt direkt zum Umzug.']],
   ['1.28.1', ['WexUmzug: Hat dich der Verein angemeldet, steht hier, dass du noch die Anreise wählen kannst.']],
   ['1.28.0', ['Wer mit Weiterleitung noch über Strichliste, Stundentracker, WexUmzug oder We(x) Chat kommt, sieht jetzt die Umleitungs-Wespe und eine Anleitung, wie WexApps auf den Startbildschirm kommt, passend zum Browser.']],
@@ -728,7 +729,7 @@ async function initFirebase() {
     if (u && !u.isAnonymous && !introTried) { introTried = true; try { if (window.wexIntro && wexIntro.auto) wexIntro.auto({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {} }   // Intro beim Öffnen der App
     S.authKnown = true; Object.keys(unsub).forEach(stop); syncKey = '';
     Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, err: '' });
-    footRender(); render(); if (!u) { if (window.wexHubFlag) wexHubFlag(null); if (pushRec()) pushLocalOff(); return; }
+    footRender(); render(); if (!u) { stop('pushTok'); PS.lu = ''; if (window.wexHubFlag) wexHubFlag(null); if (pushRec()) pushLocalOff(); return; }
     unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; if (window.wexHubFlag) wexHubFlag(S.me); S.meLoaded = true; sync(); render(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
     // Super-Admin erkennen: supercheck/x lesen erlauben die Regeln nur Super-Admins
     let sup = false;
@@ -1133,7 +1134,10 @@ const pushRegister = () => (PS.q = PS.q.catch(() => {}).then(pushRegisterRun));
 async function pushRegisterRun() {
   if (!pushRoute() || !pushSupported() || Notification.permission !== 'granted') return false;
   const me = S.user.uid, reg = await navigator.serviceWorker.ready, ref = F.doc(db, 'appsPushTokens', me);
+  PS.tryAt = Date.now();
   const snap = await F.getDoc(ref), old = snap.exists() ? snap.data() : {}, odv = old.devs || {}, r = pushRec();
+  // Server hat die Kennung verworfen (Handy hat das Abo beendet): altes Abo lösen, sonst käme dieselbe tote Adresse wieder
+  if (r && r.u === me && !(old.tokens || []).includes(r.tok)) try { const s = await reg.pushManager.getSubscription(); if (s && s.endpoint === r.ep) await s.unsubscribe(); } catch (e) {}
   // Geräte-Kennung und Geheimnis: damit darf der Service Worker die Kennung im Hintergrund erneuern (pushRenew)
   let did = insGet('wexapps_devid'); if (!did) insPut('wexapps_devid', did = Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
   let sec = insGet('wexapps_pushsec'); if (!sec) insPut('wexapps_pushsec', sec = hex(crypto.getRandomValues(new Uint8Array(16)).buffer));
@@ -1182,8 +1186,23 @@ async function pushEnable() {
   return false;
 }
 // Beim Öffnen: ist die Erlaubnis schon da (z. B. aus den bisherigen Apps, gleiche Adresse), meldet sich WexApps von selbst an
+// Verwirft der Server die Kennung, während WexApps offen ist, sofort neu anmelden (sonst käme bis zum nächsten Laden nichts mehr an)
+function pushWatch() {
+  const me = S.user.uid; if (PS.lu === me) return; stop('pushTok'); PS.lu = me;
+  unsub.pushTok = F.onSnapshot(F.doc(db, 'appsPushTokens', me), s => {
+    const r = pushRec(); if (s.metadata.fromCache || s.metadata.hasPendingWrites || !r || r.u !== me || (s.exists() && (s.data().tokens || []).includes(r.tok))) return;
+    PS.okAt = 0; const now = Date.now(), w = Math.max(0, (PS.fix || 0) + 120000 - now); clearTimeout(PS.ft);   // höchstens alle 2 Minuten
+    PS.ft = setTimeout(() => { PS.fix = Date.now(); PS.okAt = PS.tryAt = 0; pushAuto(); }, w);
+  }, e => { PS.lu = ''; console.warn('Push-Kennung', e.code || e); });
+}
+// Hat das Handy das Abo beendet oder gewechselt? Dann beim Zurückkommen neu anmelden
+async function pushBack() {
+  try { const r = pushRec(); if (r && pushOn()) { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s || s.endpoint !== r.ep) PS.okAt = PS.tryAt = 0; } } catch (e) {}
+  pushAuto();
+}
+window.wexPushFix = () => pushRoute() ? pushEnable() : Promise.resolve(false);   // Knopf „Dieses Gerät anmelden“ in WexSuperAdmin
 function pushAuto() {
-  if (!pushRoute() || !pushSupported()) return;
+  if (!pushRoute() || !pushSupported()) return; pushWatch();
   const now = Date.now();
   if (Notification.permission === 'granted') {
     if (insGet('wexapps_pushoff') === '1' || now - PS.okAt < 432e5 || now - PS.tryAt < 120000 || navigator.onLine === false) return;
@@ -1198,7 +1217,7 @@ function pushAuto() {
     if (await ask('Benachrichtigungen', 'Alle Nachrichten der Wex-Apps kommen ab jetzt über WexApps. Erlaube dafür einmal die Benachrichtigungen.', 'Einschalten') && await pushEnable()) toast('Benachrichtigungen an');
   }, 3000);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { pushAuto(); pushSeen(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pushBack(); pushSeen(); } });
 addEventListener('online', () => setTimeout(pushAuto, 1500));
 try { navigator.permissions.query({ name: 'notifications' }).then(p => { p.onchange = () => { pushAuto(); if (S.user) render(); }; }).catch(() => {}); } catch (e) {}
 // „Nicht stören“ aus Strichliste und Stundentracker gilt auf diesem Handy auch für Push über WexApps
