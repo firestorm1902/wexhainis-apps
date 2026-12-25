@@ -539,7 +539,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.28.1';
+const APP_VERSION = '1.29.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -656,6 +656,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.29.0', ['WexUmzug: Die Startseite zeigt deine Nummer auf der Warteliste. Rückst du nach, kommt eine Push-Nachricht und führt direkt zum Umzug.']],
   ['1.28.1', ['WexUmzug: Hat dich der Verein angemeldet, steht hier, dass du noch die Anreise wählen kannst.']],
   ['1.28.0', ['Wer mit Weiterleitung noch über Strichliste, Stundentracker, WexUmzug oder We(x) Chat kommt, sieht jetzt die Umleitungs-Wespe und eine Anleitung, wie WexApps auf den Startbildschirm kommt, passend zum Browser.']],
   ['1.27.0', ['Chats, die du als ungelesen markierst, zählen jetzt auch auf der Startseite.', 'Umzüge und Einsätze aus dem Chat öffnen sich direkt in der passenden App.']],
@@ -790,7 +791,7 @@ function dotOf(k) {
   }
   if (k === 'um' && D.umz && D.umzBus && D.umzSelf) {
     const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const mine = new Set(D.umzBus.concat(D.umzSelf, D.umzNo || []).map(x => x.eid));
+    const mine = new Set(D.umzBus.concat(D.umzSelf, D.umzNo || [], D.umzW || []).map(x => x.eid));
     const n = D.umz.filter(e => !e.closed && (e.date || '') >= today && !mine.has(e.id)).length;
     if (n) L.push(plural(n, 'Umzug', 'Umzüge') + ' ohne Rückmeldung');
   }
@@ -845,6 +846,7 @@ function dotSync() {
     L('dUmzB', W('umzBus', 'uid', me), s => { DOTD.umzBus = docs(s); });
     L('dUmzS', W('umzSelf', 'uid', me), s => { DOTD.umzSelf = docs(s); });
     L('dUmzN', W('umzNo', 'uid', me), s => { DOTD.umzNo = docs(s); });
+    L('dUmzW', F.query(C('umzWait'), F.where('u', 'array-contains', me)), s => { DOTD.umzW = docs(s).map(w => ({ eid: w.id, n: (w.l || []).findIndex(x => x.uid === me) + 1 })).filter(w => w.n); });   // Warteliste: eigene Nummer
   }
 }
 // Strichliste (iframe) meldet den offenen Betrag, die Apps ihre „gelesen“-Zeitpunkte über localStorage
@@ -1276,9 +1278,9 @@ function forYou(mine) {
     const iso = d => new Date(d - new Date(d).getTimezoneOffset() * 60000).toISOString().slice(0, 10), today = iso(Date.now()), has = (x, id) => (x || []).some(y => y.eid === id);
     const up = D.umz.filter(e => (e.date || '') >= today && !has(D.umzNo, e.id)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))), e = up[0];
     if (e) {
-      const bus = has(D.umzBus, e.id), self = has(D.umzSelf, e.id), d = new Date(e.date + 'T12:00:00'), n = Math.round((d - new Date(today + 'T12:00:00')) / 864e5);
-      row('um', e.title || 'Umzug', d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen') + ' · ' + (bus ? 'mit dem Bus' : self ? (D.umzSelf.some(y => y.eid === e.id && y.open) ? 'angemeldet, Anreise wählen' : 'fahre selber') : e.closed ? 'Anmeldung geschlossen' : 'noch keine Rückmeldung'), 'ev:' + e.id, bus || self ? 'ok' : e.closed ? '' : 'todo');
-      const more = up.slice(1).filter(x => !x.closed && !has(D.umzBus, x.id) && !has(D.umzSelf, x.id)).length;
+      const bus = has(D.umzBus, e.id), self = has(D.umzSelf, e.id), wl = (D.umzW || []).find(w => w.eid === e.id), d = new Date(e.date + 'T12:00:00'), n = Math.round((d - new Date(today + 'T12:00:00')) / 864e5);
+      row('um', e.title || 'Umzug', d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen') + ' · ' + (bus ? 'mit dem Bus' : self ? (D.umzSelf.some(y => y.eid === e.id && y.open) ? 'angemeldet, Anreise wählen' : 'fahre selber') : wl ? 'Warteliste Nr. ' + wl.n : e.closed ? 'Anmeldung geschlossen' : 'noch keine Rückmeldung'), 'ev:' + e.id, bus || self ? 'ok' : e.closed || wl ? '' : 'todo');
+      const more = up.slice(1).filter(x => !x.closed && !has(D.umzBus, x.id) && !has(D.umzSelf, x.id) && !has(D.umzW, x.id)).length;
       if (more) row('um', plural(more, 'weiterer Umzug', 'weitere Umzüge') + ' ohne Rückmeldung', 'WexUmzug', '', 'todo');
     }
   }

@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher)
-const VERSION = '1.28.1';
+const VERSION = '1.29.0';
 const CACHE = 'apps-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
@@ -23,10 +23,11 @@ self.addEventListener('fetch', e => {
 });
 
 /* ---------- Push über WexApps (Server: functions/hub.js im Strichliste-Repo) ----------
-   Für weitergeleitete Mitglieder kommen alle Nachrichten hier an. n.a = Kürzel der App (sl, std, ch): Symbol und Ziel beim Antippen. */
+   Für weitergeleitete Mitglieder kommen alle Nachrichten hier an. n.a = Kürzel der App (sl, std, um, ch): Symbol und Ziel beim Antippen. */
 const PAPP = {
   sl: { k: 'sl', n: 'Strichliste', ic: '/wexhainis-strichliste/icons/icon-192.png', bd: '/wexhainis-strichliste/icons/badge-96.png' },
   std: { k: 'st', n: 'Stundentracker', ic: '/wexhainis-stundentracker/icon-192.png?v=5', bd: '/wexhainis-stundentracker/badge-96.png?v=1' },
+  um: { k: 'um', n: 'WexUmzug', ic: '/wexhainis-umzug/icon-192.png?v=4', bd: '/wexhainis-strichliste/icons/badge-96.png' },
   ch: { k: 'ch', n: 'We(x) Chat', ic: '/wexhainis-chat/icon-192.png?v=1', bd: '/wexhainis-chat/badge-96.png?v=1' },
   adm: { k: 'adm', n: 'WexSuperAdmin', ic: '/wexhainis-admin/icon-192.png', bd: '/wexhainis-strichliste/icons/badge-96.png' }
 };
@@ -40,7 +41,7 @@ self.addEventListener('push', event => {
   if (n.dlv) event.waitUntil(fetch('https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/chatDlv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: n.dlv, c: n.go || '' }) }).catch(() => {}));
   const url = u => new URL(u, self.registration.scope).href;
   event.waitUntil(wexRcpt(n, 'r').then(() => self.registration.showNotification(n.title || a.n, { body: n.body || '', tag: (a.k || 'wa') + ':' + (n.tag || 'bell'), renotify: n.silent !== '1', silent: n.silent === '1',
-    data: { k: a.k, go: ag || n.go || '' }, icon: url(a.ic), badge: url(a.bd) })).then(() => wexRcpt(n)).then(() => n.test && self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ hubTest: n.test })))).catch(() => {}).then(wexRcptFlush));   // hubTest: Rückmeldung an „Test-Nachricht senden“
+    data: { k: a.k, go: ag || String(n.go || '').replace(/^um:/, '') }, icon: url(a.ic), badge: url(a.bd) })).then(() => wexRcpt(n)).then(() => n.test && self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ hubTest: n.test })))).catch(() => {}).then(wexRcptFlush));   // hubTest: Rückmeldung an „Test-Nachricht senden“
 });
 // Benachrichtigung antippen: WexApps nach vorne holen und die passende App an der richtigen Stelle öffnen
 self.addEventListener('notificationclick', event => {
