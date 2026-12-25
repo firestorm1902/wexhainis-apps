@@ -539,7 +539,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.29.1';
+const APP_VERSION = '1.29.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -656,6 +656,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.29.2', ['Umleitung aus einer einzelnen App: Die Seite mit der Umleitungs-Wespe bleibt jetzt stehen, bis du auf „Weiter“ tippst.']],
   ['1.29.1', ['Benachrichtigungen: Beendet das Handy die Anmeldung, meldet sich WexApps sofort wieder an, auch wenn die App offen geblieben ist.']],
   ['1.29.0', ['WexUmzug: Die Startseite zeigt deine Nummer auf der Warteliste. Rückst du nach, kommt eine Push-Nachricht und führt direkt zum Umzug.']],
   ['1.28.1', ['WexUmzug: Hat dich der Verein angemeldet, steht hier, dass du noch die Anreise wählen kannst.']],
@@ -1068,21 +1069,21 @@ function insGuide() {
   return { br: out ? to : br, steps: '<ol>' + L.map((t, i) => '<li><i>' + (i + 1) + '</i><span>' + t + '</span></li>').join('') + '</ol>', btn: out ? insB('copy', 'Link kopieren') : '' };
 }
 /* Umleitungs-Seite: erscheint, wenn jemand noch über eine einzelne App kommt (wex_via aus wexHubGo). Wespe mit Umleitungsschild und Anleitung.
-   Ist WexApps schon installiert oder ging es um ein bestimmtes Ziel (Push angetippt), nur kurz die Wespe. Darunter lädt die App schon. */
+   Ist WexApps schon installiert oder ging es um ein bestimmtes Ziel (Push angetippt), nur die Wespe ohne Anleitung. Die Seite bleibt immer stehen, bis man auf „Weiter“ tippt (nie von selbst schließen). Darunter lädt die App schon. */
 const VIAN = { sl: ['Die Strichliste', 'zur Strichliste'], st: ['Der Stundentracker', 'zum Stundentracker'], um: ['WexUmzug', 'zu WexUmzug'], ch: ['Der Chat', 'zum Chat'] }, viaN = a => VIAN[a.k] || [a.n, 'zu ' + a.n];
 function viaShow() {
   const v = window.wexVia, a = v && APPS.find(x => x.k === v.k); if (!a || insApp() || $('viaM')) return;
   INS.t = 1;   // der allgemeine Hinweis kommt dann nicht noch zusätzlich
   const have = insGet('wex_inst_done') === '1', kurz = have || v.q, m = document.createElement('div'); m.id = 'viaM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'viaH');
   m.innerHTML = '<div>' + (window.wexWait ? wexWait('umleitung', '') : '') + '<h2 id="viaH">' + (kurz ? 'Umleitung zu WexApps' : esc(viaN(a)[0]) + ' ist umgezogen') + '</h2><p class="viaS">' + (have ? 'Du hast WexApps schon. Öffne beim nächsten Mal gleich das WexApps-Symbol.' : kurz ? 'Alle Wex-Apps sind jetzt hier zusammen.' : 'Ab jetzt findest du alles zusammen in WexApps. Leg WexApps auf deinen Startbildschirm, dann bist du nächstes Mal gleich richtig.') + '</p><div id="viaB"></div></div>';
-  m.tabIndex = -1; document.body.append(m); m.focus({ preventScroll: true }); viaBody(kurz); if (kurz) INS.v = setTimeout(viaClose, 2600);
+  m.tabIndex = -1; document.body.append(m); m.focus({ preventScroll: true }); viaBody(kurz);
 }
 function viaBody(kurz) {
   const b = $('viaB'), a = appBy(window.wexVia.k), g = insGuide(); if (!b) return; b.dataset.kurz = kurz ? '1' : '';
-  b.innerHTML = kurz ? '<button type="button" class="insD" data-ins="viaG">So installierst du WexApps</button>'
+  b.innerHTML = kurz ? '<div class="btns" style="margin-top:18px">' + insB('viaX', 'Weiter ' + esc(viaN(a)[1])) + '</div><button type="button" class="insD" data-ins="viaG">So installierst du WexApps</button>'
     : (g.steps ? '<h3>So geht’s ' + (g.br === 'Browser' ? 'im Browser' : 'in ' + g.br) + '</h3>' + g.steps : '') + '<div class="btns" style="margin-top:18px">' + g.btn + insB('viaX', 'Weiter ' + esc(viaN(a)[1]), g.btn ? 'sec' : '') + '</div><button type="button" class="insD" data-ins="viaD">Schon installiert</button>';
 }
-function viaClose() { const m = $('viaM'); clearTimeout(INS.v); if (!m) return; m.classList.add('out'); setTimeout(() => m.remove(), 260); }
+function viaClose() { const m = $('viaM'); if (!m) return; m.classList.add('out'); setTimeout(() => m.remove(), 260); }
 function insOpen() {
   if ($('insM')) return; const m = document.createElement('div'); m.id = 'insM'; m.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="insH">' + insBody() + '</div>'; document.body.append(m);
   const x = m.querySelector('[data-ins]'); if (x) x.focus({ preventScroll: true });
@@ -1098,7 +1099,7 @@ document.addEventListener('click', async e => {
   if (k === 'open') insOpen();
   else if (k === 'viaX') viaClose();
   else if (k === 'viaD') { insPut('wex_inst_done', '1'); viaClose(); render(); toast('Alles klar. Öffne beim nächsten Mal gleich WexApps.'); }
-  else if (k === 'viaG') { clearTimeout(INS.v); viaBody(false); }
+  else if (k === 'viaG') viaBody(false);
   else if (k === 'later') { insPut('wex_inst_later', String(Date.now())); insClose(); }
   else if (k === 'done') { insPut('wex_inst_done', '1'); insClose(); toast('Alles klar, der Hinweis kommt nicht mehr.'); }
   else if (k === 'copy') { try { await navigator.clipboard.writeText(INS.url); toast('Link kopiert.'); } catch (er) { toast('Kopieren geht hier nicht. Adresse: ' + INS.url); } }
