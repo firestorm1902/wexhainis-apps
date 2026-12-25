@@ -27,6 +27,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="Alle Apps der Wexhainer Narrenzunft an einem Ort." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="de_DE" />
+<meta property="og:title" content="WexApps" />
+<meta property="og:description" content="Alle Apps der Wexhainer Narrenzunft an einem Ort." />
+<meta property="og:url" content="https://firestorm1902.github.io/wexhainis-apps/" />
+<meta property="og:image" content="https://firestorm1902.github.io/wexhainis-apps/share.jpg?v=1" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <title>Wexhainer Apps</title>
 <link rel="stylesheet" href="/wexhainis-stundentracker/core/wex-core.css">
 <style>
@@ -539,7 +550,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.29.2';
+const APP_VERSION = '1.29.3';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -656,6 +667,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.29.3', ['Link verschickt: In WhatsApp und Co. erscheint jetzt ein Vorschaubild mit kurzer Beschreibung.', 'Falsche Links führen auf eine eigene Seite mit Knopf zurück in die App.', 'Suchmaschinen wie Google werden gebeten, die App nicht anzuzeigen.']],
   ['1.29.2', ['Umleitung aus einer einzelnen App: Die Seite mit der Umleitungs-Wespe bleibt jetzt stehen, bis du auf „Weiter“ tippst.']],
   ['1.29.1', ['Benachrichtigungen: Beendet das Handy die Anmeldung, meldet sich WexApps sofort wieder an, auch wenn die App offen geblieben ist.']],
   ['1.29.0', ['WexUmzug: Die Startseite zeigt deine Nummer auf der Warteliste. Rückst du nach, kommt eine Push-Nachricht und führt direkt zum Umzug.']],
