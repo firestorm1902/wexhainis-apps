@@ -17,6 +17,6 @@ export function tracks({ $, vis, first, overlay }) {
     { t: 'Zurück zum Start', say: 'Tippe in der Leiste oben ganz links auf <b>Start</b>. Die geöffneten Apps bleiben im Hintergrund erhalten.', hl: ['#wbar [data-go=""]'], ok: home },
     { t: 'Noch gesperrte Apps', say: 'Für den Stundentracker ist Lena noch nicht freigegeben. Tippe unten auf <b>Weitere Apps</b>. Die Freigabe macht der Verein, danach erscheint die App von selbst.', hl: ['.lockd:not([open]) > summary'], ok: () => vis('.lockd[open]') },
     { t: 'Mein Konto', say: 'Tippe oben rechts auf dein <b>Profilbild</b>. Hier stellst du Profilbild, Passwort, Benachrichtigungen und Darstellung für alle Apps ein.', hl: ['#who'], ok: () => vis('#modal') },
-    { t: 'Geschafft! 🎉', say: 'Eigene Übungen zu Strichliste, Stundentracker, WexUmzug und Chat findest du in der jeweiligen App über das <b>?</b> oben. Tippe auf <b>Übung beenden</b>, dann bist du wieder in der echten App.', ok: () => true }
+    { t: 'Geschafft! 🎉', say: 'Eigene Übungen zu Getränke, Stundentracker, WexUmzug und Chat findest du in der jeweiligen App über das <b>?</b> oben. Tippe auf <b>Übung beenden</b>, dann bist du wieder in der echten App.', ok: () => true }
   ] } };
 }

@@ -550,7 +550,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.29.3';
+const APP_VERSION = '1.29.4';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -566,9 +566,9 @@ const stop = k => { if (unsub[k]) { try { unsub[k](); } catch (e) {} delete unsu
    Neue App? Hier eintragen – Zugangsregel wie in der App selbst. */
 const acctOk = me => !!me && me.pending !== true && me.blocked !== true && me.deleted !== true;
 const APPS = [
-  { k: 'sl', s: 'Getränke', n: 'Strichliste', d: 'Getränke buchen, offener Betrag, Bestenliste und Spiele', url: '/wexhainis-strichliste/', ic: '/wexhainis-strichliste/icon-192.png',
+  { k: 'sl', s: 'Getränke', n: 'Getränke', d: 'Getränke buchen, offener Betrag, Bestenliste und Spiele', url: '/wexhainis-strichliste/', ic: '/wexhainis-strichliste/icons/icon-192.png',
     tags: ['Getränke', 'Saldo'], ok: me => acctOk(me) && me.slBlock !== true,
-    why: me => me && me.slBlock ? 'Für die Strichliste gesperrt.' : '' },
+    why: me => me && me.slBlock ? 'Für die Getränke-App gesperrt.' : '' },
   { k: 'st', s: 'Stunden', n: 'Stundentracker', d: 'Arbeitsstunden eintragen, Einsätze und Einsatzplan', url: '/wexhainis-stundentracker/', ic: '/wexhainis-stundentracker/icon-192.png',
     tags: ['Stunden', 'Einsätze'], ok: me => acctOk(me) && me.std === true && me.stdBlock !== true,
     why: me => me && me.stdBlock ? 'Für den Stundentracker gesperrt.' : 'Noch nicht für den Stundentracker freigegeben.' },
@@ -634,7 +634,7 @@ function whoRender() {
 /* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
 $('helpBtn').onclick = () => {
   $('mT').textContent = 'So funktioniert WexApps'; $('mX').textContent = '';
-  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Strichliste, Stundentracker und WexUmzug.</p><h4>Für dich</h4><p>Oben siehst du, was ansteht: dein nächster Umzug, ein offener Betrag, neue Nachrichten. Ein Tipp führt direkt hin.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben. Wer mag, schaltet im Konto zusätzlich „Schwebende Knöpfe“ ein. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Einschalten im Konto unter „Schwebende Knöpfe“. Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf dein Profilbild: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>WexApps ist der Start für alle Wexhainer Apps. Mit einem Konto meldest du dich einmal an und öffnest von hier Getränke, Stundentracker und WexUmzug.</p><h4>Für dich</h4><p>Oben siehst du, was ansteht: dein nächster Umzug, ein offener Betrag, neue Nachrichten. Ein Tipp führt direkt hin.</p><h4>Apps öffnen und wechseln</h4><ul><li>Groß nach links oder rechts wischen: nächste bzw. vorige App.</li><li>Tippe auf eine Kachel – die App öffnet sich direkt hier.</li><li>Wechseln: über die Leiste oben. Wer mag, schaltet im Konto zusätzlich „Schwebende Knöpfe“ ein. Geöffnete Apps bleiben im Hintergrund erhalten.</li><li>Die Zurück-Taste führt zur vorigen App bzw. zum Start.</li></ul><h4>Mitglieder</h4><p>Über den Personen-Knopf oben suchst du andere Mitglieder, siehst ihr Bild und schreibst ihnen, wenn ihr beide den Chat habt. Ganz unten im Fenster kannst du dich selbst ausblenden.</p><h4>Nicht freigegeben?</h4><p>Apps, für die du noch nicht freigeschaltet bist, stehen unter „Weitere Apps“. Die Freigabe macht der Verein – danach erscheint die App automatisch.</p><h4>Schwebender Knopf</h4><p>Einschalten im Konto unter „Schwebende Knöpfe“. Tippen = Apps zeigen, ziehen = verschieben, in die Tonne ziehen = bis zum nächsten Öffnen ausblenden.</p><h4>Konto</h4><p>Tippe oben auf dein Profilbild: Darstellung, Effekte, Ansicht, Einhandmodus und Abmelden. Abmelden gilt für alle Wex-Apps.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
   $('acX').onclick = () => { $('modal').hidden = true; };
   $('modal').hidden = false;
 };
@@ -667,6 +667,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.29.4', ['Die Strichliste heißt hier jetzt „Getränke“ und hat wieder ihr richtiges Logo mit Bier und Strichliste.']],
   ['1.29.3', ['Link verschickt: In WhatsApp und Co. erscheint jetzt ein Vorschaubild mit kurzer Beschreibung.', 'Falsche Links führen auf eine eigene Seite mit Knopf zurück in die App.', 'Suchmaschinen wie Google werden gebeten, die App nicht anzuzeigen.']],
   ['1.29.2', ['Umleitung aus einer einzelnen App: Die Seite mit der Umleitungs-Wespe bleibt jetzt stehen, bis du auf „Weiter“ tippst.']],
   ['1.29.1', ['Benachrichtigungen: Beendet das Handy die Anmeldung, meldet sich WexApps sofort wieder an, auch wenn die App offen geblieben ist.']],
@@ -1082,7 +1083,7 @@ function insGuide() {
 }
 /* Umleitungs-Seite: erscheint, wenn jemand noch über eine einzelne App kommt (wex_via aus wexHubGo). Wespe mit Umleitungsschild und Anleitung.
    Ist WexApps schon installiert oder ging es um ein bestimmtes Ziel (Push angetippt), nur die Wespe ohne Anleitung. Die Seite bleibt immer stehen, bis man auf „Weiter“ tippt (nie von selbst schließen). Darunter lädt die App schon. */
-const VIAN = { sl: ['Die Strichliste', 'zur Strichliste'], st: ['Der Stundentracker', 'zum Stundentracker'], um: ['WexUmzug', 'zu WexUmzug'], ch: ['Der Chat', 'zum Chat'] }, viaN = a => VIAN[a.k] || [a.n, 'zu ' + a.n];
+const VIAN = { sl: ['Die Getränke-App', 'zur Getränke-App'], st: ['Der Stundentracker', 'zum Stundentracker'], um: ['WexUmzug', 'zu WexUmzug'], ch: ['Der Chat', 'zum Chat'] }, viaN = a => VIAN[a.k] || [a.n, 'zu ' + a.n];
 function viaShow() {
   const v = window.wexVia, a = v && APPS.find(x => x.k === v.k); if (!a || insApp() || $('viaM')) return;
   INS.t = 1;   // der allgemeine Hinweis kommt dann nicht noch zusätzlich
@@ -1319,8 +1320,8 @@ function forYou(mine) {
   if (on('sl')) {
     let o = null; try { o = JSON.parse(lsGet('wexdot_sl') || 'null'); } catch (e) {}
     const eur = o && o.u === me && o.open > 0.004 ? o.open.toFixed(2).replace('.', ',') + ' €' : '';
-    if (eur) row('sl', eur + ' offen', 'Strichliste', 'konto', 'todo');
-    const x = dotOf('sl').split(' · ').filter(t => t && !/ € offen$/.test(t)).join(' · '); if (x) row('sl', x, 'Strichliste', 'msg', 'todo');
+    if (eur) row('sl', eur + ' offen', 'Getränke', 'konto', 'todo');
+    const x = dotOf('sl').split(' · ').filter(t => t && !/ € offen$/.test(t)).join(' · '); if (x) row('sl', x, 'Getränke', 'msg', 'todo');
   }
   ['ch', 'st', 'adm'].forEach(k => { const t = on(k) && dotOf(k); if (t) row(k, t[0].toUpperCase() + t.slice(1), appBy(k).n, '', 'todo'); });
   return L;
@@ -1344,17 +1345,17 @@ function viewHome() {
 }
 function renderLogin(app) {
   app.innerHTML = `<div class="view">
-    <div class="hero"><h2>Anmelden</h2><p class="lead">Mit deinem Wexhainer Konto – demselben wie in Strichliste, Stundentracker und WexUmzug.</p></div>
+    <div class="hero"><h2>Anmelden</h2><p class="lead">Mit deinem Wexhainer Konto – demselben wie in Getränke, Stundentracker und WexUmzug.</p></div>
     <form class="card" id="login">
       <label for="aMail">E-Mail</label><input id="aMail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
       <label for="aPw">Passwort</label><div class="pw"><input id="aPw" type="password" autocomplete="current-password" required><button type="button" data-a="eye" aria-label="Passwort anzeigen">👁</button></div>
       <div class="btns"><button class="btn" type="submit">Anmelden</button></div>
       <div class="btns"><button class="btn sec" type="button" data-a="forgot">Passwort vergessen?</button></div>
-      <p class="mut" style="margin:12px 0 0;font-size:.85rem">Noch kein Konto? <a href="/wexhainis-strichliste/">Registriere dich in der Getränke-Strichliste</a>. Nach der Freischaltung kannst du dich hier anmelden.</p>
+      <p class="mut" style="margin:12px 0 0;font-size:.85rem">Noch kein Konto? <a href="/wexhainis-strichliste/">Registriere dich in der Getränke-App</a>. Nach der Freischaltung kannst du dich hier anmelden.</p>
     </form></div>`;
 }
 function renderGate(app) {
-  const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Strichliste an.'
+  const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Getränke-App an.'
     : S.me.deleted ? 'Dieses Konto wurde entfernt. Bitte melde dich beim Vorstand.'
     : S.me.pending ? 'Dein Konto wartet noch auf die Freischaltung durch den Verein. Danach erscheinen hier deine Apps.'
     : acctOk(S.me) && S.me.appsBlock ? 'Du bist für WexApps gesperrt. Deine anderen Wex-Apps kannst du direkt öffnen. Fragen? Wende dich an den Vorstand.'
@@ -1485,7 +1486,7 @@ function acctOpen(open) {
     <b class="lbl">Ansicht</b><small>Gilt für alle Wex-Apps auf diesem Handy.</small>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste und Rahmen, deutlich sichtbare Auswahl, keine Animationen.</small></span></label>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Nur das Wichtigste: die App-Kacheln ohne Erklärtexte. In den Apps sind Extras ausgeblendet.</small></span></label>
-    <label class="vrow"><input type="checkbox" class="wsw" id="vmMenu" ${menuNew() ? 'checked' : ''}><span><b>Menü unten</b><small>In Strichliste und Stundentracker. Aus: klassische Leiste oben.</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmMenu" ${menuNew() ? 'checked' : ''}><span><b>Menü unten</b><small>In Getränke und Stundentracker. Aus: klassische Leiste oben.</small></span></label>
     <label class="vrow">${wexFabSw()}<span><b>Schwebende Knöpfe</b><small>${WEX_FAB_T}</small></span></label>
     <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>

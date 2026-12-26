@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher)
-const VERSION = '1.29.3';
+const VERSION = '1.29.4';
 const CACHE = 'apps-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
 /* ---------- Push über WexApps (Server: functions/hub.js im Strichliste-Repo) ----------
    Für weitergeleitete Mitglieder kommen alle Nachrichten hier an. n.a = Kürzel der App (sl, std, um, ch): Symbol und Ziel beim Antippen. */
 const PAPP = {
-  sl: { k: 'sl', n: 'Strichliste', ic: '/wexhainis-strichliste/icons/icon-192.png', bd: '/wexhainis-strichliste/icons/badge-96.png' },
+  sl: { k: 'sl', n: 'Getränke', ic: '/wexhainis-strichliste/icons/icon-192.png', bd: '/wexhainis-strichliste/icons/badge-96.png' },
   std: { k: 'st', n: 'Stundentracker', ic: '/wexhainis-stundentracker/icon-192.png?v=5', bd: '/wexhainis-stundentracker/badge-96.png?v=1' },
   um: { k: 'um', n: 'WexUmzug', ic: '/wexhainis-umzug/icon-192.png?v=4', bd: '/wexhainis-strichliste/icons/badge-96.png' },
   ch: { k: 'ch', n: 'We(x) Chat', ic: '/wexhainis-chat/icon-192.png?v=1', bd: '/wexhainis-chat/badge-96.png?v=1' },
