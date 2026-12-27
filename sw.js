@@ -1,7 +1,7 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher)
-const VERSION = '1.34.1';
+const VERSION = '1.35.0';
 const CACHE = 'apps-v' + VERSION;
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './spotify-w.svg', './spotify-b.svg'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js', 'wex-weather.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
 // Firebase (versionierte Adresse, ändert sich nie) und Schriften: eigener Speicher, von WexUmzug, Chat und WexApps gemeinsam genutzt, übersteht Updates
 const FBC = 'wex-fb', LIBS = ['app', 'auth', 'firestore'].map(x => 'https://www.gstatic.com/firebasejs/13.4.0/firebase-' + x + '.js');
@@ -18,6 +18,7 @@ self.addEventListener('fetch', e => {
   }
   const core = u.origin === location.origin && u.pathname.startsWith('/wexhainis-stundentracker/core/');   // gemeinsame Bausteine immer frisch (sonst bis zu 10 Min. alter Stand)
   if (e.request.method !== 'GET' || u.origin !== location.origin || (!core && !u.pathname.startsWith(new URL('./', self.registration.scope).pathname))) return;
+  if (u.searchParams.has('code') && u.searchParams.has('state')) return;   // zurück von der Spotify-Anmeldung: Adresse mit Code nicht speichern
   e.respondWith(fetch(e.request, core ? { cache: 'no-cache' } : undefined).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); } return r; })
     .catch(() => caches.open(CACHE).then(c => c.match(e.request)).then(r => r || caches.match(e.request)).then(r => r || (e.request.mode === 'navigate' ? caches.open(CACHE).then(c => c.match('./index.html')) : null)).then(r => r || Response.error())));   // zuerst die eigene Kopie: andere Apps können ältere Bausteine haben
 });
