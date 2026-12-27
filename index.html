@@ -560,7 +560,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.36.0';
+const APP_VERSION = '1.37.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -680,6 +680,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.37.0', ['Musik: Wer Spotify steuern darf, trägt seine Spotify-E-Mail zum Freischalten jetzt direkt hier ein und sieht, ob die Freischaltung erledigt ist.']],
   ['1.36.0', ['Nachrichten vom Verein erscheinen jetzt groß in WexApps und stehen danach auf der Startseite zum Nachlesen.', 'Super-Admin: „Nachricht an alle“ gibt es jetzt hier auf der Startseite statt in der Getränke-App. Senden, sehen wer gelesen hat, zurückziehen.']],
   ['1.35.0', ['Neu auf der Startseite: Musik. Sind die Musikwünsche eingeschaltet, schlägst du Lieder vor und stimmst für andere ab, ganz ohne Spotify-Konto.', 'Für Freigegebene: Spotify direkt in WexApps steuern, Lieder suchen und Wünsche in die Warteschlange übernehmen.']],
   ['1.34.1', ['Super-Admin: Die neue Nachricht zu übernommenen Kindern öffnet die passende Familie in WexSuperAdmin.']],
@@ -922,7 +923,7 @@ function render() {
   const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
   if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
   insAuto(); pushAuto();
-  if (startHash) { let [k, ...rest] = startHash.split('?'); startHash = ''; if (k === 'bc') setTimeout(bcCardShow, 0);
+  if (startHash) { let [k, ...rest] = startHash.split('?'); startHash = ''; if (k === 'bc') setTimeout(bcCardShow, 0); if (k === 'mu') setTimeout(muCardShow, 0);
     const to = new URLSearchParams(rest.join('?')).get('go'), r = to ? hubRoute(k, to) : [k]; if (!r) k = ''; else if (r[0] !== k) { k = r[0]; rest = ['go=' + encodeURIComponent(r[1])]; }
     if (r && rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
     if (appBy(k) && canUse(appBy(k))) go(k); }
@@ -1623,10 +1624,11 @@ function musSync() {
   if (S.authKnown && !S.user && muLs(MUK)) muLs(MUK, null);   // abgemeldet: Spotify-Zugang vom Gerät löschen
   const me = S.user && S.meLoaded && S.supChecked && ready() ? S.user.uid : '';
   if (me !== muKey) {
-    muKey = me; muWK = ''; ['musC', 'musW'].forEach(stop); Object.assign(MU, { c: null, W: [], st: undefined, err: '', open: false, hold: 0 }); if (!me) return;
+    muKey = me; muWK = ''; ['musC', 'musW', 'musP'].forEach(stop); Object.assign(MU, { c: null, p: null, W: [], st: undefined, err: '', open: false, hold: 0 }); if (!me) return;
     const t = muLs(MUK); if (t && t.uid !== me) muLs(MUK, null);
     unsub.musC = F.onSnapshot(F.doc(db, 'config', 'appsmusik'), s => {
       MU.c = s.exists() ? s.data() : {}; const x = muLs(MUK); if (x && !s.metadata.fromCache && (!muCtl() || x.cid !== MU.c.cid)) muLs(MUK, null);
+      if (muCtl() && !unsub.musP) unsub.musP = F.onSnapshot(F.doc(db, 'musPriv', me), d => { MU.p = d.exists() ? d.data() : {}; render(); }, e => console.warn('Musik', e.code || e)); else if (!muCtl()) { stop('musP'); MU.p = null; }
       if (muRet && muCtl()) muBack(); render();
     }, e => console.warn('Musik', e.code || e));
   }
@@ -1684,7 +1686,7 @@ async function muApi(m, path, body) {
 const muLive = () => MU.open && !document.hidden && !S.cur && S.user && muCtl() && !!muTok();
 async function muPoll(now) {
   if (MU.busy || !muLive() || Date.now() < MU.hold || (!now && Date.now() - MU.t < (MU.st && MU.st.is_playing ? 4500 : 14000))) return; MU.busy = true;
-  try { const s = await muApi('GET', '/me/player?additional_types=track,episode'); MU.st = s; MU.err = ''; } catch (e) { MU.err = e.mu ? e.message : 'Keine Verbindung zu Spotify.'; if (!e.mu) console.warn('Musik', e); }
+  try { const s = await muApi('GET', '/me/player?additional_types=track,episode'); MU.st = s; MU.err = ''; muSay('ok'); } catch (e) { if (e.mu === 'reg' || e.mu === 'prem') muSay(e.mu); MU.err = e.mu ? e.message : 'Keine Verbindung zu Spotify.'; if (!e.mu) console.warn('Musik', e); }
   MU.t = Date.now(); MU.busy = false; muPaint();
 }
 setInterval(() => { muPoll(); const s = MU.st, b = $('muBar'); if (b && s && s.item && muLive()) b.style.width = muPct(s) + '%'; }, 1000);
@@ -1697,9 +1699,9 @@ const muLogo = '<img class="muLw" src="./spotify-w.svg" alt="Spotify" width="90"
 const muArt = it => (it.artists || []).map(a => a.name).join(', ') || (it.show && it.show.name) || '';
 const muTr = (it, big, x = '') => { const im = muImg(it, big), u = esc(muUrl((it.external_urls || {}).spotify)); return `<div class="muT${big ? ' big' : ''}"><a href="${u}" target="_blank" rel="noopener" aria-label="${esc(it.name)} auf Spotify öffnen">${im ? '<img src="' + esc(im) + '" alt="">' : '<i></i>'}</a><a class="muN" href="${u}" target="_blank" rel="noopener"><b>${esc(it.name)}</b><small>${it.explicit ? '<em title="Explicit" aria-label="Explicit">E</em> ' : ''}${esc(muArt(it))}</small></a>${x}</div>`; };
 function muPlayer() {
-  if (!muTok()) return '<p>Steuere Spotify direkt von hier, zum Beispiel für die Musik im Bus. Dafür brauchst du <b>Spotify Premium</b>.</p><div class="btns">' + muBt('login', 'Mit Spotify verbinden', '') + (muPend() ? muBt('code', 'Code einfügen') : '') + '</div>';
+  if (!muTok()) return '<p>Steuere Spotify direkt von hier, zum Beispiel für die Musik im Bus. Dafür brauchst du <b>Spotify Premium</b>.</p><div class="btns">' + muBt('login', 'Mit Spotify verbinden', '') + (muPend() ? muBt('code', 'Code einfügen') : '') + '</div>' + muMailH();
   const s = MU.st, it = s && s.item, d = s && s.device; let h = '';
-  if (MU.err) h += '<p class="fmHot">' + esc(MU.err) + '</p>';
+  if (MU.err) h += '<p class="fmHot">' + esc(MU.err) + '</p>' + muMailH();
   if (s === undefined && !MU.err) h += '<p class="mut">Verbinde mit Spotify …</p>';
   else if (it) h += muTr(it, true) + `<div class="muP"><i id="muBar" style="width:${muPct(s)}%"></i></div>`;
   else if (!MU.err) h += '<p class="mut">Gerade spielt nichts. Starte Spotify auf dem Handy oder wähle ein Gerät.</p>';
@@ -1727,6 +1729,11 @@ function muHome() {
   const sub = s ? 'Läuft: ' + esc(s.name) : n ? plural(n, 'Wunsch', 'Wünsche') : MU.c.wish === true ? 'Lieder wünschen und abstimmen' : 'Spotify steuern';
   return '<h3 class="hs">Musik</h3>' + `<details class="card fam" id="muCard" data-k="mus"${MU.open ? ' open' : ''}><summary><span class="fmIc" aria-hidden="true">${svg('M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z', 22)}</span><span class="fmH"><b>Musik</b><small>${sub}</small></span>${svg('M6 9l6 6 6-6', 18)}</summary><div class="fmB">${muBody()}</div></details>`;
 }
+function muCardShow() { let n = 0; if (S.cur) go(''); MU.open = true; (function at() { const c = $('muCard'); if (!c) { if (++n < 40) setTimeout(at, 200); return; } c.open = true; setTimeout(() => c.scrollIntoView({ block: 'start' }), 120); })(); }
+// Eigene Angaben zum Freischalten (musPriv/{uid}): Spotify-E-Mail für den Super-Admin, st = letztes Ergebnis nach dem Verbinden
+const muMine = d => F.setDoc(F.doc(db, 'musPriv', S.user.uid), Object.assign({ uid: S.user.uid, t: Date.now() }, d), { merge: true });
+function muSay(st) { if (!MU.p || MU.p.st === st) return; MU.p.st = st; muMine({ st, stT: Date.now() }).catch(e => console.warn('Musik-Status', e.code || e)); }
+function muMailH() { const p = MU.p; if (S.isSuper || !p || p.st === 'ok') return ''; return p.mail ? '<p class="mut">' + (p.okM === p.mail ? 'Du bist freigeschaltet mit ' : 'Wird noch freigeschaltet: ') + esc(p.mail) + '</p><div class="btns">' + muBt('mail', 'E-Mail ändern') + '</div>' : '<p>Zum Freischalten braucht der Super-Admin die E-Mail deines Spotify-Kontos.</p><div class="btns">' + muBt('mail', 'Spotify-E-Mail eintragen', '') + '</div>'; }
 function muPaint() { const p = $('muPl'); if (!p || MU.drag) return; const h = muPlayer(), k = h.replace(/width:[\d.]+%/, ''); if (p._h !== k) { p.innerHTML = h; p._h = k; } }
 document.addEventListener('toggle', e => { if (e.target.id === 'muCard' && e.target.isConnected && MU.open !== e.target.open) { MU.open = e.target.open; musSync(); if (MU.open) muPoll(true); } }, true);
 /* Fenster */
@@ -1763,6 +1770,7 @@ async function muAct(a, id, b) {
   try {
     if (a === 'copy') { try { await navigator.clipboard.writeText(MU.code); toast('Code kopiert'); } catch (e) { muDlg('Code', '<p>Halte den Code gedrückt und kopiere ihn.</p><textarea readonly rows="5">' + esc(MU.code) + '</textarea>'); } return; }
     if (a === 'login') return await muLogin();
+    if (a === 'mail') { const v = await askIn('Spotify-E-Mail', 'Die Adresse, mit der du bei Spotify angemeldet bist. Nur der Super-Admin sieht sie und trägt sie bei Spotify ein.', { label: 'E-Mail', max: 120, ok: 'Speichern' }); if (!v) return; const m = v.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return toast('Bitte eine gültige E-Mail-Adresse eingeben.'); if (await muW(() => muMine({ mail: m, st: '' }))) toast('Gespeichert. Der Super-Admin schaltet dich frei.'); return; }
     if (a === 'code') { const v = await askIn('Code einfügen', 'Den Code zeigt die Seite an, auf der du nach der Anmeldung bei Spotify gelandet bist.', { label: 'Code', max: 2000, ok: 'Verbinden' }); if (!v) return; const [c, st] = v.trim().split('~'); if (!st) throw muErr('Das ist nicht der richtige Code.'); return await muExch(c, st); }
     if (a === 'out') { if (!await ask('Spotify trennen?', 'Der Zugang wird von diesem Gerät gelöscht. Du kannst dich jederzeit neu verbinden.', 'Trennen', true)) return; muLs(MUK, null); MU.st = undefined; MU.err = ''; render(); return toast('Getrennt'); }
     if (a === 'play' || a === 'pause' || a === 'next' || a === 'prev') {
