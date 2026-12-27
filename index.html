@@ -298,6 +298,8 @@ details.fam{padding:0}details.fam>summary{display:flex;align-items:center;gap:12
 .muF{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:6px 0}.muF img{flex:none}.muF a,.muF button{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--mu);text-decoration:underline;cursor:pointer}.muF button{margin-left:auto}:root[data-theme=dark] .muLb,:root:not([data-theme=dark]) .muLw{display:none}
 #muCard h4{margin:16px 0 6px;font-size:1rem}.muS{display:flex;align-items:center;min-height:44px;margin:0 0 6px;font-weight:400}.muW{padding:10px 0;border-top:1px solid var(--line)}.muW .btns{margin-top:8px}.muWt{display:flex;align-items:center;gap:12px}.muWt>span{flex:1;min-width:0;overflow-wrap:anywhere}.muWt b,.muWt small{display:block}.muWt small{color:var(--mu);font-size:.86rem}.muVo{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;min-width:60px;justify-content:center;border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.muVo.on{background:var(--wy);border-color:var(--wy);color:#141414}
 .modal .muT .btn{flex:none;width:48px;padding:0;font-size:1.25rem}.muD{flex:1 1 100%;min-width:0}.muD textarea{width:100%;box-sizing:border-box;font-size:16px}.muG{display:block;width:100%;margin:0 0 8px;overflow-wrap:anywhere}.muG[aria-current]{border-color:var(--wy)}
+#mX{white-space:pre-line}#bcOv{position:fixed;inset:0;z-index:75;background:rgb(0 0 0 / .6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}#bcOv .card{width:100%;max-width:440px;max-height:100%;overflow:auto;margin:0;background:var(--dlg);padding:20px 18px 16px;box-sizing:border-box;border:2px solid var(--ink);border-top:6px solid var(--wy)}#bcOv h3{margin:6px 0 0;overflow-wrap:anywhere}#bcOv small{color:var(--mu)}#bcOv .btns .btn{width:100%}.bcT{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+details.bcM{padding:0}.bcM>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;margin:0;color:var(--ink)}.bcM>summary span{flex:1;min-width:0;overflow-wrap:anywhere}.bcM summary b,.bcM summary small{display:block}.bcM summary small{color:var(--mu);font-size:.86rem;font-weight:400;margin-top:2px}.bcM[open]>summary>svg{transform:rotate(180deg)}.bcM>p,.bcM>.mut{margin:0;padding:0 14px 12px;display:block}.bcR .fmT b{overflow-wrap:anywhere}.bcC{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.muD select,.muD textarea{width:100%;box-sizing:border-box}
 .insC{display:flex;align-items:center;gap:12px}.insC span{flex:1;min-width:0}.insC b,.insC small{display:block}.insC .btn{flex:none}
 #frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* App im Rahmen hat selbst den Home-Balken-Abstand (frsab) → hier keinen zweiten; Tastatur in der App offen (frkb) → Kachel-Knopf weg */
@@ -558,7 +560,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.36.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -678,6 +680,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.36.0', ['Nachrichten vom Verein erscheinen jetzt groß in WexApps und stehen danach auf der Startseite zum Nachlesen.', 'Super-Admin: „Nachricht an alle“ gibt es jetzt hier auf der Startseite statt in der Getränke-App. Senden, sehen wer gelesen hat, zurückziehen.']],
   ['1.35.0', ['Neu auf der Startseite: Musik. Sind die Musikwünsche eingeschaltet, schlägst du Lieder vor und stimmst für andere ab, ganz ohne Spotify-Konto.', 'Für Freigegebene: Spotify direkt in WexApps steuern, Lieder suchen und Wünsche in die Warteschlange übernehmen.']],
   ['1.34.1', ['Super-Admin: Die neue Nachricht zu übernommenen Kindern öffnet die passende Familie in WexSuperAdmin.']],
   ['1.34.0', ['Familie: Steht dein Kind schon ohne Konto auf einer Umzugsliste, findest du es jetzt bei „+ Kind ohne Konto“ über die Suche. Die Anmeldungen gehen auf dein Kind über.']],
@@ -905,7 +908,7 @@ function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.use
 
 /* ---------- Anzeige ---------- */
 function render() {
-  appBadge(); if (S.user && S.meLoaded) dotSync(); famSync(); musSync(); if (!S.user || (S.meLoaded && S.supChecked)) dsSync();
+  appBadge(); if (S.user && S.meLoaded) dotSync(); famSync(); musSync(); bcSync(); if (!S.user || (S.meLoaded && S.supChecked)) dsSync();
   const app = $('app');
   whoRender();
   if (F === undefined) return;
@@ -919,7 +922,7 @@ function render() {
   const draw = () => { app.innerHTML = '<div class="view">' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + viewHome() + '</div>'; app.dataset.v = 'home'; };
   if (window.wexKeepUI) wexKeepUI(app, draw, 'home'); else draw();
   insAuto(); pushAuto();
-  if (startHash) { let [k, ...rest] = startHash.split('?'); startHash = '';
+  if (startHash) { let [k, ...rest] = startHash.split('?'); startHash = ''; if (k === 'bc') setTimeout(bcCardShow, 0);
     const to = new URLSearchParams(rest.join('?')).get('go'), r = to ? hubRoute(k, to) : [k]; if (!r) k = ''; else if (r[0] !== k) { k = r[0]; rest = ['go=' + encodeURIComponent(r[1])]; }
     if (r && rest.length) FRQ[k] = '?' + rest.join('?');   // Weiterleitung aus einer App (wexHubGo): #st?go=… öffnet die App mit diesem Ziel
     if (appBy(k) && canUse(appBy(k))) go(k); }
@@ -1288,6 +1291,7 @@ function pushSeen() {
 // (oder ohne Zugang zur Strichliste) zeigt WexApps selbst. Rückgabe null = schon erledigt
 function hubRoute(k, to) {
   if (k === 'sl' && S.isSuper && /^admin:(reg|fam)/.test(to)) return ['adm', to.slice(6)];
+  if (k === 'sl' && /^bc(:|$)/.test(to)) { go(''); return null; }   // Nachricht vom Verein: erscheint auf der Startseite
   if (k === 'sl' && /^fam(:|$)/.test(to)) { famShow(); return null; }   // Familie liegt in WexApps auf der Startseite
   if (k === 'sl' && /^mymsg/.test(to) && FB_UI && (to === 'mymsg:hub' || !canUse(appBy('sl')))) { go(''); setTimeout(() => FB_UI.open('mine'), 400); return null; }
   return [k, to];
@@ -1511,6 +1515,97 @@ async function famAct(a, id, el) {
   } catch (e) { famTell(e); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b || b.disabled) return; b.disabled = true; Promise.resolve(famAct(b.dataset.fam, b.dataset.id || '', b)).finally(() => { b.disabled = false; }); });
+/* ---------- Nachrichten vom Super-Admin (und Vorstand): an alle, an Admins und Vorstand oder an einzelne ----------
+   bcmsg/{id} = { title, text, to: 'all'|'staff'|'list', uids, until (ms, 0 = bis zum Zurückziehen), t, by, byName, byRole }, gelesen: bcread/{id_uid}.
+   Verwaltet wird nur hier (Karte „Nachricht an alle“, nur Super-Admin). Mitglieder sehen neue Nachrichten groß im Vordergrund und danach auf der Startseite.
+   Die Getränke-App zeigt sie weiter an, eingebettet aber nicht (wexBcHub). Gelesen-Liste gemeinsam: localStorage strichliste_bcseen. */
+const BC = { m: {}, read: [], users: null, open: false, chk: new Set(), dr: null }; let bcKey = '', bcRK = ''; window.wexBcHub = true;
+const BC_DUR = [[1, '1 Tag'], [3, '3 Tage'], [7, '7 Tage'], [30, '30 Tage'], [0, 'bis ich sie zurückziehe']], BC_SEEN = 'strichliste_bcseen';
+const bcSeen = () => { try { return JSON.parse(localStorage.getItem(BC_SEEN) || '[]'); } catch (e) { return []; } }, bcSeenAdd = id => { const L = bcSeen(); if (!L.includes(id)) try { localStorage.setItem(BC_SEEN, JSON.stringify(L.concat(id).slice(-60))); } catch (e) {} };
+const bcStaff = () => !!(S.me && !S.me.slBlock && ['admin', 'vorstand'].includes(S.me.role)), bcAct = b => !!(b && b.text && (!b.until || Date.now() < b.until));
+const bcAll = () => Object.values(BC.m).filter(bcAct).sort((a, b) => b.t - a.t), bcForMe = b => b.by !== S.user.uid && (b.to === 'all' || (b.to === 'staff' && bcStaff()) || (b.to === 'list' && (b.uids || []).includes(S.user.uid)));
+const bcWhen = t => new Date(t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }), bcFrom = b => (S.isSuper ? b.byName : famNm(b.by, b.byName)) + ' (' + (b.byRole || 'Super-Admin') + ')';
+function bcSync() {
+  const me = S.user && S.meLoaded && S.supChecked && ready() ? S.user.uid : '', key = me ? me + (S.isSuper ? 's' : bcStaff() ? 'a' : 'm') : '';
+  if (key !== bcKey) {
+    bcKey = key; bcRK = ''; ['bcAll', 'bcStaff', 'bcMine', 'bcRead'].forEach(stop); Object.assign(BC, { m: {}, read: [], users: null, open: false }); BC.chk.clear(); if ($('bcOv')) $('bcOv').remove(); if (!me) return;
+    const C = F.collection(db, 'bcmsg'), L = (k, q) => { unsub[k] = F.onSnapshot(q, s => { Object.keys(BC.m).forEach(i => { if (BC.m[i]._q === k) delete BC.m[i]; }); s.docs.forEach(d => { BC.m[d.id] = Object.assign({}, d.data(), { id: d.id, _q: k }); }); bcShow(); render(); }, e => console.warn('Nachrichten', k, e.code || e)); };
+    if (S.isSuper) L('bcAll', C); else { L('bcAll', F.query(C, F.where('to', '==', 'all'))); if (bcStaff()) L('bcStaff', F.query(C, F.where('to', '==', 'staff'))); L('bcMine', F.query(C, F.where('uids', 'array-contains', me))); }
+  }
+  // Wer hat gelesen: nur bei offener Karte laden
+  const ids = me && S.isSuper && BC.open ? bcAll().map(b => b.id).slice(0, 30) : [], rk = ids.join();
+  if (rk !== bcRK) { bcRK = rk; stop('bcRead'); BC.read = []; if (rk) unsub.bcRead = F.onSnapshot(F.query(F.collection(db, 'bcread'), F.where('bc', 'in', ids)), s => { BC.read = s.docs.map(d => d.data()); render(); }, e => console.warn('Gelesen', e.code || e)); }
+  if (me && S.isSuper && BC.open && !BC.users) bcUsers();
+}
+async function bcUsers() {
+  if (!BC.users) { BC.users = {}; try { (await F.getDocs(F.collection(db, 'users'))).docs.forEach(d => { BC.users[d.id] = d.data(); }); } catch (e) { BC.users = null; console.warn('Personen', e); } render(); } return BC.users || {};
+}
+// Große Anzeige, bis „Gelesen“ getippt wird – auch über einer geöffneten App
+function bcShow(force) {
+  if (!S.user) return; const seen = bcSeen(), ov = $('bcOv'), b = force ? BC.m[force] : bcAll().reverse().find(x => bcForMe(x) && !seen.includes(x.id));
+  if (!b) { if (ov && !ov.dataset.force) ov.remove(); return; } if (ov && ov.dataset.id === b.id) return;
+  if (!force && !BC.chk.has(b.id) && !window.__DEMO) {   // schon auf einem anderen Gerät gelesen?
+    BC.chk.add(b.id); F.getDoc(F.doc(db, 'bcread', b.id + '_' + S.user.uid)).then(d => { if (d.exists()) bcSeenAdd(b.id); }, () => {}).finally(() => { BC.chk.add('ok' + b.id); bcShow(); render(); }); return;
+  }
+  if (!force && !BC.chk.has('ok' + b.id) && !window.__DEMO) return;
+  if (document.querySelector('#wexIntro')) return void setTimeout(() => bcShow(force), 1500);
+  if (ov) ov.remove(); const el = document.createElement('div'); el.id = 'bcOv'; el.dataset.id = b.id; if (force) el.dataset.force = '1'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bcOvT');
+  el.innerHTML = `<div class="card"><small id="bcOvT">${b.to === 'list' ? 'Persönliche Nachricht von ' : 'Nachricht von '}${esc(bcFrom(b))}</small>${b.title ? '<h3>' + esc(b.title) + '</h3>' : ''}<p class="bcT">${esc(b.text)}</p><small>${bcWhen(b.t)} Uhr</small><div class="btns"><button type="button" class="btn" data-bc="${force ? 'zu' : 'read'}" data-id="${esc(b.id)}">${force ? 'Schließen' : 'Gelesen'}</button></div></div>`;
+  document.body.append(el); el.querySelector('button').focus({ preventScroll: true }); if (!force) hap(30);
+}
+addEventListener('storage', e => { if (e.key === BC_SEEN && S.user) { bcShow(); render(); } });
+// Startseite: noch gültige Nachrichten zum Nachlesen (alle) und Verwaltung (Super-Admin)
+function bcMineH() {
+  const L = bcAll().filter(bcForMe); if (!L.length) return ''; const seen = bcSeen();
+  return '<h3 class="hs">Nachrichten</h3>' + L.map(b => `<details class="card bcM" data-k="bcm${esc(b.id)}"><summary><span><b>${esc(b.title || b.text.slice(0, 60) + (b.text.length > 60 ? '…' : ''))}</b><small>${seen.includes(b.id) ? '' : 'Neu · '}${esc(bcFrom(b))} · ${bcWhen(b.t)}</small></span>${svg('M6 9l6 6 6-6', 18)}</summary><p class="bcT">${esc(b.text)}</p>${b.until ? '<small class="mut">Sichtbar bis ' + bcWhen(b.until) + '</small>' : ''}</details>`).join('');
+}
+const bcOkU = u => u && !u.deleted && !u.pending && !u.blocked && ((!u.slBlock && !u.slGone) || (u.apps === true && !u.appsBlock)), bcNm = u => ((BC.users || {})[u] || {}).name || 'Unbekannt';
+const bcAud = b => b.to === 'list' ? (b.uids || []) : Object.keys(BC.users || {}).filter(k => k !== b.by && bcOkU(BC.users[k]) && (b.to !== 'staff' || (['admin', 'vorstand'].includes(BC.users[k].role) && !BC.users[k].slBlock)));
+const bcTo = b => b.to === 'staff' ? 'Admins und Vorstand' : b.to === 'list' ? (b.uids || []).length === 1 ? bcNm(b.uids[0]) : plural((b.uids || []).length, 'Mitglied', 'Mitglieder') : 'alle Mitglieder';
+function bcAdm() {
+  if (!S.isSuper) return ''; const L = bcAll();
+  const row = b => { const A = bcAud(b), R = BC.read.filter(r => r.bc === b.id).sort((x, y) => x.t - y.t), un = BC.users ? A.filter(u => !R.some(r => r.uid === u)).map(bcNm).sort((x, y) => x.localeCompare(y, 'de')) : [];
+    return `<div class="fmr bcR" data-b="${esc(b.id)}"><div class="fmT"><b>${esc(b.title || b.text.slice(0, 60) + (b.text.length > 60 ? '…' : ''))}</b></div><small>an ${esc(bcTo(b))} · ${bcWhen(b.t)} · ${b.until ? 'sichtbar bis ' + bcWhen(b.until) : 'bis zum Zurückziehen'}${b.by !== S.user.uid ? ' · von ' + esc(bcFrom(b)) : ''}</small>` +
+      (BC.users ? `<details class="fmD" data-k="bcr${esc(b.id)}"><summary>Gelesen: ${R.length} von ${Math.max(A.length, R.length)}</summary>${R.map(r => `<div><b>${esc(r.name || bcNm(r.uid))}</b> <small>${bcWhen(r.t)}</small></div>`).join('') || '<div>Noch niemand.</div>'}${un.length ? '<div><b>Noch nicht gelesen</b><small>' + un.map(esc).join(', ') + '</small></div>' : ''}</details>` : '') +
+      `<div class="btns"><button type="button" class="btn sec sm" data-bc="prev" data-id="${esc(b.id)}">Vorschau</button><button type="button" class="btn dng sm" data-bc="stop" data-id="${esc(b.id)}">Zurückziehen</button></div></div>`; };
+  return `<details class="card fam" id="bcCard" data-k="bc"${BC.open ? ' open' : ''}><summary><span class="fmIc" aria-hidden="true">${svg('M4 10v4h3l6 4V6L7 10zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11', 22)}</span><span class="fmH"><b>Nachricht an alle</b><small>${L.length ? plural(L.length, 'Nachricht aktiv', 'Nachrichten aktiv') : 'Mitglieder informieren'}</small></span>${svg('M6 9l6 6 6-6', 18)}</summary><div class="fmB"><div class="btns"><button type="button" class="btn sm" data-bc="new">Neue Nachricht</button></div>${L.map(row).join('')}<p class="mut fmI">Erscheint groß im Vordergrund, sobald jemand WexApps oder die Getränke-App öffnet, bis „Gelesen“ getippt wird. Dazu kommt eine Push-Nachricht.</p></div></details>`;
+}
+document.addEventListener('toggle', e => { if (e.target.id === 'bcCard' && e.target.isConnected && BC.open !== e.target.open) { BC.open = e.target.open; bcSync(); render(); } }, true);
+function bcCardShow() { if (!S.isSuper) return; if (S.cur) go(''); BC.open = true; render(); let n = 0; (function at() { const c = $('bcCard'); if (!c) { if (++n < 20) setTimeout(at, 200); return; } c.open = true; setTimeout(() => c.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }), 120); })(); }
+function bcNew() {
+  const d = BC.dr = BC.dr || { to: 'all', uids: [], title: '', text: '', dur: 3 }, opt = (L, c) => L.map(([v, t]) => `<option value="${v}"${v === c ? ' selected' : ''}>${t}</option>`).join('');
+  $('mT').textContent = 'Neue Nachricht'; $('mX').textContent = '';
+  const keep = () => { if ($('bcX')) { d.title = $('bcTi').value; d.text = $('bcX').value; d.dur = +$('bcDu').value; } };
+  const draw = () => {
+    const U = BC.users || {};
+    $('mB').innerHTML = `<form id="inF" class="muD"><label for="bcTo">An</label><select id="bcTo">${opt([['all', 'alle Mitglieder'], ['staff', 'nur Admins und Vorstand'], ['list', 'einzelne Mitglieder']], d.to)}</select>` +
+      (d.to === 'list' ? `<div class="bcC">${d.uids.map(u => `<button type="button" class="btn sec sm" data-bcrm="${esc(u)}" aria-label="${esc(bcNm(u))} entfernen">${esc(bcNm(u))} ✕</button>`).join('')}</div><select id="bcAdd" aria-label="Mitglied hinzufügen"><option value="">Mitglied hinzufügen …</option>${Object.keys(U).filter(k => bcOkU(U[k]) && k !== S.user.uid && !d.uids.includes(k)).sort((a, b) => bcNm(a).localeCompare(bcNm(b), 'de')).map(k => `<option value="${esc(k)}">${esc(bcNm(k))}</option>`).join('')}</select>` : '') +
+      `<label for="bcTi">Überschrift (optional)</label><input id="bcTi" maxlength="60" autocomplete="off" value="${esc(d.title)}"><label for="bcX">Nachricht</label><textarea id="bcX" maxlength="500" rows="4">${esc(d.text)}</textarea><label for="bcDu">Sichtbar</label><select id="bcDu">${opt(BC_DUR, d.dur)}</select><div class="btns"><button type="button" class="btn sec" id="inX">Abbrechen</button><button type="submit" class="btn">Senden</button></div></form>`;
+    $('inX').onclick = () => { keep(); $('modal').hidden = true; };
+    $('bcTo').onchange = async ev => { keep(); d.to = ev.target.value; if (d.to === 'list') await bcUsers(); if (!$('modal').hidden && $('bcTo')) draw(); };
+    if ($('bcAdd')) $('bcAdd').onchange = ev => { keep(); if (ev.target.value) d.uids.push(ev.target.value); draw(); };
+    $('mB').querySelectorAll('[data-bcrm]').forEach(b => { b.onclick = () => { keep(); d.uids = d.uids.filter(u => u !== b.dataset.bcrm); draw(); }; });
+    $('inF').onsubmit = async ev => {
+      ev.preventDefault(); keep(); const title = d.title.trim(), text = d.text.trim(), uids = d.to === 'list' ? d.uids.slice() : [];
+      if (!text) return toast('Bitte eine Nachricht eingeben.'); if (d.to === 'list' && !uids.length) return toast('Bitte mindestens ein Mitglied wählen.');
+      const who = bcTo({ to: d.to, uids }); if (!await ask('An ' + who + ' senden?', (title ? title + '\n' : '') + text, 'Senden')) return bcNew();
+      const now = Date.now(), id = 'bc' + now.toString(36), bad = e => { console.error('Nachricht', e); toast('Fehler: ' + errMsg(e)); };
+      try { const r = await wexSend(() => F.setDoc(F.doc(db, 'bcmsg', id), { title, text, to: d.to, uids, until: d.dur ? now + d.dur * 864e5 : 0, t: now, by: S.user.uid, byName: myName().slice(0, 40), byRole: 'Super-Admin' }), bad); logP('sendet eine Nachricht an ' + who + ': ' + (title ? title + ' – ' : '') + text.slice(0, 180)); BC.dr = null; toast(r === 'q' ? 'Gespeichert – wird gesendet, sobald du online bist.' : 'Nachricht gesendet'); } catch (e) { bad(e); }
+    };
+  };
+  draw(); $('modal').hidden = false;
+}
+document.addEventListener('click', async e => {
+  const x = e.target.closest('[data-bc]'); if (!x) return; const a = x.dataset.bc, id = x.dataset.id, b = BC.m[id];
+  if (a === 'zu') return void $('bcOv').remove();
+  if (a === 'read') { bcSeenAdd(id); $('bcOv').remove(); if (!window.__DEMO) F.setDoc(F.doc(db, 'bcread', id + '_' + S.user.uid), { bc: id, uid: S.user.uid, name: myName(), t: Date.now() }).catch(() => {}); setTimeout(bcShow, 300); return render(); }
+  if (a === 'new') return bcNew(); if (a === 'prev') return bcShow(id);
+  if (a === 'stop' && b) {
+    if (!await ask('Nachricht zurückziehen?', 'Sie verschwindet bei allen. Wer sie noch nicht gelesen hat, bekommt sie nicht mehr.', 'Zurückziehen', true)) return;
+    const r = document.querySelector('.bcR[data-b="' + CSS.escape(id) + '"] .fmT'); if (r && window.binFly) binFly(r); const R = BC.read.filter(q => q.bc === id);
+    try { await wexSend(() => { const wb = F.writeBatch(db); wb.delete(F.doc(db, 'bcmsg', id)); R.slice(0, 450).forEach(q => wb.delete(F.doc(db, 'bcread', q.bc + '_' + q.uid))); return wb.commit(); }, er => toast('Fehler: ' + errMsg(er))); logP('zieht eine Nachricht zurück: ' + (b.title || b.text).slice(0, 80)); toast('Zurückgezogen'); } catch (er) { console.error('Nachricht', er); toast('Fehler: ' + errMsg(er)); }
+  }
+});
 /* ---------- Musik: Spotify-Fernbedienung (nur Freigegebene) und Musikwünsche (alle) ----------
    config/appsmusik = { cid: Client-ID der Spotify-App (öffentlich, kein Geheimnis), u: [bis zu 5 uids], wish: Wünsche an }. cid und u setzt nur der Super-Admin.
    Anmeldung bei Spotify mit PKCE, ganz ohne Server. Der Zugang liegt nur in localStorage dieses Geräts (MUK), nie in der Datenbank oder in Backups.
@@ -1523,7 +1618,7 @@ const muMgr = () => !!(S.user && MU.c && (S.isSuper || ((MU.c.u || []).includes(
 const muCtl = () => muMgr() && !!MU.c.cid, muTok = () => { const t = muLs(MUK); return t && S.user && t.uid === S.user.uid && MU.c && t.cid === MU.c.cid ? t : null; };
 const muPend = () => { const p = muLs(MUV); return p && Date.now() - p.t < 9e5 ? p : null; };
 const muErr = (m, c) => Object.assign(new Error(m), { mu: c || 1 });
-const muTell = e => { if (!e || !e.mu) console.error('Musik', e); toast('Fehler: ' + (e && e.mu ? e.message : e instanceof TypeError ? 'Keine Verbindung zu Spotify.' : errMsg(e))); };
+const muTell = e => { if (e && e.mu) return toast(e.message); console.error('Musik', e); toast('Fehler: ' + (e instanceof TypeError ? 'Keine Verbindung zu Spotify.' : errMsg(e))); };
 function musSync() {
   if (S.authKnown && !S.user && muLs(MUK)) muLs(MUK, null);   // abgemeldet: Spotify-Zugang vom Gerät löschen
   const me = S.user && S.meLoaded && S.supChecked && ready() ? S.user.uid : '';
@@ -1560,7 +1655,7 @@ async function muExch(code, st) {
 function muBack() {   // zurück von Spotify, Anmeldung auf diesem Gerät begonnen
   const r = muRet; muRet = null; MU.open = true;
   setTimeout(() => { const c = $('muCard'); if (c) c.scrollIntoView({ block: 'center' }); }, 300);
-  if (r.error || !r.code) { muLs(MUV, null); toast('Fehler: Spotify wurde nicht verbunden.'); return; }
+  if (r.error || !r.code) { muLs(MUV, null); toast('Spotify wurde nicht verbunden.'); return; }
   muExch(r.code, r.state).catch(muTell);
 }
 if (muRet && !(muPend() && muPend().st === muRet.state)) {   // andere Umgebung (z. B. Safari statt installierter App): Code zum Mitnehmen
@@ -1582,7 +1677,7 @@ async function muApi(m, path, body) {
   if (r.ok) return j; const g = String((j && j.error && (j.error.reason || j.error.message)) || tx || '');
   if (r.status === 401) { muLs(MUK, null); render(); throw muErr('Bitte neu mit Spotify verbinden.', 'login'); }
   if (r.status === 429) { MU.hold = Date.now() + (+r.headers.get('Retry-After') || 30) * 1000; throw muErr('Spotify macht kurz Pause. Bitte gleich nochmal versuchen.', 'hold'); }
-  if (r.status === 403) throw /regist|dashboard/i.test(g) ? muErr('Dein Spotify-Konto ist für die Fernbedienung noch nicht eingetragen (Spotify-Entwicklerseite, User Management).', 'reg') : /premium/i.test(g) ? muErr('Zum Steuern brauchst du Spotify Premium.', 'prem') : muErr('Das geht bei diesem Titel oder Gerät gerade nicht.');
+  if (r.status === 403) throw /regist|dashboard/i.test(g) ? muErr('Dein Spotify-Konto ist für die Fernbedienung noch nicht eingetragen (Spotify-Entwicklerseite, User Management).', 'reg') : /premium/i.test(g) ? muErr('Nicht möglich: Zum Steuern brauchst du Spotify Premium.', 'prem') : muErr('Das geht bei diesem Titel oder Gerät gerade nicht.');
   if (r.status === 404) throw muErr('Kein Gerät spielt gerade. Öffne Spotify oder wähle ein Gerät.', 'dev'); throw muErr('Spotify antwortet nicht (' + r.status + '). Bitte später nochmal versuchen.');
 }
 /* Stand holen: nur solange die Karte offen und sichtbar ist */
@@ -1703,9 +1798,9 @@ function viewHome() {
   if (mine.length) h += '<h3 class="hs">Für dich</h3>' + (L.length ? '<div class="card fy">' + L.map(x => '<button type="button" data-fy="' + x.k + '" data-to="' + esc(x.go) + '"><img src="' + appBy(x.k).ic + '" alt="" width="40" height="40"><span><b>' + esc(x.t) + '</b><small class="' + x.c + '">' + esc(x.sub) + '</small></span>' + svg('M9 6l6 6-6 6', 18) + '</button>').join('') + '</div>'
     : famInvH() ? '' : '<div class="card fy0"><b>Alles erledigt</b><small class="mut">Gerade wartet nichts auf dich.</small></div>');
   h = h.replace('<h3 class="hs">Für dich</h3>', m => m + famInvH());
-  h += '<h3 class="hs">Apps</h3>' + (mine.length ? '<div class="tiles">' + mine.map(a => { const d = dotOf(a.k); return '<a class="app tl" href="' + a.url + '" data-app="' + a.k + '"' + (d ? ' aria-label="' + esc(a.n + ': ' + d) + '"' : '') + '><span class="ti"><img class="aic" src="' + a.ic + '" alt="" width="60" height="60">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span><b>' + esc(a.n).replace('Super', '<wbr>Super') + '</b></a>'; }).join('') +
+  h += bcMineH() + '<h3 class="hs">Apps</h3>' + (mine.length ? '<div class="tiles">' + mine.map(a => { const d = dotOf(a.k); return '<a class="app tl" href="' + a.url + '" data-app="' + a.k + '"' + (d ? ' aria-label="' + esc(a.n + ': ' + d) + '"' : '') + '><span class="ti"><img class="aic" src="' + a.ic + '" alt="" width="60" height="60">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span><b>' + esc(a.n).replace('Super', '<wbr>Super') + '</b></a>'; }).join('') +
     '<button type="button" class="tl" data-wexpeople><span class="ti"><span class="aic tp">' + svg('M16 19v-1.5a3.5 3.5 0 00-3.5-3.5h-5A3.5 3.5 0 004 17.500V19M10 11a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400M20 19v-1.500a3.500 3.500 0 00-2.500-3.300M15.500 4.900a3.200 3.200 0 010 5.900', 30) + '</span></span><b>Mitglieder</b></button></div>' : '<div class="empty">Für dich ist noch keine App freigegeben.</div>');
-  h += famHome() + muHome(); let t = '';
+  h += bcAdm() + famHome() + muHome(); let t = '';
   if (PV && PV.todo().length) t += '<div class="card insC"><span><b>Datenschutz bestätigen</b><small class="mut">' + (S.me && S.me.dsgvo ? 'Neu für: ' + PV.todo().map(k => esc(wexPriv.APPS[k].n)).join(', ') : 'Was die Apps speichern und wer es sieht.') + '</small></span><button type="button" class="btn sm" data-wexpriv>Lesen</button></div>';
   if (S.me && !mnrOf()) t += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
   if (!insNeed() && pushRoute() && pushSupported() && Notification.permission === 'default') t += '<div class="card insC"><span><b>Benachrichtigungen einschalten</b><small class="mut">Dann kommen alle Nachrichten der Wex-Apps hierher.</small></span><button type="button" class="btn sm" data-push="on">Einschalten</button></div>';
@@ -1769,10 +1864,10 @@ function welcomeAnim() {
    Profilbild avatars/{uid}, Mitgliedsnummer/Löschantrag users/{uid}.mnr/.delreq, Passwort über Firebase Auth. */
 const mnrOf = () => { const n = S.me && S.me.mnr; return Number.isInteger(n) && n > 0 ? n : 0; };
 const logP = t => { try { const id = F.doc(F.collection(db, 'log')); F.setDoc(id, { t: Date.now(), date: new Date().toLocaleDateString('sv-SE'), uid: S.user.uid, who: String(myName() || S.user.email || '').slice(0, 40), type: 'person', text: t }).catch(e => console.warn('Protokoll', e)); } catch (e) {} };
-// Aus den eingebetteten Apps (wexAcctGo): 'ds' = Datenschutz, 'fb:{App}' = Kontakt & Feedback, 'fam' = Familie, sonst Bereich in „Mein Konto“
+// Aus den eingebetteten Apps (wexAcctGo): 'ds' = Datenschutz, 'fb:{App}' = Kontakt & Feedback, 'fam' = Familie, 'bc' = Nachricht an alle (Super-Admin), sonst Bereich in „Mein Konto“
 window.wexAcctOpen = sub => {
   if (S.cur) go('');
-  if (sub === 'fam') return famShow();
+  if (sub === 'fam') return famShow(); if (sub === 'bc') return bcCardShow();
   if (sub === 'ds') { dsSync(); return PV && PV.open(); }
   if (/^fb/.test(sub || '')) return FB_UI && FB_UI.open(sub);
   acctOpen(sub);
