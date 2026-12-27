@@ -550,7 +550,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.30.0';
+const APP_VERSION = '1.30.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -670,6 +670,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.30.1', ['Leiste oben: Die geöffnete App rutscht immer ins Bild, auch wenn nicht alle Apps nebeneinander passen.']],
   ['1.30.0', ['Neu: WexShop, der Shop für Mitglieder. Wer freigegeben ist, öffnet ihn hier; Punkt und „Für dich“ zeigen abholbereite Bestellungen und offene Überweisungen, Shop-Admins neue Bestellungen.']],
   ['1.29.4', ['Die Strichliste heißt hier jetzt „Getränke“ und hat wieder ihr richtiges Logo mit Bier und Strichliste.']],
   ['1.29.3', ['Link verschickt: In WhatsApp und Co. erscheint jetzt ein Vorschaubild mit kurzer Beschreibung.', 'Falsche Links führen auf eine eigene Seite mit Knopf zurück in die App.', 'Suchmaschinen wie Google werden gebeten, die App nicht anzuzeigen.']],
@@ -985,6 +986,8 @@ function frSync() {
     const html = '<button type="button" data-go="" class="' + (S.cur ? '' : 'on') + '"' + (S.cur ? '' : ' aria-current="page"') + '><img src="./icon-192.png?v=2" alt="">Start</button>' +
       mine.map(a => { const d = dotOf(a.k); return '<button type="button" data-go="' + a.k + '" class="' + (S.cur === a.k ? 'on' : '') + '"' + (S.cur === a.k ? ' aria-current="page"' : '') + (d ? ' aria-label="' + esc(a.s + ': ' + d) + '"' : '') + '><span class="wi"><img src="' + a.ic + '" alt="">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span>' + esc(a.s) + '</button>'; }).join('');
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+    // Geöffnete App in der Leiste sichtbar halten (nur beim Wechsel, sonst bliebe Wischen nicht stehen)
+    if (bar.dataset.at !== '@' + S.cur) { bar.dataset.at = '@' + S.cur; const o = bar.querySelector('.on'); if (o) bar.scrollTo({ left: o.offsetLeft - (bar.clientWidth - o.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' }); }
   }
   wfabSync(show, mine);
   const fr = $('frames'), inApp = show && !!S.cur;
