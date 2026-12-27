@@ -551,7 +551,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.31.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -671,6 +671,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.31.1', ['Wetter: Es steht dabei, von wann die Vorhersage ist. Bleibt die App offen, lädt sie stündlich neu.']],
   ['1.31.0', ['Neu auf der Startseite: das Wetter für deinen Ort. Such den Ort oder nimm deinen Standort, ein Tipp auf die Karte zeigt die nächsten Stunden und 7 Tage.', 'Der Ort bleibt nur auf deinem Gerät. Wer kein Wetter möchte, blendet es aus; im Konto lässt es sich wieder einschalten.']],
   ['1.30.1', ['Leiste oben: Die geöffnete App rutscht immer ins Bild, auch wenn nicht alle Apps nebeneinander passen.']],
   ['1.30.0', ['Neu: WexShop, der Shop für Mitglieder. Wer freigegeben ist, öffnet ihn hier; Punkt und „Für dich“ zeigen abholbereite Bestellungen und offene Überweisungen, Shop-Admins neue Bestellungen.']],
@@ -1369,6 +1370,7 @@ function wxPick() {
 document.addEventListener('click', e => { if (e.target.closest('[data-wxpick]')) wxPick(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) wxLoad(); });
 addEventListener('online', () => { if (S.user) wxLoad(); });
+setInterval(() => { if (S.user) wxLoad(); }, 5 * 6e4);   // lädt nur, wenn der Stand älter als 1 Stunde ist
 function viewHome() {
   const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a)), L = forYou(mine);
   let h = '<div class="hero"><h2>' + (firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!') + '</h2></div>' + wxHome();
