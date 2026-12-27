@@ -265,7 +265,7 @@ a.app.go{border-color:var(--wy);transform:scale(.98)}
 .dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#e23b2e;box-shadow:0 0 0 2px var(--card,#fff)}
 .card.app{position:relative}.card.app>.dot{top:12px;left:12px;width:14px;height:14px}
 .adot{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.84rem;font-weight:700;color:#e23b2e}.adot::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
-#wbar button .wi{position:relative;display:inline-flex}#wbar button .wi .dot{top:-3px;right:-3px;box-shadow:0 0 0 2px #141414}
+.fmIc{position:relative}.fmIc>.dot{top:-4px;right:-4px;width:14px;height:14px}#wbar button .wi{position:relative;display:inline-flex}#wbar button .wi .dot{top:-3px;right:-3px;box-shadow:0 0 0 2px #141414}
 .tg{font-size:.76rem;font-weight:600;color:var(--ink);background:var(--wy2);border-radius:8px;padding:3px 9px}
 .ago{flex:none;color:var(--mu);display:flex}
 .app.off{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;opacity:.6;filter:grayscale(1)}
@@ -560,7 +560,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.40.0';
+const APP_VERSION = '1.41.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -680,6 +680,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.41.0', ['Neuer Musikwunsch: Wer Wünsche verwaltet, sieht einen Punkt oben bei „Start“ und am Bereich „Musik“, bis er ihn geöffnet hat.']],
   ['1.40.0', ['Musik: Zufallswiedergabe, Wiederholen und Spulen im Lied. Das Herz legt das laufende Lied in deine Lieblingssongs.', 'Musik: Playlists anlegen und füllen. Übernommene Musikwünsche sammelt WexApps auf Wunsch in einer eigenen Playlist.', 'Stöbern: gespeicherte Alben, gefolgte Künstler, Top-Lieder und Top-Künstler. Für einiges davon einmal neu mit Spotify verbinden.']],
   ['1.39.3', ['Musikwünsche: Mitglieder ohne WexApps können jetzt auch in der Getränke-App Lieder wünschen und abstimmen. Alle sehen dieselbe Liste.']],
   ['1.39.2', ['Startseite: mehr Abstand zwischen Begrüßung und Wetter.']],
@@ -911,7 +912,7 @@ addEventListener('storage', e => { if (e.key && /^(wexdot_|strichliste_msgseen|w
 setInterval(() => { if (S.user && !document.hidden) dotRender(); }, 60000);
 // Zahl am App-Symbol (Startbildschirm): Anzahl Apps mit Punkt
 let lastAppBadge = -1;
-function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.user ? APPS.filter(a => canUse(a) && dotOf(a.k)).length : 0; if (n === lastAppBadge) return; lastAppBadge = n; try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {} }
+function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.user ? APPS.filter(a => canUse(a) && dotOf(a.k)).length + (muNew() ? 1 : 0) : 0; if (n === lastAppBadge) return; lastAppBadge = n; try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {} }
 
 /* ---------- Anzeige ---------- */
 function render() {
@@ -1008,7 +1009,7 @@ function frSync() {
   const bar = $('wbar'), show = ok && mine.length > 0;
   bar.hidden = !show; R0.classList.toggle('hasbar', show);
   if (show) {
-    const html = '<button type="button" data-go="" class="' + (S.cur ? '' : 'on') + '"' + (S.cur ? '' : ' aria-current="page"') + '><img src="./icon-192.png?v=2" alt="">Start</button>' +
+    const mn = muNew(), html = '<button type="button" data-go="" class="' + (S.cur ? '' : 'on') + '"' + (S.cur ? '' : ' aria-current="page"') + (mn ? ' aria-label="Start: neuer Musikwunsch"' : '') + '><span class="wi"><img src="./icon-192.png?v=2" alt="">' + (mn ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span>Start</button>' +
       mine.map(a => { const d = dotOf(a.k); return '<button type="button" data-go="' + a.k + '" class="' + (S.cur === a.k ? 'on' : '') + '"' + (S.cur === a.k ? ' aria-current="page"' : '') + (d ? ' aria-label="' + esc(a.s + ': ' + d) + '"' : '') + '><span class="wi"><img src="' + a.ic + '" alt="">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span>' + esc(a.s) + '</button>'; }).join('');
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
     // Geöffnete App in der Leiste sichtbar halten (nur beim Wechsel, sonst bliebe Wischen nicht stehen)
@@ -1753,6 +1754,12 @@ function muPlayer() {
   return h + `<div class="muF">${muLogo}<a href="${esc(muUrl(it && it.external_urls && it.external_urls.spotify))}" target="_blank" rel="noopener">Spotify öffnen</a><button type="button" data-mu="out">Trennen</button></div>`;
 }
 const muOpenW = () => window.wexWish ? wexWish.open(MU.W) : [];
+// Punkt bei neuen Wünschen anderer (Leiste „Start“, Karte „Musik“, Zahl am App-Symbol): nur für die, die Wünsche verwalten. Gesehen = Bereich war offen, gemerkt auf dem Gerät
+const MUN = 'wexmusseen', muKeyW = w => w.id + ':' + w.t;
+function muNew() {
+  if (!muMgr() || !MU.W.length) return 0; const L = muOpenW().filter(w => w.uid !== S.user.uid).map(muKeyW), o = muLs(MUN), seen = o && o.uid === S.user.uid ? o.l : [], n = L.filter(k => !seen.includes(k)).length;
+  if (n && MU.open && !S.cur && document.visibilityState === 'visible') { muLs(MUN, { uid: S.user.uid, l: L }); return 0; } return n;
+}
 function muWishes() {
   const on = MU.c.wish === true, mgr = muMgr(), me = S.user.uid, L = muOpenW(), D = MU.W.filter(w => w.st === 'done').sort((a, b) => (b.dt || 0) - (a.dt || 0)); if (!on && !mgr) return '';
   if (!window.wexWish) return ''; const row = w => { const op = w.st === 'open', id = ' data-id="' + esc(w.id) + '"';
@@ -1766,9 +1773,9 @@ function muWishes() {
 }
 const muBody = () => (muCtl() ? '<div id="muPl">' + muPlayer() + '</div>' : '') + muWishes();
 function muHome() {
-  if (!MU.c || (!muCtl() && MU.c.wish !== true)) return ''; const n = muOpenW().length, s = MU.st && MU.st.is_playing && MU.st.item;
-  const sub = s ? 'Läuft: ' + esc(s.name) : n ? plural(n, 'Wunsch', 'Wünsche') : MU.c.wish === true ? 'Lieder wünschen und abstimmen' : 'Spotify steuern';
-  return '<h3 class="hs">Musik</h3>' + `<details class="card fam" id="muCard" data-k="mus"${MU.open ? ' open' : ''}><summary><span class="fmIc" aria-hidden="true">${svg('M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z', 22)}</span><span class="fmH"><b>Musik</b><small>${sub}</small></span>${svg('M6 9l6 6 6-6', 18)}</summary><div class="fmB">${muBody()}</div></details>`;
+  if (!MU.c || (!muCtl() && MU.c.wish !== true)) return ''; const n = muOpenW().length, neu = muNew(), s = MU.st && MU.st.is_playing && MU.st.item;
+  const sub = s ? 'Läuft: ' + esc(s.name) : n ? plural(n, 'Wunsch', 'Wünsche') + (neu ? ', ' + neu + ' neu' : '') : MU.c.wish === true ? 'Lieder wünschen und abstimmen' : 'Spotify steuern';
+  return '<h3 class="hs">Musik</h3>' + `<details class="card fam" id="muCard" data-k="mus"${MU.open ? ' open' : ''}><summary><span class="fmIc" aria-hidden="true">${neu ? '<span class="dot"></span>' : ''}${svg('M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z', 22)}</span><span class="fmH"><b>Musik</b><small>${sub}</small></span>${svg('M6 9l6 6 6-6', 18)}</summary><div class="fmB">${muBody()}</div></details>`;
 }
 function muCardShow() { let n = 0; if (S.cur) go(''); MU.open = true; (function at() { const c = $('muCard'); if (!c) { if (++n < 40) setTimeout(at, 200); return; } c.open = true; setTimeout(() => c.scrollIntoView({ block: 'start' }), 120); })(); }
 // Eigene Angaben zum Freischalten (musPriv/{uid}): Spotify-E-Mail für den Super-Admin, st = letztes Ergebnis nach dem Verbinden
@@ -1776,7 +1783,7 @@ const muMine = d => F.setDoc(F.doc(db, 'musPriv', S.user.uid), Object.assign({ u
 function muSay(st) { if (!MU.p || MU.p.st === st) return; MU.p.st = st; muMine({ st, stT: Date.now() }).catch(e => console.warn('Musik-Status', e.code || e)); }
 function muMailH() { const p = MU.p; if (S.isSuper || !p || p.st === 'ok') return ''; return p.mail ? '<p class="mut">' + (p.okM === p.mail ? 'Du bist freigeschaltet mit ' : 'Wird noch freigeschaltet: ') + esc(p.mail) + '</p><div class="btns">' + muBt('mail', 'E-Mail ändern') + '</div>' : '<p>Zum Freischalten braucht der Super-Admin die E-Mail deines Spotify-Kontos.</p><div class="btns">' + muBt('mail', 'Spotify-E-Mail eintragen', '') + '</div>'; }
 function muPaint() { const p = $('muPl'); if (!p || MU.drag) return; const h = muPlayer(), k = h.replace(/id="muSeek" value="\d+"/, '').replace(/id="muTm">[^<]*/, ''); if (p._h !== k) { p.innerHTML = h; p._h = k; } }
-document.addEventListener('toggle', e => { if (e.target.id === 'muCard' && e.target.isConnected && MU.open !== e.target.open) { MU.open = e.target.open; musSync(); if (MU.open) muPoll(true); } }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'muCard' && e.target.isConnected && MU.open !== e.target.open) { MU.open = e.target.open; musSync(); if (MU.open && MU.W.length) render(); if (MU.open) muPoll(true); } }, true);
 /* Fenster */
 function muDlg(title, html) {
   $('mT').textContent = title; $('mX').textContent = ''; $('mB').innerHTML = '<div class="muD">' + html + '<div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
