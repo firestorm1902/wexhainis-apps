@@ -280,7 +280,9 @@ details.lockd>summary{font-size:.92rem}
 #wbar button img,#wbar button svg{width:24px;height:24px;border-radius:6px;flex:none}
 #wbar button.on{color:#fff}
 #wbar button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#f5c000}
-#wbar button:focus-visible{outline:2px solid #f5c000;outline-offset:-2px}
+#wbar button:focus-visible,.wbA:focus-visible{outline:2px solid #f5c000;outline-offset:-2px}
+.wbA{position:fixed;top:env(safe-area-inset-top,0px);z-index:61;width:46px;height:calc(var(--bh) - env(safe-area-inset-top,0px));display:flex;align-items:center;border:0;padding:0 4px;color:#f5c000;cursor:pointer}.wbA[hidden],html:not(.hasbar) .wbA{display:none}
+#wbL{left:0;justify-content:flex-start;background:linear-gradient(90deg,#141414 55%,rgb(20 20 20 / 0))}#wbR{right:0;justify-content:flex-end;background:linear-gradient(270deg,#141414 55%,rgb(20 20 20 / 0))}.wbA .dot{top:8px;box-shadow:0 0 0 2px #141414}#wbL .dot{left:16px}#wbR .dot{right:16px}
 html.hasbar body{padding-top:var(--bh)}
 html.hasbar .top{top:var(--bh);padding-top:0}
 html.hasbar .modal{top:var(--bh)}   /* Dialoge (z. B. Versionsverlauf) unter der App-Leiste, sonst verdeckt sie den Kopf */
@@ -361,6 +363,7 @@ html.wexpc:has(#login){--wexW:520px}
 </header>
 
 <nav id="wbar" aria-label="Apps wechseln" hidden></nav>
+<button type="button" class="wbA" id="wbL" aria-label="Weitere Apps links" hidden></button><button type="button" class="wbA" id="wbR" aria-label="Weitere Apps rechts" hidden></button>
 <button type="button" id="wfab" aria-label="App wechseln" aria-expanded="false" hidden></button>
 <div id="wTrash" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></div>
 <div id="frames" hidden></div>
@@ -560,7 +563,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.41.0';
+const APP_VERSION = '1.41.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -680,6 +683,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.41.1', ['Leiste oben: Ein Pfeil am Rand zeigt, dass links oder rechts noch Apps sind. Antippen blättert weiter, ein Punkt daran heißt, dass dort etwas ansteht.']],
   ['1.41.0', ['Neuer Musikwunsch: Wer Wünsche verwaltet, sieht einen Punkt oben bei „Start“ und am Bereich „Musik“, bis er ihn geöffnet hat.']],
   ['1.40.0', ['Musik: Zufallswiedergabe, Wiederholen und Spulen im Lied. Das Herz legt das laufende Lied in deine Lieblingssongs.', 'Musik: Playlists anlegen und füllen. Übernommene Musikwünsche sammelt WexApps auf Wunsch in einer eigenen Playlist.', 'Stöbern: gespeicherte Alben, gefolgte Künstler, Top-Lieder und Top-Künstler. Für einiges davon einmal neu mit Spotify verbinden.']],
   ['1.39.3', ['Musikwünsche: Mitglieder ohne WexApps können jetzt auch in der Getränke-App Lieder wünschen und abstimmen. Alle sehen dieselbe Liste.']],
@@ -912,6 +916,12 @@ addEventListener('storage', e => { if (e.key && /^(wexdot_|strichliste_msgseen|w
 setInterval(() => { if (S.user && !document.hidden) dotRender(); }, 60000);
 // Zahl am App-Symbol (Startbildschirm): Anzahl Apps mit Punkt
 let lastAppBadge = -1;
+// Leiste oben: Pfeil am Rand, solange dort noch Apps sind; mit Punkt, wenn bei einer davon etwas ansteht
+function wbEdge() {
+  const r = $('wbar'); if (!r || r.hidden) return; const a = r.scrollLeft, z = a + r.clientWidth, D = [...r.querySelectorAll('.dot')].map(d => d.closest('button')).map(b => b.offsetLeft + b.offsetWidth / 2);
+  [['wbL', a > 8, x => x < a + 30, 'M15 6l-6 6 6 6'], ['wbR', z < r.scrollWidth - 8, x => x > z - 30, 'M9 6l6 6-6 6']].forEach(([id, on, out, ic]) => { const e = $(id), h = on ? svg(ic, 22) + (D.some(out) ? '<span class="dot" aria-hidden="true"></span>' : '') : ''; if (e._h !== h) { e._h = h; e.innerHTML = h; e.hidden = !on; } });
+}
+$('wbar').addEventListener('scroll', wbEdge, { passive: true }); addEventListener('resize', wbEdge); if (document.fonts && document.fonts.ready) document.fonts.ready.then(wbEdge);
 function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.user ? APPS.filter(a => canUse(a) && dotOf(a.k)).length + (muNew() ? 1 : 0) : 0; if (n === lastAppBadge) return; lastAppBadge = n; try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {} }
 
 /* ---------- Anzeige ---------- */
@@ -1015,7 +1025,7 @@ function frSync() {
     // Geöffnete App in der Leiste sichtbar halten (nur beim Wechsel, sonst bliebe Wischen nicht stehen)
     if (bar.dataset.at !== '@' + S.cur) { bar.dataset.at = '@' + S.cur; const o = bar.querySelector('.on'); if (o) bar.scrollTo({ left: o.offsetLeft - (bar.clientWidth - o.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' }); }
   }
-  wfabSync(show, mine);
+  wbEdge(); wfabSync(show, mine);
   const fr = $('frames'), inApp = show && !!S.cur;
   fr.hidden = !inApp; R0.classList.toggle('inapp', inApp);
   if (inApp && !FR[S.cur]) {
@@ -1954,6 +1964,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-wa]'
 document.addEventListener('click', e => { const b = e.target.closest('[data-fy]'); if (b) hubGoto(b.dataset.fy, b.dataset.to); });
 document.addEventListener('click', async e => {
   const t = e.target.closest('a.app'); if (t) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); go(t.dataset.app); return; }
+  const wa = e.target.closest('.wbA'); if (wa) { const r = $('wbar'); r.scrollBy({ left: (wa.id === 'wbL' ? -1 : 1) * r.clientWidth * .7, behavior: RM() ? 'auto' : 'smooth' }); return; }
   const w = e.target.closest('#wbar [data-go]'); if (w) { go(w.dataset.go); return; }
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
