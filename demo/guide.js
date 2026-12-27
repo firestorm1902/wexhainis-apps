@@ -12,6 +12,7 @@ export function tracks({ $, vis, first, overlay }) {
   return { member: { steps: [
     { t: 'Willkommen', say: 'Du bist hier als <b>Lena Müller</b> angemeldet. In WexApps findest du alle Vereins-Apps an einer Stelle, mit <b>einer</b> Anmeldung. Alles hier ist nur Übung.', ok: () => true },
     { t: 'Was steht an?', say: 'Unter <b>Für dich</b> steht, was auf dich wartet, zum Beispiel dein nächster Umzug oder ein ungelesener Chat. Ein Tipp führt direkt hin. An den Apps zeigt das ein roter <b>Punkt</b>.', hl: ['.fy'], ok: () => true },
+    { t: 'Wetter', say: 'Oben steht das <b>Wetter</b> für deinen Ort. Tippe auf die Karte, dann siehst du die nächsten Stunden und 7 Tage. In der echten App wählst du den Ort selbst oder blendest das Wetter aus.', hl: ['details.wxc:not([open]) > summary'], ok: () => vis('details.wxc[open]') },
     { t: 'App öffnen', say: 'Tippe auf die Kachel <b>WexUmzug</b>. Die App öffnet sich direkt hier.', hl: [() => home() ? first('a.app[data-app=um]') : first('#wbar [data-go=um]')], ok: () => inApp('um') },
     { t: 'App wechseln', say: 'Oben ist die Leiste mit deinen Apps. Tippe dort auf <b>Chat</b>. Es geht auch mit einem großen Wisch nach links oder rechts.', hl: ['#wbar [data-go=ch]'], ok: () => inApp('ch') },
     { t: 'Zurück zum Start', say: 'Tippe in der Leiste oben ganz links auf <b>Start</b>. Die geöffneten Apps bleiben im Hintergrund erhalten.', hl: ['#wbar [data-go=""]'], ok: home },

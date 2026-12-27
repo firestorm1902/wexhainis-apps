@@ -365,6 +365,7 @@ html.wexpc:has(#login){--wexW:520px}
 window.wexVia = (() => { try { const v = JSON.parse(sessionStorage.getItem('wex_via') || 'null'); sessionStorage.removeItem('wex_via'); return v && Date.now() - v.t < 60000 ? v : null; } catch (e) { return null; } })();   // kommt gerade per Weiterleitung aus einer anderen App
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installEvt = e; dispatchEvent(new Event('wexinst')); });</script>
 <script src="/wexhainis-stundentracker/core/wex-base.js"></script>
+<script src="/wexhainis-stundentracker/core/wex-weather.js"></script>
 <script>
 document.documentElement.classList.add('nm');
 addEventListener('storage', e => { if (e.key === 'wex_fx') fxApply(); });
@@ -550,7 +551,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.30.1';
+const APP_VERSION = '1.31.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -670,6 +671,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.31.0', ['Neu auf der Startseite: das Wetter für deinen Ort. Such den Ort oder nimm deinen Standort, ein Tipp auf die Karte zeigt die nächsten Stunden und 7 Tage.', 'Der Ort bleibt nur auf deinem Gerät. Wer kein Wetter möchte, blendet es aus; im Konto lässt es sich wieder einschalten.']],
   ['1.30.1', ['Leiste oben: Die geöffnete App rutscht immer ins Bild, auch wenn nicht alle Apps nebeneinander passen.']],
   ['1.30.0', ['Neu: WexShop, der Shop für Mitglieder. Wer freigegeben ist, öffnet ihn hier; Punkt und „Für dich“ zeigen abholbereite Bestellungen und offene Überweisungen, Shop-Admins neue Bestellungen.']],
   ['1.29.4', ['Die Strichliste heißt hier jetzt „Getränke“ und hat wieder ihr richtiges Logo mit Bier und Strichliste.']],
@@ -1346,9 +1348,30 @@ function forYou(mine) {
   ['ch', 'st', 'adm'].forEach(k => { const t = on(k) && dotOf(k); if (t) row(k, t[0].toUpperCase() + t.slice(1), appBy(k).n, '', 'todo'); });
   return L;
 }
+/* ---------- Wetter (Kern: wex-weather.js). Ort je Person und Gerät: localStorage wexwx_p_{uid} = Ort | { off: 1 } ---------- */
+const wxKey = () => 'wexwx_p_' + (S.user ? S.user.uid : ''), wxPlace = () => { try { return JSON.parse(lsGet(wxKey()) || 'null') || (window.__DEMO ? { n: 'Musterstadt', la: 1, lo: 1 } : null); } catch (e) { return null; } };
+let wxBusy = false;
+function wxLoad() {   // lädt höchstens stündlich, zeichnet nur bei neuen Daten neu
+  const p = wxPlace(); if (!window.wexWeather || !p || p.off || wxBusy || document.hidden || navigator.onLine === false || wexWeather.fresh(p) || wexWeather.failed(p)) return;
+  wxBusy = true; const was = (wexWeather.peek(p) || {}).t; wexWeather.load(p).then(w => { wxBusy = false; if ((!w || w.t !== was) && !S.cur) render(); });
+}
+function wxHome() {
+  if (!window.wexWeather) return ''; const p = wxPlace(); if (p && p.off) return '';
+  if (!p) return '<div class="card insC"><span><b>Wetter für deinen Ort</b><small class="mut">Wähle einen Ort, dann steht es hier.</small></span><button type="button" class="btn sm" data-wxpick>Ort wählen</button></div>';
+  wxLoad(); const w = wexWeather.peek(p); if (w) return wexWeather.cardH(p, w);
+  return '<div class="card insC"><span><b>' + esc(p.n) + '</b><small class="mut">' + (wxBusy ? 'Wetter wird geladen …' : 'Das Wetter ist gerade nicht verfügbar.') + '</small></span><button type="button" class="btn sec sm" data-wxpick>Ort ändern</button></div>';
+}
+function wxPick() {
+  if (window.__DEMO) return toast('In der Übung zeigt das Wetter nur Beispielwerte.');
+  $('modal').hidden = true; const key = wxKey();
+  wexWeather.pick({ title: 'Wetter für welchen Ort?', geo: true, off: 'Kein Wetter anzeigen', done: p => { try { localStorage.setItem(key, JSON.stringify(p || { off: 1 })); } catch (e) {} render(); if (!p) toast('Wetter ausgeblendet. Im Konto schaltest du es wieder ein.'); } });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-wxpick]')) wxPick(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) wxLoad(); });
+addEventListener('online', () => { if (S.user) wxLoad(); });
 function viewHome() {
   const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a)), L = forYou(mine);
-  let h = '<div class="hero"><h2>' + (firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!') + '</h2></div>';
+  let h = '<div class="hero"><h2>' + (firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!') + '</h2></div>' + wxHome();
   if (mine.length) h += '<h3 class="hs">Für dich</h3>' + (L.length ? '<div class="card fy">' + L.map(x => '<button type="button" data-fy="' + x.k + '" data-to="' + esc(x.go) + '"><img src="' + appBy(x.k).ic + '" alt="" width="40" height="40"><span><b>' + esc(x.t) + '</b><small class="' + x.c + '">' + esc(x.sub) + '</small></span>' + svg('M9 6l6 6-6 6', 18) + '</button>').join('') + '</div>'
     : '<div class="card fy0"><b>Alles erledigt</b><small class="mut">Gerade wartet nichts auf dich.</small></div>');
   h += '<h3 class="hs">Apps</h3>' + (mine.length ? '<div class="tiles">' + mine.map(a => { const d = dotOf(a.k); return '<a class="app tl" href="' + a.url + '" data-app="' + a.k + '"' + (d ? ' aria-label="' + esc(a.n + ': ' + d) + '"' : '') + '><span class="ti"><img class="aic" src="' + a.ic + '" alt="" width="60" height="60">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span><b>' + esc(a.n).replace('Super', '<wbr>Super') + '</b></a>'; }).join('') +
@@ -1508,6 +1531,7 @@ function acctOpen(open) {
     <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Nur das Wichtigste: die App-Kacheln ohne Erklärtexte. In den Apps sind Extras ausgeblendet.</small></span></label>
     <label class="vrow"><input type="checkbox" class="wsw" id="vmMenu" ${menuNew() ? 'checked' : ''}><span><b>Menü unten</b><small>In Getränke und Stundentracker. Aus: klassische Leiste oben.</small></span></label>
     <label class="vrow">${wexFabSw()}<span><b>Schwebende Knöpfe</b><small>${WEX_FAB_T}</small></span></label>
+    <b class="lbl">Wetter auf der Startseite</b><small>${(p => p && !p.off ? 'Ort: ' + esc(p.n) : p ? 'Ausgeblendet' : 'Noch kein Ort gewählt')(wxPlace())}</small><div class="btns"><button type="button" class="btn sec sm" data-wxpick>Ort wählen</button></div>
     <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge sitzen unten.</small>
     <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <b class="lbl">Datenschutz und Kontakt</b><div class="btns"><button type="button" class="btn sec sm" id="acDs">Datenschutz und meine Daten</button><button type="button" class="btn sec sm" id="acFb">Kontakt &amp; Feedback</button></div>
