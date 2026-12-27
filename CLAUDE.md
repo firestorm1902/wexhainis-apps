@@ -6,7 +6,7 @@
 - Die Apps öffnen sich in WexApps in je einem iframe (bleibt beim Wechseln erhalten), Umschaltleiste `#wbar` oben, Zurück-Taste über `history`-Einträge `{ wa: k }`, Direkt-Link `…/wexhainis-apps/#um`. WexApps meldet den eingebetteten Apps per `postMessage({ wexVis })`, ob sie vorne liegen; `wex-base.js` setzt dann `document.hidden` (kein „online“, kein Neuladen im Hintergrund). Die Apps selbst brauchen dafür keine Änderung.
 - Alle Apps liegen auf `firestorm1902.github.io` und nutzen dasselbe Firebase-Projekt: Die Anmeldung gilt deshalb in allen Apps (Abmelden auch).
 - Firestore-Regeln liegen NICHT hier: maßgeblich ist `firestore.rules` im Repo `firestorm1902/wexhainis-stundentracker` (WexApps nutzt nur `users/{uid}` lesen, `appsseen/{uid}` schreiben und `config/appsapp` lesen). Nach Änderungen identisch in die App-Repos mit `firestore.rules` committen; veröffentlicht wird automatisch.
-- **Familie** (`fam`, `famkids`): einzige Verwaltung für Mitglieder, auf der Startseite (`famHome`, `famAct`). Andere Apps springen mit `wexAcctGo('fam')` hierher, Push `go: 'fam'` ebenso. Beträge nur über `strichlisteFamilie`. Kind entfernen meldet es vorher bei offenen Umzügen ab (`famKidEv`).
+- **Familie** (`fam`, `famkids`): einzige Verwaltung für Mitglieder, auf der Startseite (`famHome`, `famAct`). Andere Apps springen mit `wexAcctGo('fam')` hierher, Push `go: 'fam'` ebenso. Beträge nur über `strichlisteFamilie`. „+ Kind ohne Konto“ über `wexKidPick` (Kern) mit Suche nach Namen aus eingelesenen Listen. Kind entfernen meldet es vorher bei offenen Umzügen ab (`famKidEv`).
 
 ## Gemeinsame Bausteine (WexCore)
 
