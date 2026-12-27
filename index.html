@@ -553,7 +553,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.34.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -673,6 +673,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.34.1', ['Super-Admin: Die neue Nachricht zu übernommenen Kindern öffnet die passende Familie in WexSuperAdmin.']],
   ['1.34.0', ['Familie: Steht dein Kind schon ohne Konto auf einer Umzugsliste, findest du es jetzt bei „+ Kind ohne Konto“ über die Suche. Die Anmeldungen gehen auf dein Kind über.']],
   ['1.33.0', ['Neu auf der Startseite: Familie. Hier lädst du Familienmitglieder ein, siehst ihre offenen Beträge, setzt Limits und trägst Kinder ohne Konto ein. In Getränke und WexUmzug fällt das dafür weg.', 'Eine Einladung an dich steht ganz oben unter „Für dich“.', 'Beim Wischen zur Seite lädt die App nicht mehr aus Versehen neu.']],
   ['1.32.0', ['Wetter: Knopf „Aktualisieren“. Tippe auf die Wetterkarte, dann steht er unten.']],
@@ -1279,7 +1280,7 @@ function pushSeen() {
 // Sonderfälle: Anmeldungen schaltet der Super-Admin in der Admin-App frei; Antworten auf „Kontakt & Feedback“ aus WexApps, WexUmzug und Chat
 // (oder ohne Zugang zur Strichliste) zeigt WexApps selbst. Rückgabe null = schon erledigt
 function hubRoute(k, to) {
-  if (k === 'sl' && S.isSuper && /^admin:reg/.test(to)) return ['adm', to.slice(6)];
+  if (k === 'sl' && S.isSuper && /^admin:(reg|fam)/.test(to)) return ['adm', to.slice(6)];
   if (k === 'sl' && /^fam(:|$)/.test(to)) { famShow(); return null; }   // Familie liegt in WexApps auf der Startseite
   if (k === 'sl' && /^mymsg/.test(to) && FB_UI && (to === 'mymsg:hub' || !canUse(appBy('sl')))) { go(''); setTimeout(() => FB_UI.open('mine'), 400); return null; }
   return [k, to];
@@ -1484,8 +1485,7 @@ async function famAct(a, id, el) {
     if (a === 'kidAdd') {
       const L = FAM.kids; if (L.length >= 10) return toast('Höchstens 10 Kinder.');
       if (window.wexKidPick) {   // mit Suche über die Namen ohne Konto aus eingelesenen Umzugslisten
-        const um = canUse(appBy('um')) && !window.__DEMO, q = c => F.getDocs(F.query(F.collection(db, c), F.where('uid', '>=', 'g_'), F.where('uid', '<', 'g`')));
-        const r = await wexKidPick({ kids: L, ask, text: 'Du buchst Getränke für das Kind auf dein Konto (kein Alkohol) und meldest es bei Umzügen mit an.', guests: async () => um ? [...(await q('umzSeat')).docs, ...(await q('umzSelf')).docs].map(d => d.data()) : [] });
+        const r = await wexKidPick({ kids: L, ask, um: canUse(appBy('um')), text: 'Du buchst Getränke für das Kind auf dein Konto (kein Alkohol) und meldest es bei Umzügen mit an.', guests: async () => window.__DEMO ? [] : (await fnCall('umzListe', { op: 'guests' })).l });
         if (!r) return; if (r.err) return toast(r.err); if (r.add) await F.setDoc(F.doc(db, 'famkids', me), { k: L.concat(r.n), t: Date.now() });
         if (r.g) try { await fnCall('umzListe', { op: 'assign', g: r.g, par: me, kid: r.n }); } catch (e) { console.error('Kind zuordnen', e); return toast('Fehler: ' + (r.add ? r.n + ' ist eingetragen, aber die' : 'Die') + ' Umzug-Anmeldungen wurden nicht übernommen. Wähle den Namen später noch einmal aus.'); }
         return toast(r.n + (r.add ? ' hinzugefügt' : ' zugeordnet'));

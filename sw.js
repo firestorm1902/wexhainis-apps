@@ -1,5 +1,5 @@
 // Service Worker: Seite auch bei schlechtem Netz öffnen (Netz zuerst, sonst Zwischenspeicher)
-const VERSION = '1.34.0';
+const VERSION = '1.34.1';
 const CACHE = 'apps-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 const WEXCORE = ['wex-core.css', 'wex-base.js', 'wex-core.js', 'wex-weather.js'].map(f => '/wexhainis-stundentracker/core/' + f);   // gemeinsame Bausteine, schon beim ersten Öffnen sichern
@@ -33,7 +33,7 @@ const PAPP = {
   adm: { k: 'adm', n: 'WexSuperAdmin', ic: '/wexhainis-admin/icon-192.png', bd: '/wexhainis-strichliste/icons/badge-96.png' }
 };
 // Nachrichten, die nur der Super-Admin bekommt, gehören in die Admin-App (Ziele: functions/index.js im Strichliste-Repo über pushTo)
-const admGo = n => { const g = String(n.go || ''), m = n.a === 'sl' ? /^admin:((?:inbox|user|backup|log|push|home)(?::.*)?)$/.exec(g) : n.a === 'std' ? /^adm:msg:super:(.+)$/.exec(g) : null; return !m ? '' : n.a === 'sl' ? m[1] : 'inbox:' + m[1]; };
+const admGo = n => { const g = String(n.go || ''), m = n.a === 'sl' ? /^admin:((?:inbox|user|fam|backup|log|push|home)(?::.*)?)$/.exec(g) : n.a === 'std' ? /^adm:msg:super:(.+)$/.exec(g) : null; return !m ? '' : n.a === 'sl' ? m[1] : 'inbox:' + m[1]; };
 self.addEventListener('push', event => {
   let p = {};
   try { p = event.data ? event.data.json() : {}; } catch (e) { try { p = { body: event.data.text() }; } catch (e2) {} }
