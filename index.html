@@ -298,6 +298,8 @@ details.fam{padding:0}details.fam>summary{display:flex;align-items:center;gap:12
 .muT{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.muT.big{border:0}.muT>a:first-child{flex:none;line-height:0}.muT img,.muT a>i{width:48px;height:48px;border-radius:4px;display:block;background:var(--line);object-fit:contain}.muT.big img,.muT.big a>i{width:72px;height:72px}.muN{flex:1;min-width:0;color:var(--ink);text-decoration:none}button.muN{background:none;border:0;padding:4px 0;min-height:44px;font:inherit;text-align:left;cursor:pointer}.muT>svg{flex:none;color:var(--mu)}.modal .muTy{flex-wrap:wrap}.modal .muTy .btn{flex:1 0 auto;width:auto;min-width:0}.muN b,.muN small{display:block;overflow-wrap:anywhere}.muN small{color:var(--mu);font-size:.86rem}.muN em{font-style:normal;font-size:.68rem;font-weight:700;padding:0 4px;border-radius:2px;background:var(--mu);color:var(--bg)}.muT .btn{flex:none;min-width:44px;min-height:44px}
 .muSk{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:.82rem;color:var(--mu);font-variant-numeric:tabular-nums}.muBa{flex:1;min-width:0;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.muBa i{display:block;height:100%;background:#fff}.muHe,.muMd{display:flex;align-items:center;justify-content:center;padding:0;position:relative}.muMd b{position:absolute;right:5px;top:3px;font-size:.72rem;line-height:1}.muMd.on{background:var(--wy);border-color:var(--wy);color:#141414}.muC .btn.muMd{flex:0 1 48px;min-width:44px;min-height:44px;align-self:center}.muHo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.modal .muHo .btn{margin:0;min-width:0;width:100%;padding:0 8px;min-height:52px;hyphens:manual}.muC{display:flex;justify-content:center;gap:8px;margin:0 0 12px}.muC .btn{flex:0 1 60px;min-width:0;display:flex;align-items:center;justify-content:center;padding:0}.muV{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:.9rem}.muV input{flex:1;min-width:0;min-height:44px;accent-color:var(--wy);padding:0}
 .muF{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:6px 0}.muF img{flex:none}.muF a,.muF button{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--mu);text-decoration:underline;cursor:pointer}.muF button{margin-left:auto}:root[data-theme=dark] .muLb,:root:not([data-theme=dark]) .muLw{display:none}
+/* Musikbereich in der Standardschrift des Geräts (Vorgabe von Spotify) */
+#muCard,#muCard *,.modal.muFx,.modal.muFx *{font-family:system-ui,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif!important}
 .muPv{color:#fff;border-radius:12px;padding:12px 14px 14px;margin:0 0 14px;transition:background-color .4s}.muPv .muC{margin:0}.muPt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}.muPt img{flex:none}.muPt a{min-height:44px;display:inline-flex;align-items:center;color:#fff;font-size:.9rem;text-decoration:underline}:root .muPv .muLw{display:block}:root .muPv .muLb{display:none}.muPv .muN,.muPv .muN small,.muPv .muSk{color:#fff}.muPv .muT a>i{background:rgba(255,255,255,.14)}.muPv .muN em{background:#fff;color:#191414}.muPv .muSk{margin:4px 0 12px}.muPv .btn.sec{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:#fff;box-shadow:none}.muPv .btn.sec.muHe{background:none;border-color:transparent}.muPv .btn.sec.muMd.on{background:var(--wy);border-color:var(--wy);color:#141414}.muPv .muMd .mu15{right:auto;left:0;width:100%;top:50%;margin-top:-4px;text-align:center;font-size:.6rem}
 .muT.muEd{flex-wrap:wrap}.muT.muEd .muN{flex:1 1 calc(100% - 60px)}.muT.muEd .muN+.btn{margin-left:auto}
 .modal .muT{gap:8px}.modal .muT .btn.muHr{width:44px;min-width:44px;border-color:transparent;background:none;box-shadow:none}.modal .muT .btn.muNx{width:auto;padding:0 10px;font-size:.86rem}.muLt{gap:6px}.modal .muT.muEd .btn{width:44px;display:flex;align-items:center;justify-content:center}.muBr{border-top:1px solid var(--line);padding:8px 0}.muBr .muT{border:0;padding:2px 0}.muBr>label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}.muBr>label input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--wy)}.muBr small{overflow-wrap:anywhere}.muFl{display:flex;align-items:center;justify-content:center;margin:0;position:relative;cursor:pointer}.muFl input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:0}
@@ -568,7 +570,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.44.0';
+const APP_VERSION = '1.44.1';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -688,6 +690,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.44.1', ['Musik: Der Bereich nutzt jetzt die Standardschrift deines Geräts, wie von Spotify vorgegeben.']],
   ['1.44.0', ['Musik nach den Vorgaben von Spotify: Merken geht jetzt mit dem Plus-Symbol statt dem Herz, die Warteschlange hat ein eigenes Symbol. Der Balken zeigt nur noch an, wie weit das Lied ist.', 'Musik: Der Player nimmt die Farbe des Covers an. Bei Podcasts springst du 15 Sekunden vor und zurück.', 'Musik: Listen zeigen 20 Einträge je Seite, unten geht es weiter oder direkt zu Spotify.']],
   ['1.43.1', ['Nachricht an Mitglieder: „Gelesen“ ist jetzt eine klare Zeile mit Pfeil. Aufgeklappt steht dort, wer wann gelesen hat und wer noch nicht.']],
   ['1.43.0', ['Super-Admin: Unter „Nachricht an Mitglieder“ stehen jetzt auch „Frühere Nachrichten“, also abgelaufene, mit Text und wer sie gelesen hat.']],
@@ -1903,7 +1906,7 @@ document.addEventListener('toggle', e => { if (e.target.id === 'muCard' && e.tar
 /* Fenster */
 function muDlg(title, html) {
   $('mT').textContent = title; $('mX').textContent = ''; $('mB').innerHTML = '<div class="muD">' + html + '<div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
-  $('acX').onclick = () => { $('modal').hidden = true; }; $('modal').hidden = false;
+  $('modal').classList.add('muFx'); $('acX').onclick = () => { $('modal').hidden = true; }; $('modal').hidden = false;
 }
 /* Stöbern und Suchen: ein Fenster mit Stapel (Zurück an dieselbe Stelle). Alles nur im Speicher, nichts von Spotify wird abgelegt.
    Für kleine Apps gibt Spotify Startseite, Charts und Genres nicht frei; Lieder einer Playlist nur, wenn sie dem verbundenen Konto gehört. */
@@ -2047,7 +2050,8 @@ async function muAct(a, id, b) {
     if (a === 'clear') { if (!await ask('Alle Wünsche löschen?', plural(MU.W.length, 'Wunsch', 'Wünsche') + ' samt Stimmen, auch die übernommenen.', 'Alle löschen', true)) return; const r = document.querySelector('.muW .muWt'); if (r && window.binFly) binFly(r); if (await muW(() => { const wb = F.writeBatch(db); MU.W.forEach(x => wb.delete(D(x.id))); return wb.commit(); })) toast('Gelöscht'); }
   } catch (e) { muTell(e); }
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-mu]'); if (!b || b.disabled) return; b.disabled = true; Promise.resolve(muAct(b.dataset.mu, b.dataset.id || '', b)).finally(() => { b.disabled = false; }); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-mu]'); if (!b || b.disabled) return; b.disabled = true; $('modal').classList.add('muFx'); Promise.resolve(muAct(b.dataset.mu, b.dataset.id || '', b)).finally(() => { b.disabled = false; if ($('modal').hidden) $('modal').classList.remove('muFx'); }); });
+new MutationObserver(() => { if ($('modal').hidden) $('modal').classList.remove('muFx'); }).observe($('modal'), { attributes: true, attributeFilter: ['hidden'] });   // andere Fenster behalten die Schrift der App
 document.addEventListener('input', e => { if (e.target.id === 'muVol') MU.drag = true; });
 document.addEventListener('change', e => {
   const t = e.target;
