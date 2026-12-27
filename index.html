@@ -298,6 +298,7 @@ details.fam{padding:0}details.fam>summary{display:flex;align-items:center;gap:12
 .muT{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.muT.big{border:0}.muT>a:first-child{flex:none;line-height:0}.muT img,.muT a>i{width:48px;height:48px;border-radius:4px;display:block;background:var(--line);object-fit:contain}.muT.big img,.muT.big a>i{width:72px;height:72px}.muN{flex:1;min-width:0;color:var(--ink);text-decoration:none}button.muN{background:none;border:0;padding:4px 0;min-height:44px;font:inherit;text-align:left;cursor:pointer}.muT>svg{flex:none;color:var(--mu)}.modal .muTy{flex-wrap:wrap}.modal .muTy .btn{flex:1 0 auto;width:auto;min-width:0}.muN b,.muN small{display:block;overflow-wrap:anywhere}.muN small{color:var(--mu);font-size:.86rem}.muN em{font-style:normal;font-size:.68rem;font-weight:700;padding:0 4px;border-radius:2px;background:var(--mu);color:var(--bg)}.muT .btn{flex:none;min-width:44px;min-height:44px}
 .muSk{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:.82rem;color:var(--mu);font-variant-numeric:tabular-nums}.muSk input{flex:1;min-width:0;min-height:44px;accent-color:var(--wy);padding:0}.muHe,.muMd{display:flex;align-items:center;justify-content:center;padding:0;position:relative}.muHe.on{color:#e5302a}.muHe.on svg{fill:currentColor}.muMd b{position:absolute;right:5px;top:3px;font-size:.72rem;line-height:1}.muMd.on{background:var(--wy);border-color:var(--wy);color:#141414}.muC .btn.muMd{flex:0 1 48px;min-width:44px;min-height:44px;align-self:center}.muHo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.modal .muHo .btn{margin:0;min-width:0;width:100%;padding:0 8px;min-height:52px;hyphens:manual}.muC{display:flex;justify-content:center;gap:8px;margin:0 0 12px}.muC .btn{flex:0 1 60px;min-width:0;display:flex;align-items:center;justify-content:center;padding:0}.muV{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:.9rem}.muV input{flex:1;min-width:0;min-height:44px;accent-color:var(--wy);padding:0}
 .muF{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:6px 0}.muF img{flex:none}.muF a,.muF button{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--mu);text-decoration:underline;cursor:pointer}.muF button{margin-left:auto}:root[data-theme=dark] .muLb,:root:not([data-theme=dark]) .muLw{display:none}
+.modal .muT{gap:8px}.modal .muT .btn.muHr{width:44px;min-width:44px;border-color:transparent;background:none;box-shadow:none}.modal .muT .btn.muNx{width:auto;padding:0 10px;font-size:.86rem}.muLt{gap:6px}.modal .muT.muEd .btn{width:44px;display:flex;align-items:center;justify-content:center}.muBr{border-top:1px solid var(--line);padding:8px 0}.muBr .muT{border:0;padding:2px 0}.muBr>label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}.muBr>label input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--wy)}.muBr small{overflow-wrap:anywhere}.muFl{display:flex;align-items:center;justify-content:center;margin:0;position:relative;cursor:pointer}.muFl input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:0}
 #muCard h4{margin:16px 0 6px;font-size:1rem}.muS{display:flex;align-items:center;min-height:44px;margin:0 0 6px;font-weight:400}
 .modal .muT .btn{flex:none;width:48px;padding:0;font-size:1.25rem}.muD{flex:1 1 100%;min-width:0}.muD textarea{width:100%;box-sizing:border-box;font-size:16px}.muG{display:block;width:100%;margin:0 0 8px;overflow-wrap:anywhere}.muG[aria-current]{border-color:var(--wy)}
 #mX{white-space:pre-line}#bcOv{position:fixed;inset:0;z-index:75;background:rgb(0 0 0 / .6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}#bcOv .card{width:100%;max-width:440px;max-height:100%;overflow:auto;margin:0;background:var(--dlg);padding:20px 18px 16px;box-sizing:border-box;border:2px solid var(--ink);border-top:6px solid var(--wy)}#bcOv h3{margin:6px 0 0;overflow-wrap:anywhere}#bcOv small{color:var(--mu)}#bcOv .btns .btn{width:100%}.bcT{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
@@ -563,7 +564,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.41.1';
+const APP_VERSION = '1.42.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -683,6 +684,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.42.0', ['Musikwünsche: Alle auf einmal übernehmen, die beliebtesten zuerst. Du prüfst die gefundenen Lieder und legst sie mit einem Tipp in die Warteschlange oder Playlist.', 'Eigene Playlists bearbeiten: Lieder verschieben und entfernen, umbenennen, eigenes Bild oder die Wespe.', 'Herz auch in Suche und Listen: Lieder und Alben merken, Künstlern folgen.']],
   ['1.41.1', ['Leiste oben: Ein Pfeil am Rand zeigt, dass links oder rechts noch Apps sind. Antippen blättert weiter, ein Punkt daran heißt, dass dort etwas ansteht.']],
   ['1.41.0', ['Neuer Musikwunsch: Wer Wünsche verwaltet, sieht einen Punkt oben bei „Start“ und am Bereich „Musik“, bis er ihn geöffnet hat.']],
   ['1.40.0', ['Musik: Zufallswiedergabe, Wiederholen und Spulen im Lied. Das Herz legt das laufende Lied in deine Lieblingssongs.', 'Musik: Playlists anlegen und füllen. Übernommene Musikwünsche sammelt WexApps auf Wunsch in einer eigenen Playlist.', 'Stöbern: gespeicherte Alben, gefolgte Künstler, Top-Lieder und Top-Künstler. Für einiges davon einmal neu mit Spotify verbinden.']],
@@ -1642,7 +1644,7 @@ document.addEventListener('click', async e => {
    Von Spotify angezeigte Titel und Bilder werden nirgends gespeichert; Wünsche sind freier Text der Mitglieder.
    musicWish/{uid}_{0..2} = höchstens 3 Wünsche je Mitglied: { uid, n, s: Lied, a: Interpret, t, v: [uids], st: 'open'|'done' } */
 const MU = { c: null, W: [], st: undefined, err: '', open: false, t: 0, hold: 0, busy: false, drag: false }, MUK = 'wexmusik', MUV = 'wexmusikv'; let muKey = '', muWK = '';
-const MU_URI = location.origin + new URL('./', location.href).pathname, MU_SC = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-read-recently-played user-library-modify playlist-modify-private playlist-modify-public user-top-read user-follow-read';
+const MU_URI = location.origin + new URL('./', location.href).pathname, MU_SC = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-read-recently-played user-library-modify playlist-modify-private playlist-modify-public user-top-read user-follow-read user-follow-modify ugc-image-upload';
 const muLs = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
 const muMgr = () => !!(S.user && MU.c && (S.isSuper || ((MU.c.u || []).includes(S.user.uid) && !(S.me && S.me.minor))));   // darf Wünsche verwalten
 const muCtl = () => muMgr() && !!MU.c.cid, muTok = () => { const t = muLs(MUK); return t && S.user && t.uid === S.user.uid && MU.c && t.cid === MU.c.cid ? t : null; };
@@ -1653,7 +1655,7 @@ function musSync() {
   if (S.authKnown && !S.user && muLs(MUK)) muLs(MUK, null);   // abgemeldet: Spotify-Zugang vom Gerät löschen
   const me = S.user && S.meLoaded && S.supChecked && ready() ? S.user.uid : '';
   if (me !== muKey) {
-    muKey = me; muWK = ''; ['musC', 'musW', 'musP'].forEach(stop); Object.assign(MU, { c: null, p: null, me: '', fav: null, W: [], st: undefined, err: '', open: false, hold: 0 }); if (!me) return;
+    muKey = me; muWK = ''; ['musC', 'musW', 'musP'].forEach(stop); Object.assign(MU, { c: null, p: null, me: '', fav: null, bk: null, lib: new Map(), W: [], st: undefined, err: '', open: false, hold: 0 }); if (!me) return;
     const t = muLs(MUK); if (t && t.uid !== me) muLs(MUK, null);
     unsub.musC = F.onSnapshot(F.doc(db, 'config', 'appsmusik'), s => {
       MU.c = s.exists() ? s.data() : {}; const x = muLs(MUK); if (x && !s.metadata.fromCache && (!muCtl() || x.cid !== MU.c.cid)) muLs(MUK, null);
@@ -1701,7 +1703,7 @@ async function muAcc(bad) {   // gültiger Zugang; bad = gerade abgelehnter
   if (navigator.locks) return navigator.locks.request(MUK, run); return MU.rf || (MU.rf = run().finally(() => { MU.rf = null; }));
 }
 async function muApi(m, path, body) {
-  const go = a => fetch('https://api.spotify.com/v1' + path, { method: m, headers: Object.assign({ Authorization: 'Bearer ' + a }, body ? { 'Content-Type': 'application/json' } : {}), body: body && JSON.stringify(body) });
+  const go = a => fetch('https://api.spotify.com/v1' + path, { method: m, headers: Object.assign({ Authorization: 'Bearer ' + a }, body ? { 'Content-Type': typeof body === 'string' ? 'image/jpeg' : 'application/json' } : {}), body: typeof body === 'string' ? body : body && JSON.stringify(body) });   // Text = Bild (Base64)
   if (navigator.onLine === false) throw muErr('Keine Internetverbindung.', 'net');
   const a = await muAcc(); let r = await go(a); if (r.status === 401) r = await go(await muAcc(a));
   const tx = await r.text(); let j = null; try { j = tx ? JSON.parse(tx) : null; } catch (e) {}
@@ -1729,7 +1731,16 @@ function muNeed(r, t) { if (muHas(r)) return false; muDlg('Einmal neu verbinden'
 const muIsLied = it => !!it && it.type !== 'episode' && /^spotify:track:/.test(it.uri || '');
 async function muFavChk() {
   const it = MU.st && MU.st.item; if (!muIsLied(it) || !muHas('user-library-modify') || (MU.fav && MU.fav.uri === it.uri)) return; const f = MU.fav = { uri: it.uri, on: false };
-  try { const j = await muApi('GET', '/me/library/contains?uris=' + encodeURIComponent(it.uri)); if (MU.fav === f) { f.on = !!(j && j[0]); muPaint(); } } catch (e) { console.warn('Musik-Herz', e.message); }
+  try { const j = await muApi('GET', '/me/library/contains?uris=' + encodeURIComponent(it.uri)); if (MU.fav === f) { f.on = !!(j && j[0]); MU.lib.set(it.uri, f.on); muPaint(); } } catch (e) { console.warn('Musik-Herz', e.message); }
+}
+// Merken und Folgen: Herz an Liedern, Alben und Künstlern. MU.lib = Stand je URI (nur im Speicher), gefragt wird höchstens einmal je URI
+const muLibR = u => /^spotify:artist:/.test(u) ? ['user-follow-modify', 'Künstlern folgen'] : ['user-library-modify', 'Lieder und Alben merken'], muLibOk = x => /^spotify:(track|album|artist):/.test((x && x.uri) || '');
+const muLibL = (x, on) => /^spotify:artist:/.test(x.uri) ? x.name + (on ? ' nicht mehr folgen' : ' folgen') : x.name + (on ? ' nicht mehr merken' : ' merken');
+const muLibB = (x, txt) => { const on = !!MU.lib.get(x.uri); return `<button type="button" class="btn sec sm ${txt ? 'muLt' : 'muHr'} muHe${on ? ' on' : ''}" data-mu="lib" data-id="${esc(x.uri)}" data-n="${esc(x.name)}" aria-pressed="${on}" aria-label="${esc(muLibL(x, on))}">${svg(muIco.heart, 20)}${txt ? '<span>' + (/^spotify:artist:/.test(x.uri) ? (on ? 'Gefolgt' : 'Folgen') : on ? 'Gemerkt' : 'Merken') + '</span>' : ''}</button>`; };
+const muLibPaint = () => document.querySelectorAll('[data-mu=lib]').forEach(b => { const x = { uri: b.dataset.id, name: b.dataset.n }, on = !!MU.lib.get(x.uri); if ((b.getAttribute('aria-pressed') === 'true') !== on) { const t = document.createElement('template'); t.innerHTML = muLibB(x, b.classList.contains('muLt')); const n = t.content.firstElementChild, f = document.activeElement === b; b.replaceWith(n); if (f) n.focus({ preventScroll: true }); } });
+async function muLibChk(L) {
+  const Q = [...new Set(L.filter(x => muLibOk(x) && !MU.lib.has(x.uri) && muHas(/^spotify:artist:/.test(x.uri) ? 'user-follow-read' : 'user-library-read')).map(x => x.uri))];
+  for (let i = 0; i < Q.length; i += 40) { const p = Q.slice(i, i + 40); try { const j = await muApi('GET', '/me/library/contains?uris=' + encodeURIComponent(p.join(','))); p.forEach((u, k) => { if (!MU.lib.has(u)) MU.lib.set(u, !!(j && j[k])); }); muLibPaint(); } catch (e) { return console.warn('Musik-Herzen', e.message); } }
 }
 // Eigene Playlists ändern
 const muMe = async () => MU.me || (MU.me = (await muApi('GET', '/me')).id), muOwn = x => !!(x && MU.me && x.owner && (x.owner.id === MU.me || x.collaborative)), muPlNew = name => muApi('POST', '/me/playlists', { name, public: false, description: 'Angelegt mit WexApps' }), muPlAdd = (id, uri) => muApi('POST', '/playlists/' + id + '/items', { uris: [uri] });
@@ -1743,6 +1754,47 @@ async function muPlGet() {
 async function muPlCollect(uri) {   // ohne Doppelte
   const id = await muPlGet(); for (let o = 0; o < 300; o += 50) { const j = await muApi('GET', '/playlists/' + id + '/items?limit=50&offset=' + o); if (((j && j.items) || []).some(x => x && ((x.item || x.track || {}).uri === uri))) return false; if (!j || !j.next) break; }
   await muPlAdd(id, uri); return true;
+}
+/* Playlist bearbeiten (nur eigene): _p = echte Stelle in der Playlist. Ausgeblendete Einträge (lokale Dateien) zählen mit, darum nie den Listenplatz nehmen */
+async function muMove(v, x, to) {
+  const from = x._p; if (v.mv || to === from || to < 0) return; v.mv = true;
+  try {
+    await muApi('PUT', '/playlists/' + v.x.id + '/items', { range_start: from, insert_before: to > from ? to + 1 : to, range_length: 1 });
+    v.L.forEach(y => { if (y === x) return; if (to < from && y._p >= to && y._p < from) y._p++; else if (to > from && y._p > from && y._p <= to) y._p--; }); x._p = to;
+    if (to >= v.off && v.next) { v.L = v.L.filter(y => y !== x); v.off--; } v.L.sort((a, b) => a._p - b._p);
+  } finally { v.mv = false; } if (muTop() === v) muList();
+}
+async function muPicUp(x, src) {   // quadratisch, höchstens 256 KB als Base64
+  const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(muErr('Das Bild lässt sich nicht öffnen. Bitte nimm ein anderes.')); i.src = src; }), n = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'); cv.width = cv.height = 640;
+  const g = cv.getContext('2d'); g.fillStyle = '#141414'; g.fillRect(0, 0, 640, 640); g.drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, 640, 640);
+  let d = ''; for (let q = .88; q > .2; q -= .12) { d = cv.toDataURL('image/jpeg', q).split(',')[1]; if (d.length <= 25e4) break; } await muApi('PUT', '/playlists/' + x.id + '/images', d);
+}
+/* Alle Wünsche auf einmal: sucht zu jedem offenen Wunsch das Lied, beliebteste zuerst. MU.bk = [{ w, H: Treffer, i, on, sure }] nur im Speicher */
+const muNf = t => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const muFit = (w, x) => { const T = muNf(w.s + ' ' + (w.a || '')).split(' ').filter(Boolean), h = ' ' + muNf(x.name + ' ' + muArt(x)) + ' '; return T.length ? T.filter(t => h.includes(' ' + t + ' ')).length / T.length : 0; };   // Anteil der Wörter, die passen
+function muBulkH(B) {
+  const n = B.R.filter(r => r.on && r.H.length).length;
+  muDlg('Alle Wünsche übernehmen', '<div id="muBk">' + (B.busy ? `<p class="mut" role="status">${B.busy}</p>` : '<p class="mut">Die beliebtesten zuerst. Prüfe kurz, ob die Lieder stimmen.</p>') + B.R.map((r, i) => { const x = r.H[r.i]; return `<div class="muBr"><label><input type="checkbox" data-bk="${i}"${r.on ? ' checked' : ''}${x && !B.busy ? '' : ' disabled'} aria-label="${esc(r.w.s)} übernehmen"><small>Wunsch: ${esc(r.w.s + (r.w.a ? ' · ' + r.w.a : ''))} (${plural((r.w.v || []).length, 'Stimme', 'Stimmen')})</small></label>${x ? muTr(x, false, r.H.length > 1 && !B.busy ? `<button type="button" class="btn sec sm muNx" data-mu="bkN" data-id="${i}" aria-label="Anderer Treffer für ${esc(r.w.s)}">Anderes</button>` : '') + (r.sure ? '' : '<p class="fmHot">Passt das? Der Name weicht ab.</p>') : r.H === B.wait ? '' : '<p class="mut">Nichts gefunden. Suche den Wunsch einzeln mit „Übernehmen“.</p>'}</div>`; }).join('') +
+    (B.busy ? '' : `<div class="btns">${muBt('bkQ', 'In die Warteschlange (' + n + ')', '', n ? '' : ' disabled')}</div><div class="btns">${muBt('bkP', 'Nur in die Playlist', 'sec', n ? '' : ' disabled')}</div>`) + '<div class="muF">' + muLogo + '</div></div>');
+}
+const muBulkOn = B => MU.bk === B && $('muBk') && !$('modal').hidden;
+async function muBulk() {
+  const wait = [], B = MU.bk = { wait, busy: 'Suche die Lieder …', R: muOpenW().slice(0, 30).map(w => ({ w, H: wait, i: 0, on: false, sure: true })) }; muBulkH(B);
+  for (const r of B.R) { const q = (r.w.s + ' ' + (r.w.a || '')).trim(), j = await muApi('GET', '/search?' + new URLSearchParams({ type: 'track', limit: 5, q })); if (!muBulkOn(B)) return; r.H = ((j && j.tracks && j.tracks.items) || []).filter(x => x && x.uri); if (r.H.length) { const f = r.H.map(x => muFit(r.w, x)), m = Math.max(...f); r.i = f.indexOf(m); r.on = r.sure = m >= .6; } }
+  B.busy = ''; muBulkH(B);
+}
+async function muBulkGo(que) {
+  const B = MU.bk, R = B.R.filter(r => r.on && r.H.length), pl = !que || (muPl().on && muHas('playlist-modify-private')), done = []; if (!R.length) return; B.busy = 'Übernehme …'; muBulkH(B); let bad = null, pb = null;
+  if (que) for (const r of R) { try { await muApi('POST', '/me/player/queue?uri=' + encodeURIComponent(r.H[r.i].uri)); done.push(r); } catch (e) { bad = e; break; } }
+  let col = que ? done : R; if (que && bad && bad.mu === 'dev' && pl) col = R;   // ohne Gerät reicht die Playlist
+  if (pl && col.length) try {
+    const id = await muPlGet(), have = new Set(); for (let o = 0; o < 500; o += 50) { const j = await muApi('GET', '/playlists/' + id + '/items?limit=50&offset=' + o); ((j && j.items) || []).forEach(x => x && have.add((x.item || x.track || {}).uri)); if (!j || !j.next) break; }
+    const U = [...new Set(col.map(r => r.H[r.i].uri))].filter(u => !have.has(u)); if (U.length) await muApi('POST', '/playlists/' + id + '/items', { uris: U }); if (col === R) { done.length = 0; done.push(...R); }
+  } catch (e) { pb = e; }
+  if (done.length) await muW(() => { const wb = F.writeBatch(db); done.forEach(r => wb.update(F.doc(db, 'musicWish', r.w.id), { st: 'done', by: S.user.uid, dt: Date.now() })); return wb.commit(); });
+  if (muBulkOn(B)) { if (done.length < R.length) { B.R = B.R.filter(r => !done.includes(r)); B.busy = ''; muBulkH(B); } else $('modal').hidden = true; }
+  const n = plural(done.length, 'Lied', 'Lieder'); if (!done.length) throw bad || pb || muErr('Das hat nicht geklappt. Bitte nochmal versuchen.');
+  toast(bad && done.length < R.length ? n + ' übernommen, der Rest noch nicht: ' + (bad.mu ? bad.message : 'Keine Verbindung zu Spotify.') : (!que || (bad && pl) ? n + ' in der Playlist „' + MU_PN + '“' : n + ' in der Warteschlange' + (pb ? '. In die Playlist hat es nicht geklappt.' : pl ? ' und in deiner Playlist' : '')) + (bad ? '. Gerade spielt kein Gerät.' : '')); muSoon();
 }
 /* Anzeige */
 const muIco = { play: 'M7 5l12 7-12 7z', pause: 'M8 5v14M16 5v14', next: 'M6 5l9 7-9 7zM18 5v14', prev: 'M18 5l-9 7 9 7zM6 5v14', shuf: 'M3 7h3l9 10h5M3 17h3l3-3.300M12 10l3-3h5M17 4l3 3-3 3M17 14l3 3-3 3', rep: 'M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4', heart: 'M12 20.500l-7.700-7.600a4.900 4.900 0 017-6.900l.7.700.7-.7a4.900 4.900 0 017 6.900z' }, muBt = (a, t, c = 'sec', x = '') => `<button type="button" class="btn ${c} sm" data-mu="${a}"${x}>${t}</button>`;
@@ -1776,6 +1828,7 @@ function muWishes() {
     return wexWish.row(w, muCtx(), mgr ? (op ? (muCtl() && muTok() ? muBt('take', 'Übernehmen', '', id) : '') + muBt('done', 'Abhaken', 'sec', id) : '') + (w.uid === me ? '' : muBt('wdel', 'Löschen', 'dng', id + ' aria-label="' + esc(w.s) + ' löschen"')) : ''); };
   let h = '<h4>Musikwünsche</h4>' + (mgr ? `<label class="muS"><input type="checkbox" class="wsw" data-muw${on ? ' checked' : ''}> Mitglieder können Lieder wünschen</label>` : '') + (mgr && muCtl() && muTok() ? `<label class="muS"><input type="checkbox" class="wsw" data-mupl${muPl().on ? ' checked' : ''}> <span>Übernommene Lieder in meiner Spotify-Playlist sammeln</span></label>${muPl().on && muPl().id ? '<div class="btns">' + muBt('plo', 'Playlist ansehen') + '</div>' : ''}` : '');
   if (on) h += (L.length ? '' : '<p class="mut">Noch keine Wünsche. Schlag das erste Lied vor.</p>');
+  if (mgr && muCtl() && muTok() && L.length > 1) h += '<div class="btns">' + muBt('bulk', 'Alle übernehmen (' + Math.min(L.length, 30) + ')') + '</div>';
   h += L.map(row).join('') + (on ? '<div class="btns">' + muBt('wish', '+ Lied wünschen', '') + '</div>' : '');
   if (D.length) h += `<details class="fmD" data-k="muD"><summary>Übernommen (${D.length})</summary>${D.map(row).join('')}</details>`;
   if (mgr && MU.W.length) h += '<div class="btns">' + muBt('clear', 'Alle Wünsche löschen', 'dng') + '</div>';
@@ -1812,13 +1865,15 @@ const MU_V = {
 };
 const MU_TR = [['short_term', '4 Wochen'], ['medium_term', '6 Monate'], ['long_term', '1 Jahr']], MU_RE = { fol: ['user-follow-read', 'deine gefolgten Künstler anzeigen'], topT: ['user-top-read', 'deine Top-Lieder anzeigen'], topA: ['user-top-read', 'deine Top-Künstler anzeigen'] };
 function muRow(x, i, v) {
+  if (v.ed) { const im = muImg(x, false), L = v.L; return `<div class="muT muEd" data-i="${i}"><button type="button" class="muN" data-mu="mvT" data-i="${i}" aria-label="${esc(x.name)}, Platz ${x._p + 1}. An eine andere Stelle setzen"><b>${x._p + 1}. ${esc(x.name)}</b><small>${esc(muArt(x))}</small></button>${[['mvU', 'M6 15l6-6 6 6', 'nach oben', !i], ['mvD', 'M6 9l6 6 6-6', 'nach unten', i === L.length - 1]].map(([a, ic, l, no]) => `<button type="button" class="btn sec sm" data-mu="${a}" data-i="${i}" aria-label="${esc(x.name)} ${l}"${no ? ' disabled' : ''}>${svg(ic, 20)}</button>`).join('')}<button type="button" class="btn dng sm" data-mu="rm" data-i="${i}" aria-label="${esc(x.name)} aus der Playlist entfernen">${svg('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', 20)}</button></div>`; }
   const im = muImg(x, false), u = esc(muUrl((x.external_urls || {}).spotify)), t = muIsT(x), sub = t ? muArt(x) : x.type === 'album' ? [muArt(x), String(x.release_date || '').slice(0, 4)].filter(Boolean).join(' · ') : x.type === 'playlist' ? 'von ' + ((x.owner || {}).display_name || 'Spotify') : 'Künstler';
-  return `<div class="muT"><a href="${u}" target="_blank" rel="noopener" aria-label="${esc(x.name)} auf Spotify öffnen">${im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<i></i>'}</a><button type="button" class="muN" data-mu="${t ? v.w || v.pl ? 'add' : 'run' : v.k === 'pick' ? 'put' : 'open'}" data-i="${i}"><b>${esc(x.name)}</b><small>${x.explicit ? '<em title="Explicit" aria-label="Explicit">E</em> ' : ''}${esc(sub)}</small></button>${t ? `<button type="button" class="btn sm" data-mu="add" data-i="${i}" aria-label="${esc(x.name)} ${v.pl ? 'hinzufügen' : 'in die Warteschlange'}">+</button>` : svg('M9 6l6 6-6 6', 18)}</div>`;
+  return `<div class="muT"><a href="${u}" target="_blank" rel="noopener" aria-label="${esc(x.name)} auf Spotify öffnen">${im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<i></i>'}</a><button type="button" class="muN" data-mu="${t ? v.w || v.pl ? 'add' : 'run' : v.k === 'pick' ? 'put' : 'open'}" data-i="${i}"><b>${esc(x.name)}</b><small>${x.explicit ? '<em title="Explicit" aria-label="Explicit">E</em> ' : ''}${esc(sub)}</small></button>${!v.w && !v.pl && v.k !== 'pick' && muLibOk(x) ? muLibB(x) : ''}${t ? `<button type="button" class="btn sm" data-mu="add" data-i="${i}" aria-label="${esc(x.name)} ${v.pl ? 'hinzufügen' : 'in die Warteschlange'}">+</button>` : svg('M9 6l6 6-6 6', 18)}</div>`;
 }
 const muScr = () => { let e = $('mB'); while (e && e.id !== 'modal' && !(e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; return e; };
 function muList() {
   const v = muTop(), box = $('muH'); if (!v || !box) return; const L = v.L || [], own = v.k === 'playlist' || v.k === 'album' || v.k === 'artist';
-  box.innerHTML = (v.k === 'pls' || v.k === 'pick' ? '<div class="btns">' + muBt('plnew', '+ Neue Playlist') + '</div>' : '') + (v.k === 'playlist' && muOwn(v.x) ? '<div class="btns">' + muBt('plfill', '+ Lieder hinzufügen') + '</div>' : '') + (own ? '<div class="btns">' + muBt('all', v.k === 'artist' ? 'Künstler abspielen' : 'Alles abspielen', '') + '</div>' : '') +
+  if (v.ed) { box.innerHTML = '<div class="btns">' + muBt('edX', 'Fertig', '') + muBt('pic', 'Bild') + '</div><div class="btns">' + muBt('ren', 'Umbenennen') + '</div><p class="mut">Pfeile verschieben um einen Platz. Titel antippen setzt ihn an eine bestimmte Stelle.</p>' + (v.un ? '<div class="btns">' + muBt('undo', '„' + esc(v.un.name) + '“ zurückholen') + '</div>' : '') + L.map((x, i) => muRow(x, i, v)).join('') + (L.length ? '' : '<p class="mut">' + (v.busy ? 'Lädt …' : 'Hier ist noch nichts.') + '</p>') + (v.err ? '<p class="fmHot">' + esc(v.err) + '</p>' : '') + (v.next && !v.busy ? '<div class="btns">' + muBt('more', 'Mehr laden') + '</div>' : ''); return; }
+  box.innerHTML = (v.k === 'pls' || v.k === 'pick' ? '<div class="btns">' + muBt('plnew', '+ Neue Playlist') + '</div>' : '') + (v.k === 'playlist' && muOwn(v.x) ? '<div class="btns">' + muBt('plfill', '+ Lieder hinzufügen') + muBt('ed', 'Bearbeiten') + '</div>' : '') + (own ? '<div class="btns">' + muBt('all', v.k === 'artist' ? 'Künstler abspielen' : 'Alles abspielen', '') + (v.k === 'playlist' ? '' : muLibB(v.x, true)) + '</div>' : '') +
     (L.some(muIsT) ? '<p class="mut">' + (v.w ? 'Wähle den passenden Treffer. Er kommt in die Warteschlange' + (muPl().on ? ' und in deine Playlist.' : '.') : v.pl ? 'Antippen legt das Lied in die Playlist.' : 'Titel antippen spielt ihn sofort. + legt ihn in die Warteschlange.') + '</p>' : '') + L.map((x, i) => muRow(x, i, v)).join('') +
     (v.err ? '<p class="fmHot">' + esc(v.err) + '</p>' : v.lock ? '<p class="mut">Spotify zeigt hier nur Lieder aus deinen eigenen Playlists. Abspielen geht trotzdem.</p>' : v.busy ? '<p class="mut">Lädt …</p>' : v.L && !L.length ? '<p class="mut">' + (v.k === 'find' ? 'Nichts gefunden.' : 'Hier ist noch nichts.') + '</p>' : '') + (v.next && !v.busy ? '<div class="btns">' + muBt('more', 'Mehr laden') + '</div>' : '');
 }
@@ -1826,8 +1881,9 @@ async function muLoad(more) {
   const v = muTop(), d = MU_V[v.k], n = v.n = ++muSq, off = more ? v.off : 0; if (!d || (v.k === 'find' && (v.q || '').length < 2)) { v.L = null; v.next = v.busy = false; return muList(); }
   if (!more) v.L = null; Object.assign(v, { busy: true, err: '', lock: false }); muList();
   try {
-    if (v.k === 'playlist' || v.k === 'pick') await muMe(); let j = await muApi('GET', d[1](off, v)); if (v.k === 'find') j = j && j[v.ty + 's']; if (v.k === 'fol') { j = j && j.artists; v.af = (j && j.cursors && j.cursors.after) || ''; } if (v.n !== n) return; const R = (j && j.items) || [], seen = new Set((v.L || []).map(x => x.uri)), add = R.map(x => x && d[2](x, v)).filter(x => x && x.uri && x.name && !x.is_local);
-    v.L = (v.L || []).concat(v.k === 'rec' ? add.filter(x => !seen.has(x.uri) && seen.add(x.uri)) : add); v.off = off + R.length; v.next = !!(j && j.next && R.length && v.k !== 'rec'); if (v.k === 'playlist' && !(j && j.items)) v.lock = true;
+    if (v.k === 'playlist' || v.k === 'pick') await muMe(); let j = await muApi('GET', d[1](off, v)); if (v.k === 'find') j = j && j[v.ty + 's']; if (v.k === 'fol') { j = j && j.artists; v.af = (j && j.cursors && j.cursors.after) || ''; } if (v.n !== n) return; const R = (j && j.items) || [], seen = new Set((v.L || []).map(x => x.uri)), add = R.map((x, i) => { const y = x && d[2](x, v); return y && v.k === 'playlist' ? Object.assign({}, y, { _p: off + i }) : y; }).filter(x => x && x.uri && x.name && !x.is_local);
+    v.L = (v.L || []).concat(v.k === 'rec' ? add.filter(x => !seen.has(x.uri) && seen.add(x.uri)) : add); v.off = off + R.length; v.next = !!(j && j.next && R.length && v.k !== 'rec'); if (v.k === 'playlist' && !(j && j.items)) v.lock = true; if (v.k === 'playlist') v.tot = (j && j.total) || v.L.length;
+    if (v.k === 'fav' || v.k === 'alb' || v.k === 'fol') add.forEach(x => MU.lib.set(x.uri, true)); if (!v.w && !v.pl) setTimeout(() => muLibChk(add.concat(v.x || [])), 0);
   } catch (e) { if (v.n !== n) return; if (v.k === 'playlist' && (e.mu === 1 || e.mu === 'dev')) v.lock = true; else { v.err = e.mu ? e.message : 'Keine Verbindung zu Spotify.'; if (!e.mu) console.warn('Musik', e); } }
   v.busy = false; if (muTop() === v) muList();
 }
@@ -1860,7 +1916,7 @@ async function muAct(a, id, b) {
     if (a === 'login') return await muLogin();
     if (a === 'mail') { const v = await askIn('Spotify-E-Mail', 'Die Adresse, mit der du bei Spotify angemeldet bist. Nur der Super-Admin sieht sie und trägt sie bei Spotify ein.', { label: 'E-Mail', max: 120, ok: 'Speichern' }); if (!v) return; const m = v.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return toast('Bitte eine gültige E-Mail-Adresse eingeben.'); if (await muW(() => muMine({ mail: m, st: '' }))) toast('Gespeichert. Der Super-Admin schaltet dich frei.'); return; }
     if (a === 'code') { const v = await askIn('Code einfügen', 'Den Code zeigt die Seite an, auf der du nach der Anmeldung bei Spotify gelandet bist.', { label: 'Code', max: 2000, ok: 'Verbinden' }); if (!v) return; const [c, st] = v.trim().split('~'); if (!st) throw muErr('Das ist nicht der richtige Code.'); return await muExch(c, st); }
-    if (a === 'out') { if (!await ask('Spotify trennen?', 'Der Zugang wird von diesem Gerät gelöscht. Du kannst dich jederzeit neu verbinden.', 'Trennen', true)) return; muLs(MUK, null); MU.st = undefined; MU.err = ''; MU.me = ''; MU.fav = null; render(); return toast('Getrennt'); }
+    if (a === 'out') { if (!await ask('Spotify trennen?', 'Der Zugang wird von diesem Gerät gelöscht. Du kannst dich jederzeit neu verbinden.', 'Trennen', true)) return; muLs(MUK, null); MU.st = undefined; MU.err = ''; MU.me = ''; MU.fav = null; MU.lib.clear(); render(); return toast('Getrennt'); }
     if (a === 'play' || a === 'pause' || a === 'next' || a === 'prev') {
       const m = a === 'play' || a === 'pause' ? 'PUT' : 'POST'; await muApi(m, '/me/player/' + (a === 'prev' ? 'previous' : a)); if (MU.st && m === 'PUT') { MU.st.progress_ms = MU.st.item ? muPos(MU.st) : 0; MU.st.is_playing = a === 'play'; MU.t = Date.now(); muPaint(); } return muSoon();
     }
@@ -1877,7 +1933,7 @@ async function muAct(a, id, b) {
     }
     if (a === 'fav') {
       const it = MU.st && MU.st.item; if (!muIsLied(it) || muNeed('user-library-modify', 'Lieder in deinen Lieblingssongs merken')) return; const on = !(MU.fav && MU.fav.uri === it.uri && MU.fav.on);
-      await muApi(on ? 'PUT' : 'DELETE', '/me/library?uris=' + encodeURIComponent(it.uri)); MU.fav = { uri: it.uri, on }; muPaint(); return toast(on ? 'In deinen Lieblingssongs' : 'Aus den Lieblingssongs entfernt');
+      await muApi(on ? 'PUT' : 'DELETE', '/me/library?uris=' + encodeURIComponent(it.uri)); MU.fav = { uri: it.uri, on }; MU.lib.set(it.uri, on); muPaint(); return toast(on ? 'In deinen Lieblingssongs' : 'Aus den Lieblingssongs entfernt');
     }
     if (a === 'pick') { const it = MU.st && MU.st.item; if (!muIsLied(it) || muNeed('playlist-modify-private', 'deine Playlists ändern')) return; MB = []; return muView({ k: 'pick', it }); }
     if (a === 'put') { const v = muTop(), x = v.L[+b.dataset.i]; if (!x) return; await muPlAdd(x.id, v.it.uri); $('modal').hidden = true; return toast('In „' + x.name + '“ gelegt'); }
@@ -1885,6 +1941,25 @@ async function muAct(a, id, b) {
       if (muNeed('playlist-modify-private', 'deine Playlists ändern')) return; const v = muTop(), n = await askIn('Neue Playlist', 'Sie liegt in deinem Spotify-Konto und ist nicht öffentlich.', { label: 'Name', max: 100, ok: 'Anlegen' }); if (!n || !n.trim()) return muView(v, true);
       try { await muMe(); const x = await muPlNew(n.trim()); if (v.it) { await muPlAdd(x.id, v.it.uri); $('modal').hidden = true; return toast('In „' + x.name + '“ gelegt'); } v.old = true; muView({ k: 'playlist', x: Object.assign({ type: 'playlist' }, x) }); return toast('Playlist angelegt'); } catch (e) { muView(v, true); throw e; }
     }
+    if (a === 'lib') {
+      if (muNeed(...muLibR(id))) return; const on = !MU.lib.get(id), n = b.dataset.n, art = /^spotify:artist:/.test(id); await muApi(on ? 'PUT' : 'DELETE', '/me/library?uris=' + encodeURIComponent(id)); MU.lib.set(id, on); if (MU.fav && MU.fav.uri === id) { MU.fav.on = on; muPaint(); } muLibPaint();
+      return toast(art ? (on ? 'Du folgst jetzt ' + n : 'Du folgst ' + n + ' nicht mehr') : on ? '„' + n + '“ gemerkt' : '„' + n + '“ nicht mehr gemerkt');
+    }
+    if (a === 'ed' || a === 'edX') { if (a === 'ed' && muNeed('playlist-modify-private', 'deine Playlists ändern')) return; const v = muTop(); v.ed = a === 'ed'; v.un = null; return muList(); }
+    if (a === 'mvU' || a === 'mvD') { const v = muTop(), i = +b.dataset.i, x = v.L[i], y = v.L[i + (a === 'mvU' ? -1 : 1)]; if (!x || !y) return; await muMove(v, x, y._p); const f = document.querySelector(`#muH .muEd[data-i="${v.L.indexOf(x)}"] [data-mu=${a}]`); if (f) f.focus({ preventScroll: true }); return; }
+    if (a === 'mvT') { const v = muTop(), x = v.L[+b.dataset.i]; if (!x) return; const s = muScr(); v.y = s ? s.scrollTop : 0; const t = await askIn('An welche Stelle?', '„' + x.name + '“ steht auf Platz ' + (x._p + 1) + ' von ' + v.tot + '.', { label: 'Platz', max: 5, num: 1, val: x._p + 1, ok: 'Verschieben' }), n = Math.round(+t); muView(v, true); if (t == null) return; if (!(n >= 1)) return toast('Bitte eine Zahl ab 1 eingeben.'); return await muMove(v, x, Math.min(n, v.tot) - 1); }
+    if (a === 'rm') {
+      const v = muTop(), x = v.L[+b.dataset.i]; if (!x || v.mv) return; v.mv = true; try { await muApi('DELETE', '/playlists/' + v.x.id + '/items', { items: [{ uri: x.uri }] }); } finally { v.mv = false; }
+      const G = v.L.filter(y => y.uri === x.uri); v.L = v.L.filter(y => y.uri !== x.uri); v.L.forEach(y => { y._p -= G.filter(g => g._p < y._p).length; }); v.off -= G.length; v.tot -= G.length; v.un = x; const row = b.closest('.muT'); if (window.collapseRow) collapseRow(row); setTimeout(() => { if (muTop() === v) muList(); }, RM() ? 0 : 340); return toast('Aus der Playlist entfernt' + (G.length > 1 ? ' (' + G.length + '×)' : ''));
+    }
+    if (a === 'undo') { const v = muTop(), x = v.un; if (!x || v.mv) return; v.mv = true; try { const p = Math.min(x._p, v.tot); await muApi('POST', '/playlists/' + v.x.id + '/items', { uris: [x.uri], position: p }); v.L.forEach(y => { if (y._p >= p) y._p++; }); x._p = p; v.L.push(x); v.L.sort((c, d) => c._p - d._p); v.off++; v.tot++; v.un = null; } finally { v.mv = false; } return muList(); }
+    if (a === 'ren') { const v = muTop(), n = await askIn('Playlist umbenennen', '', { label: 'Name', max: 100, val: v.x.name }), t = (n || '').trim(); try { if (t && t !== v.x.name) { await muApi('PUT', '/playlists/' + v.x.id, { name: t }); v.x.name = t; MB.forEach(o => { if (o.L) o.L.forEach(y => { if (y.uri === v.x.uri) y.name = t; }); }); toast('Umbenannt'); } } finally { muView(v, true); } return; }
+    if (a === 'pic') { if (muNeed('ugc-image-upload', 'das Bild deiner Playlist ändern')) return; const v = muTop(); muDlg('Bild der Playlist', '<p>Das Bild sieht jeder, der die Playlist bei Spotify öffnet.</p><div class="btns">' + muBt('picW', 'Wespe nehmen', '') + '<label class="btn sec sm muFl">Eigenes Foto<input type="file" accept="image/*" data-mupic></label></div><div class="btns">' + muBt('picX', '‹ Zurück') + '</div>'); MU.pc = v; return; }
+    if (a === 'picX') return muView(MU.pc, true);
+    if (a === 'picW') { await muPicUp(MU.pc.x, './icon-512.png'); muView(MU.pc, true); return toast('Bild gesetzt. Bei Spotify dauert es manchmal kurz.'); }
+    if (a === 'bulk') return await muBulk();
+    if (a === 'bkN') { const B = MU.bk, r = B && B.R[+id]; if (!r) return; const s = muScr(), y = s ? s.scrollTop : 0; r.i = (r.i + 1) % r.H.length; r.sure = r.on = true; muBulkH(B); const z = muScr(); if (z) z.scrollTop = y; const f = document.querySelector('[data-mu=bkN][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); return; }
+    if (a === 'bkQ' || a === 'bkP') { if (a === 'bkP' && muNeed('playlist-modify-private', 'deine Playlists ändern')) return; try { await muBulkGo(a === 'bkQ'); } catch (e) { const B = MU.bk; if (muBulkOn(B)) { B.busy = ''; muBulkH(B); } throw e; } return; }
     if (a === 'plfill') { if (muNeed('playlist-modify-private', 'deine Playlists ändern')) return; return muView({ k: 'find', ty: 'track', pl: muTop().x }); }
     if (a === 'plo') { MB = []; return muView({ k: 'playlist', x: Object.assign({ type: 'playlist' }, await muApi('GET', '/playlists/' + await muPlGet() + '?fields=id,uri,name,owner,collaborative')) }); }
     if (a === 'back') { MB.pop(); return muTop() ? muView(muTop(), true) : void ($('modal').hidden = true); }
@@ -1913,6 +1988,8 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'muVol') { MU.drag = false; if (MU.st && MU.st.device) MU.st.device.volume_percent = +t.value; muApi('PUT', '/me/player/volume?volume_percent=' + +t.value).catch(muTell); }
   if (t.id === 'muSeek') { MU.drag = false; const s = MU.st, p = +t.value; if (s && s.item) { s.progress_ms = p; MU.t = Date.now(); } muApi('PUT', '/me/player/seek?position_ms=' + p).then(muSoon, muTell); }
+  if (t.dataset && t.dataset.bk !== undefined) { const B = MU.bk, r = B && B.R[+t.dataset.bk]; if (!r) return; r.on = t.checked; const n = B.R.filter(q => q.on && q.H.length).length, q = document.querySelector('[data-mu=bkQ]'), p = document.querySelector('[data-mu=bkP]'); if (q) { q.textContent = 'In die Warteschlange (' + n + ')'; q.disabled = p.disabled = !n; } return; }
+  if (t.dataset && t.dataset.mupic !== undefined) { const f = t.files && t.files[0], v = MU.pc; if (!f || !v) return; const u = URL.createObjectURL(f); t.disabled = true; muPicUp(v.x, u).then(() => { if (MU.pc === v && !$('modal').hidden) muView(v, true); toast('Bild gesetzt. Bei Spotify dauert es manchmal kurz.'); }, muTell).finally(() => { t.disabled = false; t.value = ''; URL.revokeObjectURL(u); }); return; }
   if (t.dataset && t.dataset.mupl !== undefined) {
     if (!t.checked) { muPlSet({ on: false }); render(); return void toast('Playlist wird nicht mehr gefüllt'); }
     if (muNeed('playlist-modify-private', 'deine Playlists ändern')) { t.checked = false; return; }
