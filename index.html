@@ -550,7 +550,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.29.4';
+const APP_VERSION = '1.30.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -578,6 +578,9 @@ const APPS = [
   { k: 'ch', s: 'Chat', n: 'We(x) Chat', d: 'Einzel- und Gruppenchats, Vereinskanäle und Ankündigungen', url: '/wexhainis-chat/', ic: '/wexhainis-chat/icon-192.png?v=1',
     tags: ['Chat', 'Kanäle'], ok: me => acctOk(me) && me.chat === true,
     why: me => me && me.chatBlock ? 'Für We(x) Chat gesperrt.' : 'Noch nicht für We(x) Chat freigegeben.' },
+  { k: 'sh', s: 'Shop', n: 'WexShop', d: 'Kleidung, Pins und mehr vom Verein bestellen', url: '/wexhainis-shop/', ic: '/wexhainis-shop/icon-192.png?v=1',
+    tags: ['Bestellen', 'Abholen'], ok: me => acctOk(me) && me.shop === true,
+    why: me => me && me.shopBlock ? 'Für WexShop gesperrt.' : 'Noch nicht für WexShop freigegeben.' },
   { k: 'adm', s: 'Admin', n: 'WexSuperAdmin', d: 'Verwaltung aller Apps: Mitglieder, Rechte, Versionen', url: '/wexhainis-admin/', ic: '/wexhainis-admin/icon-192.png',
     tags: ['nur Super-Admin'], ok: () => false, sup: true }
 ];
@@ -667,6 +670,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.30.0', ['Neu: WexShop, der Shop für Mitglieder. Wer freigegeben ist, öffnet ihn hier; Punkt und „Für dich“ zeigen abholbereite Bestellungen und offene Überweisungen, Shop-Admins neue Bestellungen.']],
   ['1.29.4', ['Die Strichliste heißt hier jetzt „Getränke“ und hat wieder ihr richtiges Logo mit Bier und Strichliste.']],
   ['1.29.3', ['Link verschickt: In WhatsApp und Co. erscheint jetzt ein Vorschaubild mit kurzer Beschreibung.', 'Falsche Links führen auf eine eigene Seite mit Knopf zurück in die App.', 'Suchmaschinen wie Google werden gebeten, die App nicht anzuzeigen.']],
   ['1.29.2', ['Umleitung aus einer einzelnen App: Die Seite mit der Umleitungs-Wespe bleibt jetzt stehen, bis du auf „Weiter“ tippst.']],
@@ -810,6 +814,7 @@ function dotOf(k) {
     const n = D.umz.filter(e => !e.closed && (e.date || '') >= today && !mine.has(e.id)).length;
     if (n) L.push(plural(n, 'Umzug', 'Umzüge') + ' ohne Rückmeldung');
   }
+  if (k === 'sh') shopTodo().forEach(x => L.push(x[0]));
   if (k === 'sl') {
     let o = null; try { o = JSON.parse(lsGet('wexdot_sl') || 'null'); } catch (e) {}
     if (o && o.u === me && o.open > 0.004) L.push(o.open.toFixed(2).replace('.', ',') + ' € offen');
@@ -823,12 +828,18 @@ function dotOf(k) {
   }
   return L.join(' · ');
 }
+// WexShop: abholbereit, noch zu überweisen; Shop-Admins: neue Bestellungen → [[Text, Ziel]]
+function shopTodo() {
+  const O = DOTD.shop || [], L = [], c = (l, a, b, go) => { if (l.length) L.push([plural(l.length, a, b), go || 'o:' + l[0].id]); };
+  if ((DOTD.shopNeu || []).length) c(DOTD.shopNeu, 'neue Bestellung', 'neue Bestellungen', DOTD.shopNeu.length === 1 ? 'adm:' + DOTD.shopNeu[0].id : 'adm');
+  c(O.filter(o => o.st === 'ready'), 'Bestellung abholbereit', 'Bestellungen abholbereit'); c(O.filter(o => o.st !== 'x' && o.st !== 'ready' && o.pay === 'bank' && !o.told && o.sum - (o.paid || 0) > 0.004), 'Bestellung zu bezahlen', 'Bestellungen zu bezahlen'); return L;
+}
 let dotT = 0; const dotRender = () => { clearTimeout(dotT); dotT = setTimeout(() => { if (S.user) render(); }, 150); };
 function dotSync() {
   const me = S.user && S.meLoaded ? S.user.uid : '', on = k => { const a = appBy(k); return !!a && canUse(a); };
-  const key = me ? me + '|' + ['ch', 'st', 'um', 'sl', 'adm'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
+  const key = me ? me + '|' + ['ch', 'st', 'um', 'sl', 'sh', 'adm'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === dotKey) return; dotKey = key;
-  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dAMsg', 'dAStd', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
+  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dUmzW', 'dShop', 'dShopC', 'dShopN', 'dAMsg', 'dAStd', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
   Object.keys(DOTD).forEach(k => delete DOTD[k]);
   if (!key) return;
   const C = n => F.collection(db, n), W = (n, f, v) => F.query(C(n), F.where(f, '==', v)), docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })));
@@ -855,6 +866,11 @@ function dotSync() {
     L('dADel', F.query(C('users'), F.where('delreq', '>', 0)), s => { DOTD.aDel = docs(s); });
     L('dAReq', W('reqs', 'status', 'open'), s => { DOTD.aReq = docs(s); });
     L('dAPay', W('payreq', 'status', 'open'), s => { DOTD.aPay = docs(s); });
+  }
+  if (on('sh')) {
+    L('dShop', W('shopOrders', 'uid', me), s => { DOTD.shop = docs(s); });
+    const neu = () => { if (!unsub.dShopN) L('dShopN', W('shopOrders', 'st', 'neu'), s => { DOTD.shopNeu = docs(s); }); };
+    if (S.isSuper) neu(); else L('dShopC', F.doc(db, 'shopcfg', 'main'), d => { if (d.exists() && (d.data().admins || []).includes(me)) neu(); else { stop('dShopN'); DOTD.shopNeu = []; } });
   }
   if (on('um')) {
     L('dUmz', C('umzuege'), s => { DOTD.umz = docs(s); });
@@ -1083,7 +1099,7 @@ function insGuide() {
 }
 /* Umleitungs-Seite: erscheint, wenn jemand noch über eine einzelne App kommt (wex_via aus wexHubGo). Wespe mit Umleitungsschild und Anleitung.
    Ist WexApps schon installiert oder ging es um ein bestimmtes Ziel (Push angetippt), nur die Wespe ohne Anleitung. Die Seite bleibt immer stehen, bis man auf „Weiter“ tippt (nie von selbst schließen). Darunter lädt die App schon. */
-const VIAN = { sl: ['Die Getränke-App', 'zur Getränke-App'], st: ['Der Stundentracker', 'zum Stundentracker'], um: ['WexUmzug', 'zu WexUmzug'], ch: ['Der Chat', 'zum Chat'] }, viaN = a => VIAN[a.k] || [a.n, 'zu ' + a.n];
+const VIAN = { sl: ['Die Getränke-App', 'zur Getränke-App'], st: ['Der Stundentracker', 'zum Stundentracker'], um: ['WexUmzug', 'zu WexUmzug'], ch: ['Der Chat', 'zum Chat'], sh: ['Der Shop', 'zum Shop'] }, viaN = a => VIAN[a.k] || [a.n, 'zu ' + a.n];
 function viaShow() {
   const v = window.wexVia, a = v && APPS.find(x => x.k === v.k); if (!a || insApp() || $('viaM')) return;
   INS.t = 1;   // der allgemeine Hinweis kommt dann nicht noch zusätzlich
@@ -1323,6 +1339,7 @@ function forYou(mine) {
     if (eur) row('sl', eur + ' offen', 'Getränke', 'konto', 'todo');
     const x = dotOf('sl').split(' · ').filter(t => t && !/ € offen$/.test(t)).join(' · '); if (x) row('sl', x, 'Getränke', 'msg', 'todo');
   }
+  if (on('sh')) shopTodo().forEach(x => row('sh', x[0], 'WexShop', x[1], 'todo'));
   ['ch', 'st', 'adm'].forEach(k => { const t = on(k) && dotOf(k); if (t) row(k, t[0].toUpperCase() + t.slice(1), appBy(k).n, '', 'todo'); });
   return L;
 }
