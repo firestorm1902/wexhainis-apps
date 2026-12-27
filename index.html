@@ -291,6 +291,8 @@ html.hasbar .modal .card{max-height:calc(100dvh - var(--bh) - 32px - env(safe-ar
 #viaM{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);overflow:auto;display:flex;padding:max(18px,env(safe-area-inset-top,0px)) 18px max(18px,env(safe-area-inset-bottom,0px));transition:opacity .25s}#viaM:focus{outline:none}#viaM.out{opacity:0;pointer-events:none}#viaM>div{width:100%;max-width:440px;margin:auto}#viaM .kwait{padding:0 0 6px}#viaM h2{margin:6px 0 4px;text-align:center;font-size:1.4rem}#viaM h3{margin:18px 0 0;font-size:1.05rem}#viaM .viaS{margin:0;text-align:center;color:var(--mu);line-height:1.45}
 #viaM ol,#insM ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}#viaM li,#insM li{display:flex;gap:10px;line-height:1.45}#viaM li i,#insM li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--wy);color:#141414;font-style:normal;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}#viaM li svg,#insM li svg{vertical-align:-3px}
 .insN{margin:14px 0 12px;font-size:.86rem;color:var(--mu)}.insD{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--mu);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer}
+details.fam{padding:0}details.fam>summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;margin:0;color:var(--ink)}.fmIc{flex:none;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgb(245 196 0 / .16);color:var(--ink)}.fam[open]>summary>svg{transform:rotate(180deg)}.fmH{flex:1;min-width:0}.fmH b,.fmH small{display:block}.fmH small,.fmr small{color:var(--mu);font-size:.86rem;font-weight:400;margin-top:2px}
+.fmB{padding:0 14px 14px}.fmB p{margin:6px 0}.fmI{font-size:.85rem}.fmr{padding:10px 0;border-top:1px solid var(--line)}.fmr small{display:block}.fmr .btns{margin-top:8px}.fmT{display:flex;justify-content:space-between;gap:12px}.fmT b:first-child{min-width:0;overflow-wrap:anywhere}.fmA{flex:none}.fmHot{color:var(--pen)}.fmN{border-top:1px solid var(--line);padding-top:12px}.fmD summary{font-size:.9rem;padding:8px 0 4px}.fmD div{padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}.fmD span{float:right}.fmInv b,.fmInv small{display:block}
 .insC{display:flex;align-items:center;gap:12px}.insC span{flex:1;min-width:0}.insC b,.insC small{display:block}.insC .btn{flex:none}
 #frames{position:fixed;left:0;right:0;top:var(--bh);bottom:0;z-index:55;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* App im Rahmen hat selbst den Home-Balken-Abstand (frsab) → hier keinen zweiten; Tastatur in der App offen (frkb) → Kachel-Knopf weg */
@@ -551,7 +553,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.32.0';
+const APP_VERSION = '1.33.0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -671,6 +673,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.33.0', ['Neu auf der Startseite: Familie. Hier lädst du Familienmitglieder ein, siehst ihre offenen Beträge, setzt Limits und trägst Kinder ohne Konto ein. In Getränke und WexUmzug fällt das dafür weg.', 'Eine Einladung an dich steht ganz oben unter „Für dich“.', 'Beim Wischen zur Seite lädt die App nicht mehr aus Versehen neu.']],
   ['1.32.0', ['Wetter: Knopf „Aktualisieren“. Tippe auf die Wetterkarte, dann steht er unten.']],
   ['1.31.1', ['Wetter: Es steht dabei, von wann die Vorhersage ist. Bleibt die App offen, lädt sie stündlich neu.']],
   ['1.31.0', ['Neu auf der Startseite: das Wetter für deinen Ort. Such den Ort oder nimm deinen Standort, ein Tipp auf die Karte zeigt die nächsten Stunden und 7 Tage.', 'Der Ort bleibt nur auf deinem Gerät. Wer kein Wetter möchte, blendet es aus; im Konto lässt es sich wieder einschalten.']],
@@ -894,7 +897,7 @@ function appBadge() { if (!('setAppBadge' in navigator)) return; const n = S.use
 
 /* ---------- Anzeige ---------- */
 function render() {
-  appBadge(); if (S.user && S.meLoaded) dotSync(); if (!S.user || (S.meLoaded && S.supChecked)) dsSync();
+  appBadge(); if (S.user && S.meLoaded) dotSync(); famSync(); if (!S.user || (S.meLoaded && S.supChecked)) dsSync();
   const app = $('app');
   whoRender();
   if (F === undefined) return;
@@ -1276,6 +1279,7 @@ function pushSeen() {
 // (oder ohne Zugang zur Strichliste) zeigt WexApps selbst. Rückgabe null = schon erledigt
 function hubRoute(k, to) {
   if (k === 'sl' && S.isSuper && /^admin:reg/.test(to)) return ['adm', to.slice(6)];
+  if (k === 'sl' && /^fam(:|$)/.test(to)) { famShow(); return null; }   // Familie liegt in WexApps auf der Startseite
   if (k === 'sl' && /^mymsg/.test(to) && FB_UI && (to === 'mymsg:hub' || !canUse(appBy('sl')))) { go(''); setTimeout(() => FB_UI.open('mine'), 400); return null; }
   return [k, to];
 }
@@ -1372,14 +1376,135 @@ document.addEventListener('click', e => { if (e.target.closest('[data-wxpick]'))
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) wxLoad(); });
 addEventListener('online', () => { if (S.user) wxLoad(); });
 setInterval(() => { if (S.user) wxLoad(); }, 5 * 6e4);   // lädt nur, wenn der Stand älter als 1 Stunde ist
+/* ---------- Familie (Startseite) ----------
+   Die eine Familien-Verwaltung aller Wex-Apps: fam/{Mitglied} (wer bezahlt für wen) und famkids/{ich} (Kinder ohne Konto).
+   In WexApps eingebettete Apps haben dafür keine eigene Verwaltung mehr (wexAcctGo('fam')). Wer ohne WexApps arbeitet, hat sie weiter in Getränke und WexUmzug.
+   Beträge der anderen nur als Summe über die Server-Funktion strichlisteFamilie; einzelne Getränke nur mit Freigabe (show, setzt das Mitglied). */
+const FAM = { me: null, L: [], kids: [], sum: null, t: 0, busy: false, err: false, prod: null, open: false }, FAM_MAX = 10; let famKey = '';
+const FNS = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/', eurF = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+const famSl = () => canUse(appBy('sl')), famKid = () => !(S.me && S.me.minor) && (famSl() || canUse(appBy('um'))), famNm = (u, n) => wexNkT(u, window.wexNm ? wexNm(u, n) : n) || n || 'Jemand';
+const famPayer = () => FAM.me && FAM.me.st === 'ok' ? FAM.me : null, famMem = () => famPayer() ? [] : FAM.L.filter(f => f.st === 'ok'), famSum = id => FAM.sum && FAM.sum.find(x => x.uid === id);
+async function fnCall(fn, body) {
+  if (navigator.onLine === false) throw new Error('Dafür brauchst du Internet.');
+  const r = await fetch(FNS + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await S.user.getIdToken() }, body: JSON.stringify(body || {}) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Der Server antwortet nicht. Bitte später nochmal versuchen.'); return j;
+}
+function famSync() {
+  const me = S.user && S.meLoaded && S.supChecked && ready() ? S.user.uid : '', key = me ? me + '|' + famSl() + '|' + famKid() : ''; if (key === famKey) return; famKey = key;
+  ['famMe', 'famL', 'famK'].forEach(stop); Object.assign(FAM, { me: null, L: [], kids: [], sum: null, t: 0, err: false, open: false }); if (!me) return;
+  const L = (k, q, set) => { unsub[k] = F.onSnapshot(q, s => { set(s); dotRender(); }, e => console.warn('Familie', k, e.code || e)); }, docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  if (famSl()) { L('famMe', F.doc(db, 'fam', me), s => { FAM.me = s.exists() ? Object.assign({ id: me }, s.data()) : null; }); L('famL', F.query(F.collection(db, 'fam'), F.where('payer', '==', me)), s => { FAM.L = docs(s); FAM.t = 0; }); }
+  if (famKid()) L('famK', F.doc(db, 'famkids', me), s => { FAM.kids = (s.exists() && s.data().k) || []; });
+}
+function famLoad() {   // Summen erst laden, wenn der Bereich offen ist, höchstens jede Minute
+  if (FAM.busy || !FAM.open || S.cur || !famMem().length || Date.now() - FAM.t < 60000) return; FAM.busy = true; const me = S.user.uid;
+  (window.__DEMO ? Promise.resolve({ m: famMem().map(f => ({ uid: f.id, n: 4, cost: 9.5, open: 9.5 })) }) : fnCall('strichlisteFamilie')).then(async j => {
+    if (!FAM.prod && j.m.some(x => x.days && x.days.length)) FAM.prod = Object.fromEntries((await F.getDocs(F.collection(db, 'products'))).docs.map(d => [d.id, d.data().name]));
+    if (S.user && S.user.uid === me) { FAM.sum = j.m; FAM.err = false; }
+  }).catch(e => { console.warn('Familie', e); FAM.err = true; }).finally(() => { FAM.busy = false; FAM.t = Date.now(); if (S.user) render(); });
+}
+const famBt = (a, t, id, c = 'sec', l) => `<button type="button" class="btn ${c} sm" data-fam="${a}"${id ? ' data-id="' + esc(id) + '"' : ''}${l ? ' aria-label="' + esc(l) + '"' : ''}>${t}</button>`;
+const famRow = (n, sub, amt, b, x) => `<div class="fmr"><div class="fmT"><b>${n}</b>${amt ? '<b class="fmA">' + amt + '</b>' : ''}</div>${sub ? '<small>' + sub + '</small>' : ''}${b ? '<div class="btns">' + b + '</div>' : ''}${x || ''}</div>`;
+const famDay = d => d ? new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('de-DE') : 'Ohne Datum';
+function famInvH() {   // Einladung an mich: ganz oben, auch wenn der Bereich zu ist
+  const f = FAM.me; if (!f || f.st !== 'open') return ''; const n = esc(famNm(f.payer, f.pn));
+  return `<div class="card fmInv"><b>${n} lädt dich in die Familie ein</b><small class="mut">${n} bezahlt dann deine Getränke mit. Du buchst weiter mit deinem eigenen Konto.</small><div class="btns">${famBt('yes', 'Annehmen', '', '')}${famBt('no', 'Ablehnen')}</div></div>`;
+}
+function famHome() {
+  if (!famSl() && !famKid()) return ''; famLoad();
+  const p = famPayer(), M = famMem(), K = FAM.kids, inv = FAM.L.filter(f => f.st === 'open'), old = FAM.L.filter(f => f.st === 'no' || f.st === 'out'), minor = !!(S.me && S.me.minor);
+  const sub = p ? esc(famNm(p.payer, p.pn)) + ' bezahlt für dich' : [M.length ? 'Du bezahlst für ' + plural(M.length, 'Person', 'Personen') + ' mit' : '', K.length ? plural(K.length, 'Kind ohne Konto', 'Kinder ohne Konto') : '', inv.length ? plural(inv.length, 'Einladung offen', 'Einladungen offen') : ''].filter(Boolean).join(' · ') || 'Zusammen bezahlen und Kinder anmelden';
+  let h = '';
+  if (p) h += `<p><b>${esc(famNm(p.payer, p.pn))} bezahlt deine Getränke</b> seit ${famDay(p.at || p.t)}. Du buchst wie immer mit deinem eigenen Konto. ${esc(famNm(p.payer, p.pn))} sieht ${p.show === true ? 'deine Summe und deine einzelnen Getränke' : 'nur Beträge, nicht deine einzelnen Getränke'}.${p.lim ? ' Limit: ' + eurF(p.lim) + ' im Monat.' : ''}</p><div class="btns">${famBt('show', p.show === true ? 'Freigabe beenden' : 'Einzelne Getränke freigeben')}${famBt('out', 'Familie verlassen', '', 'dng')}</div>`;
+  if (M.length) h += M.map(f => {
+    const s = famSum(f.id), n = famNm(f.id, f.n), hot = f.lim && s && s.mon >= f.lim * 0.8 - 0.004;
+    const d = f.show === true && s && s.days ? `<details class="fmD" data-k="famd${esc(f.id)}"><summary>Getränke ansehen (freigegeben)</summary>${s.days.map(x => `<div><b>${famDay(x.d)}${x.pl ? ' · ' + esc(x.pl) : ''}</b> <span>${eurF(x.c)}</span><small>${Object.keys(x.m).map(k => x.m[k] + '× ' + esc((FAM.prod || {})[k] || 'Getränk')).join(', ')}</small></div>`).join('') || '<small>Noch nichts gebucht.</small>'}</details>` : '';
+    return famRow(esc(n), (s ? plural(s.n, 'Getränk', 'Getränke') + ' · ' + eurF(s.cost) + ' Kosten' : FAM.err ? 'Betrag gerade nicht abrufbar' : 'Betrag wird geladen …') + (f.lim ? '<br>' + (hot ? '<b class="fmHot">' : '') + 'Limit ' + eurF(f.lim) + ' im Monat' + (s && s.mon != null ? ' · ' + eurF(s.mon) + ' verbraucht' : '') + (hot ? '</b>' : '') : ''), s ? eurF(s.open) + ' offen' : '', famBt('lim', 'Limit', f.id, 'sec', 'Limit für ' + n) + famBt('del', 'Entfernen', f.id, 'dng', n + ' entfernen'), d); }).join('');
+  h += inv.concat(old).map(f => famRow(esc(famNm(f.id, f.n)), f.st === 'open' ? 'eingeladen am ' + famDay(f.t) : f.st === 'no' ? 'hat abgelehnt' : 'hat die Familie verlassen', '', famBt('del', f.st === 'open' ? 'Zurückziehen' : 'Ausblenden', f.id))).join('');
+  h += K.map(n => famRow(esc(n), 'Kind ohne Konto', '', famBt('kidDel', 'Entfernen', n, 'dng', n + ' entfernen'))).join('');
+  const b = (!p && famSl() && !minor && !(FAM.me && FAM.me.st === 'open') ? famBt('add', '+ Familienmitglied einladen', '', '') : '') + (famKid() ? famBt('kidAdd', '+ Kind ohne Konto') : '');
+  if (b) h += '<div class="btns fmN">' + b + '</div>';
+  if (minor && !p) h += '<p class="mut">Eine erwachsene Person kann dich in ihre Familie einladen und bezahlt dann für dich mit.</p>';
+  h += '<p class="mut fmI">' + (famSl() && !p && !minor ? 'Familienmitglieder buchen mit ihrem eigenen Konto, du bezahlst alles auf einmal. ' : '') + (famKid() ? 'Für Kinder ohne Konto buchst du Getränke mit und meldest sie bei Umzügen an.' : '') + '</p>';
+  return '<h3 class="hs">Familie</h3>' + `<details class="card fam" id="famCard" data-k="fam"${FAM.open ? ' open' : ''}><summary><span class="fmIc" aria-hidden="true">${svg('M16 19v-1.500a3.500 3.500 0 00-3.500-3.500h-5A3.500 3.500 0 004 17.500V19M10 11a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400M20 19v-1a2.500 2.500 0 00-2-2.450M17.500 12.500a2 2 0 100-4', 24)}</span><span class="fmH"><b>Familie verwalten</b><small>${sub}</small></span>${svg('M6 9l6 6 6-6', 18)}</summary><div class="fmB">${h}</div></details>`;
+}
+document.addEventListener('toggle', e => { if (e.target.id === 'famCard' && e.target.isConnected && FAM.open !== e.target.open) { FAM.open = e.target.open; if (FAM.open) famLoad(); } }, true);
+function famShow() {   // aus einer eingebetteten App, aus einer Push-Nachricht
+  if (S.cur) go(''); FAM.open = true; render(); let n = 0;
+  (function at() { const c = $('famCard'); if (!c) { if (++n < 20) setTimeout(at, 200); return; } c.open = true; famLoad(); const i = document.querySelector('.fmInv') || c; setTimeout(() => i.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }), 120); })();
+}
+// Eingabe im Fenster; null = abgebrochen
+function askIn(title, text, o = {}) {
+  return new Promise(res => {
+    $('mT').textContent = title; $('mX').textContent = text;
+    $('mB').innerHTML = `<form id="inF" style="flex:1 1 100%"><label for="inV">${esc(o.label || '')}</label><input id="inV" maxlength="${o.max || 20}" autocomplete="off"${o.num ? ' inputmode="decimal"' : ''} placeholder="${esc(o.ph || '')}" value="${esc(o.val || '')}"><div class="btns"><button type="button" class="btn sec" id="inX">Abbrechen</button><button type="submit" class="btn">${esc(o.ok || 'Speichern')}</button></div></form>`;
+    const done = v => { $('modal').hidden = true; res(v); }; $('inX').onclick = () => done(null); $('inF').onsubmit = ev => { ev.preventDefault(); done($('inV').value); };
+    $('modal').hidden = false; setTimeout(() => $('inV') && $('inV').focus(), 30);
+  });
+}
+const famTell = e => { console.error('Familie', e); toast('Fehler: ' + (e.code === 'permission-denied' ? 'Nicht möglich. Vielleicht ist die Person schon in einer Familie.' : errMsg(e))); };
+/* Kind entfernen: vorher bei allen kommenden Umzügen abmelden, bei denen die Anmeldung noch offen ist (wie in WexUmzug) */
+async function famKidEv(n) {
+  if (!canUse(appBy('um')) || window.__DEMO) return { op: [], cl: 0 };
+  const me = S.user.uid, today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), q = c => F.getDocs(F.query(F.collection(db, c), F.where('par', '==', me)));
+  const [a, b, w] = await Promise.all([q('umzSeat'), q('umzSelf'), F.getDocs(F.collection(db, 'umzWait'))]), ev = Object.fromEntries((DOTD.umz || (await F.getDocs(F.collection(db, 'umzuege'))).docs.map(d => Object.assign({ id: d.id }, d.data()))).map(e => [e.id, e])), up = id => ev[id] && (ev[id].date || '') >= today;
+  const ids = [...new Set(a.docs.concat(b.docs).map(d => d.data()).filter(x => x.name === n && up(x.eid)).map(x => x.eid))], wl = w.docs.filter(d => up(d.id) && (d.data().l || []).some(x => x.par === me && x.name === n)).map(d => d.id);
+  const op = ids.filter(id => !ev[id].closed); return { op, cl: ids.length - op.length, wl: wl.filter(id => !op.includes(id)) };
+}
+async function famAct(a, id, el) {
+  const me = S.user.uid, M = FAM.me, D = u => F.doc(db, 'fam', u), pn = M ? famNm(M.payer, M.pn) : '', row = el.closest('.fmr');
+  try {
+    if (a === 'add') {
+      const act = FAM.L.filter(f => f.st === 'ok' || f.st === 'open'); if (act.length >= FAM_MAX) return toast('Höchstens ' + FAM_MAX + ' Personen.');
+      if (!window.wexPeoplePick) return toast('Bitte die App einmal neu laden.');
+      const x = await wexPeoplePick({ title: 'Wen einladen?', note: 'Jemand fehlt? Dann ist die Person noch nicht freigeschaltet oder vom Verein ausgeblendet. Für Kinder ohne Handy gibt es „Kind ohne Konto“.', skip: act.map(f => f.id) }); if (!x) return;
+      if (!await ask('In die Familie einladen', x.n + ' bekommt eine Einladung. Nach dem Annehmen bezahlst du die Getränke und Buskosten von ' + x.n + ' mit, auch was jetzt schon offen ist. Du siehst nur Beträge, einzelne Getränke nur mit Freigabe. Beenden könnt ihr das beide jederzeit.', 'Einladen')) return;
+      await F.setDoc(D(x.uid), { payer: me, st: 'open', t: Date.now(), n: x.n.slice(0, 40), pn: myName() }); logP('lädt ' + x.n + ' in die Familie ein'); return toast('Einladung gesendet');
+    }
+    if (a === 'yes') {
+      if (famMem().length) return toast('Du bezahlst selbst für andere. Entferne sie zuerst aus deiner Familie.');
+      if (!await ask('Einladung annehmen', pn + ' bezahlt dann deine Getränke und Buskosten, auch was gerade noch offen ist. ' + pn + ' sieht deine Summe und nach jedem Ausflug den Betrag der ganzen Familie, aber keine einzelnen Getränke, außer du gibst sie frei. Du buchst weiter mit deinem eigenen Konto.', 'Annehmen')) return;
+      await F.updateDoc(D(me), { st: 'ok', at: Date.now() }); logP('nimmt die Einladung in die Familie von ' + M.pn + ' an'); return toast('Du bist jetzt in der Familie');
+    }
+    if (a === 'no') { if (!await ask('Einladung ablehnen?', 'Von ' + pn + '.', 'Ablehnen')) return; await F.updateDoc(D(me), { st: 'no', at: Date.now() }); return toast('Einladung abgelehnt'); }
+    if (a === 'out') { if (!await ask('Familie verlassen?', 'Danach bezahlst du wieder selbst, auch was gerade noch offen ist.', 'Verlassen')) return; await F.updateDoc(D(me), { st: 'out', at: Date.now() }); logP('verlässt die Familie von ' + M.pn); return toast('Du hast die Familie verlassen'); }
+    if (a === 'show') { const on = M.show !== true; if (on && !await ask('Einzelne Getränke freigeben?', pn + ' sieht dann, was du an welchem Tag getrunken hast (die letzten 31 Tage mit Buchungen). Du kannst das jederzeit wieder ausschalten.', 'Freigeben')) return; await F.updateDoc(D(me), { show: on }); return toast(on ? 'Freigegeben' : 'Freigabe beendet'); }
+    if (a === 'lim') {
+      const f = FAM.L.find(x => x.id === id && x.st === 'ok'); if (!f) return; const n = famNm(id, f.n), v = await askIn('Limit für ' + n, 'Gilt für Getränke. Bei 80 % und beim Erreichen bekommst du eine Nachricht. ' + n + ' sieht das Limit und kann trotzdem weiter buchen.', { label: 'Euro im Monat (leer = kein Limit)', num: 1, max: 8, ph: 'z. B. 20', val: f.lim ? String(f.lim).replace('.', ',') : '' }); if (v === null) return;
+      const t = v.replace(/[€\s]/g, '').replace(',', '.'), z = Math.round(+t * 100) / 100; if (t && !(z >= 1 && z <= 1000)) return toast('Bitte einen Betrag von 1 bis 1000 € eingeben.');
+      await F.updateDoc(D(id), { lim: t ? z : F.deleteField() }); return toast(t ? 'Limit gespeichert' : 'Limit entfernt');
+    }
+    if (a === 'del') {
+      const f = FAM.L.find(x => x.id === id); if (!f) return; const n = famNm(id, f.n), s = famSum(id);
+      if (f.st === 'open' && !await ask('Einladung zurückziehen?', 'An ' + n + '.', 'Zurückziehen', true)) return;
+      if (f.st === 'ok' && !await ask(n + ' entfernen?', n + ' bezahlt dann wieder selbst' + (s && s.open > 0.004 ? ', auch die ' + eurF(s.open) + ', die gerade noch offen sind' : '') + '.', 'Entfernen', true)) return;
+      if (row && window.binFly) binFly(row.querySelector('.fmT')); await F.deleteDoc(D(id)); if (f.st === 'ok') logP('entfernt ' + f.n + ' aus der Familie'); return toast(f.st === 'open' ? 'Einladung zurückgezogen' : f.st === 'ok' ? 'Entfernt' : 'Ausgeblendet');
+    }
+    if (a === 'kidAdd') {
+      const L = FAM.kids; if (L.length >= 10) return toast('Höchstens 10 Kinder.');
+      const v = await askIn('Kind ohne Konto', 'Du buchst Getränke für das Kind auf dein Konto (kein Alkohol) und meldest es bei Umzügen mit an.', { label: 'Vorname', ok: 'Hinzufügen' }); if (v === null) return;
+      const n = v.replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim(); if (!n || !/\p{L}/u.test(n)) return toast('Bitte einen Vornamen eingeben.');
+      if (L.some(x => x.toLowerCase() === n.toLowerCase())) return toast(n + ' gibt es schon.');
+      await F.setDoc(F.doc(db, 'famkids', me), { k: L.concat(n), t: Date.now() }); return toast(n + ' hinzugefügt');
+    }
+    if (a === 'kidDel') {
+      const n = id, e = await famKidEv(n), T = k => k + (k === 1 ? ' Umzug' : ' Umzügen');
+      if (!await ask(n + ' entfernen?', (e.op.length ? n + ' wird bei ' + T(e.op.length) + ' abgemeldet. ' : '') + (e.cl ? 'Bei ' + T(e.cl) + ' ist die Anmeldung geschlossen, dort bleibt der Eintrag. ' : '') + 'Schon gebuchte Getränke bleiben auf deinem Konto.', 'Entfernen', true)) return;
+      for (const x of e.op) await fnCall('umzListe', { op: 'fam', eid: x, who: 'kid:' + n, k: 'out' }); for (const x of e.wl || []) await fnCall('umzListe', { op: 'unwait', eid: x, who: 'kid:' + n });
+      if (row && window.binFly) binFly(row.querySelector('.fmT')); await F.setDoc(F.doc(db, 'famkids', me), { k: FAM.kids.filter(x => x !== n), t: Date.now() }); return toast('Entfernt');
+    }
+  } catch (e) { famTell(e); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b || b.disabled) return; b.disabled = true; Promise.resolve(famAct(b.dataset.fam, b.dataset.id || '', b)).finally(() => { b.disabled = false; }); });
 function viewHome() {
   const mine = APPS.filter(a => canUse(a)), locked = APPS.filter(a => !a.sup && !canUse(a)), L = forYou(mine);
   let h = '<div class="hero"><h2>' + (firstName() ? 'Hallo ' + esc(firstName()) + '!' : 'Hallo!') + '</h2></div>' + wxHome();
   if (mine.length) h += '<h3 class="hs">Für dich</h3>' + (L.length ? '<div class="card fy">' + L.map(x => '<button type="button" data-fy="' + x.k + '" data-to="' + esc(x.go) + '"><img src="' + appBy(x.k).ic + '" alt="" width="40" height="40"><span><b>' + esc(x.t) + '</b><small class="' + x.c + '">' + esc(x.sub) + '</small></span>' + svg('M9 6l6 6-6 6', 18) + '</button>').join('') + '</div>'
-    : '<div class="card fy0"><b>Alles erledigt</b><small class="mut">Gerade wartet nichts auf dich.</small></div>');
+    : famInvH() ? '' : '<div class="card fy0"><b>Alles erledigt</b><small class="mut">Gerade wartet nichts auf dich.</small></div>');
+  h = h.replace('<h3 class="hs">Für dich</h3>', m => m + famInvH());
   h += '<h3 class="hs">Apps</h3>' + (mine.length ? '<div class="tiles">' + mine.map(a => { const d = dotOf(a.k); return '<a class="app tl" href="' + a.url + '" data-app="' + a.k + '"' + (d ? ' aria-label="' + esc(a.n + ': ' + d) + '"' : '') + '><span class="ti"><img class="aic" src="' + a.ic + '" alt="" width="60" height="60">' + (d ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span><b>' + esc(a.n).replace('Super', '<wbr>Super') + '</b></a>'; }).join('') +
     '<button type="button" class="tl" data-wexpeople><span class="ti"><span class="aic tp">' + svg('M16 19v-1.5a3.5 3.5 0 00-3.5-3.5h-5A3.5 3.5 0 004 17.500V19M10 11a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400M20 19v-1.500a3.500 3.500 0 00-2.500-3.300M15.500 4.900a3.200 3.200 0 010 5.900', 30) + '</span></span><b>Mitglieder</b></button></div>' : '<div class="empty">Für dich ist noch keine App freigegeben.</div>');
-  let t = '';
+  h += famHome(); let t = '';
   if (PV && PV.todo().length) t += '<div class="card insC"><span><b>Datenschutz bestätigen</b><small class="mut">' + (S.me && S.me.dsgvo ? 'Neu für: ' + PV.todo().map(k => esc(wexPriv.APPS[k].n)).join(', ') : 'Was die Apps speichern und wer es sieht.') + '</small></span><button type="button" class="btn sm" data-wexpriv>Lesen</button></div>';
   if (S.me && !mnrOf()) t += '<div class="card insC"><span><b>Mitgliedsnummer fehlt</b><small class="mut">Bitte trag sie in deinem Konto ein.</small></span><button type="button" class="btn sm" data-wa="mnr">Eintragen</button></div>';
   if (!insNeed() && pushRoute() && pushSupported() && Notification.permission === 'default') t += '<div class="card insC"><span><b>Benachrichtigungen einschalten</b><small class="mut">Dann kommen alle Nachrichten der Wex-Apps hierher.</small></span><button type="button" class="btn sm" data-push="on">Einschalten</button></div>';
@@ -1443,9 +1568,10 @@ function welcomeAnim() {
    Profilbild avatars/{uid}, Mitgliedsnummer/Löschantrag users/{uid}.mnr/.delreq, Passwort über Firebase Auth. */
 const mnrOf = () => { const n = S.me && S.me.mnr; return Number.isInteger(n) && n > 0 ? n : 0; };
 const logP = t => { try { const id = F.doc(F.collection(db, 'log')); F.setDoc(id, { t: Date.now(), date: new Date().toLocaleDateString('sv-SE'), uid: S.user.uid, who: String(myName() || S.user.email || '').slice(0, 40), type: 'person', text: t }).catch(e => console.warn('Protokoll', e)); } catch (e) {} };
-// Aus den eingebetteten Apps (wexAcctGo): 'ds' = Datenschutz, 'fb:{App}' = Kontakt & Feedback, sonst Bereich in „Mein Konto“
+// Aus den eingebetteten Apps (wexAcctGo): 'ds' = Datenschutz, 'fb:{App}' = Kontakt & Feedback, 'fam' = Familie, sonst Bereich in „Mein Konto“
 window.wexAcctOpen = sub => {
   if (S.cur) go('');
+  if (sub === 'fam') return famShow();
   if (sub === 'ds') { dsSync(); return PV && PV.open(); }
   if (/^fb/.test(sub || '')) return FB_UI && FB_UI.open(sub);
   acctOpen(sub);
