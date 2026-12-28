@@ -570,7 +570,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.44.1';
+const APP_VERSION = '1.44.2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -690,6 +690,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.44.2', ['Admin-App: Der rote Punkt zählt auch Kassenzettel, die noch zu überweisen sind.']],
   ['1.44.1', ['Musik: Der Bereich nutzt jetzt die Standardschrift deines Geräts, wie von Spotify vorgegeben.']],
   ['1.44.0', ['Musik nach den Vorgaben von Spotify: Merken geht jetzt mit dem Plus-Symbol statt dem Herz, die Warteschlange hat ein eigenes Symbol. Der Balken zeigt nur noch an, wie weit das Lied ist.', 'Musik: Der Player nimmt die Farbe des Covers an. Bei Podcasts springst du 15 Sekunden vor und zurück.', 'Musik: Listen zeigen 20 Einträge je Seite, unten geht es weiter oder direkt zu Spotify.']],
   ['1.43.1', ['Nachricht an Mitglieder: „Gelesen“ ist jetzt eine klare Zeile mit Pfeil. Aufgeklappt steht dort, wer wann gelesen hat und wer noch nicht.']],
@@ -867,7 +868,7 @@ function dotOf(k) {
   if (k === 'adm') {   // wie die Zahlen in der Admin-App: Posteingang (auch Antworten von Claude), Übersicht, Kasse
     const c = (x, a, b) => { const n = (x || []).length; if (n) L.push(plural(n, a, b)); };
     c(D.aMsg, 'neue Meldung', 'neue Meldungen'); c((D.aStd || []).filter(m => !m.reply && Date.now() - m.t > 3 * 86400e3), 'Nachricht an Stunden-Admins seit 3 Tagen offen', 'Nachrichten an Stunden-Admins seit 3 Tagen offen'); c((D.aPend || []).filter(u => !u.deleted), 'Anmeldung wartet', 'Anmeldungen warten');
-    c((D.aDel || []).filter(u => !u.deleted), 'Löschantrag', 'Löschanträge'); c(D.aReq, 'Korrekturantrag', 'Korrekturanträge'); c(D.aPay, 'Begleichungsantrag', 'Begleichungsanträge');
+    c((D.aDel || []).filter(u => !u.deleted), 'Löschantrag', 'Löschanträge'); c(D.aReq, 'Korrekturantrag', 'Korrekturanträge'); c(D.aPay, 'Begleichungsantrag', 'Begleichungsanträge'); c(D.aBon, 'Kassenzettel', 'Kassenzettel');
   }
   return L.join(' · ');
 }
@@ -909,6 +910,7 @@ function dotSync() {
     L('dADel', F.query(C('users'), F.where('delreq', '>', 0)), s => { DOTD.aDel = docs(s); });
     L('dAReq', W('reqs', 'status', 'open'), s => { DOTD.aReq = docs(s); });
     L('dAPay', W('payreq', 'status', 'open'), s => { DOTD.aPay = docs(s); });
+    L('dABon', W('kzettel', 'st', 'open'), s => { DOTD.aBon = docs(s); });
   }
   if (on('sh')) {
     L('dShop', W('shopOrders', 'uid', me), s => { DOTD.shop = docs(s); });
