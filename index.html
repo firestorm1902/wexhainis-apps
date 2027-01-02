@@ -570,7 +570,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'wa', tracks: [['member', 'WexApps kennenlernen', 'Apps öffnen und wechseln, Punkte, Konto']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.44.3';
+const APP_VERSION = '1.44.4';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -690,6 +690,7 @@ function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wex
 
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.44.4', ['Der Punkt beim Stundentracker zählt jetzt auch Nachrichten, die nur an dich und andere ausgewählte Mitglieder gehen.']],
   ['1.44.3', ['Die Hilfe nennt jetzt alle Apps, auch We(x) Chat und WexShop.']],
   ['1.44.2', ['Admin-App: Der rote Punkt zählt auch Kassenzettel, die noch zu überweisen sind.']],
   ['1.44.1', ['Musik: Der Bereich nutzt jetzt die Standardschrift deines Geräts, wie von Spotify vorgegeben.']],
@@ -849,7 +850,7 @@ function dotOf(k) {
   }
   if (k === 'st') {
     if (D.eins && D.melds) { const mine = new Set(D.melds.map(m => m.eid)); const n = D.eins.filter(e => !e.closed && !e.planPub && !e.done && Date.now() < (e.dl || 0) && !mine.has(e.id)).length; if (n) L.push(plural(n, 'offener Einsatz', 'offene Einsätze')); }
-    if (D.bc && D.bcr) { const rd = new Set(D.bcr.map(x => x.bc)); const n = D.bc.filter(b => b.by !== me && (b.until || 0) > Date.now() && !rd.has(b.id)).length; if (n) L.push(plural(n, 'neue Mitteilung', 'neue Mitteilungen')); }
+    if (D.bc && D.bcr) { const rd = new Set(D.bcr.map(x => x.bc)); const n = D.bc.concat(D.bcu || []).filter(b => b.by !== me && (b.until || 0) > Date.now() && !rd.has(b.id)).length; if (n) L.push(plural(n, 'neue Mitteilung', 'neue Mitteilungen')); }
     const seen = +lsGet('wexstunden_msgseen_' + me) || 0, n = (D.msgs || []).concat(D.stdMsgs || []).filter(m => m.replyAt && m.replyAt > seen).length;
     if (n) L.push(plural(n, 'neue Antwort', 'neue Antworten'));
   }
@@ -884,7 +885,7 @@ function dotSync() {
   const me = S.user && S.meLoaded ? S.user.uid : '', on = k => { const a = appBy(k); return !!a && canUse(a); };
   const key = me ? me + '|' + ['ch', 'st', 'um', 'sl', 'sh', 'adm'].filter(on).join(',') + '|' + ((S.me && S.me.grp) || '') : '';
   if (key === dotKey) return; dotKey = key;
-  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dUmzW', 'dShop', 'dShopC', 'dShopN', 'dAMsg', 'dAStd', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
+  ['dChA', 'dChAll', 'dChAnn', 'dChGrp', 'dChSt', 'dEins', 'dMeld', 'dBc', 'dBcu', 'dBcr', 'dMsgs', 'dStdMsgs', 'dUmz', 'dUmzB', 'dUmzS', 'dUmzN', 'dUmzW', 'dShop', 'dShopC', 'dShopN', 'dAMsg', 'dAStd', 'dAPend', 'dADel', 'dAReq', 'dAPay'].forEach(stop);
   Object.keys(DOTD).forEach(k => delete DOTD[k]);
   if (!key) return;
   const C = n => F.collection(db, n), W = (n, f, v) => F.query(C(n), F.where(f, '==', v)), docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' })));
@@ -900,6 +901,7 @@ function dotSync() {
     L('dEins', F.query(C('einsaetze'), F.where('dl', '>', Date.now())), s => { DOTD.eins = docs(s); });
     L('dMeld', W('einsatzMeld', 'uid', me), s => { DOTD.melds = docs(s); });
     L('dBc', F.query(C('stdbc'), F.where('until', '>', Date.now())), s => { DOTD.bc = docs(s); });
+    L('dBcu', F.query(C('stdbcu'), F.where('uids', 'array-contains', me)), s => { DOTD.bcu = docs(s); });   // an ausgewählte Mitglieder
     L('dBcr', W('stdbcread', 'uid', me), s => { DOTD.bcr = docs(s); });
     L('dStdMsgs', W('stdmsgs', 'uid', me), s => { DOTD.stdMsgs = docs(s); });
   }
